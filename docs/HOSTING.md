@@ -1,4 +1,15 @@
-# Connected Lab hosting
+# Free Render demo
+
+[Deploy the public main branch](https://render.com/deploy?repo=https://github.com/advaitjha111-spec/PARAKH) using [render.yaml](../render.yaml). Choose a workspace with its free PostgreSQL slot available. Confirm that both the web service and database display Free. Leave the deployment unapproved if a paid plan is offered.
+
+1. Enter a dedicated Sarvam key in the private SARVAM_API_KEY prompt. Do not paste it into the repository, browser code or logs.
+2. The web service uses its Render HTTPS origin and the internal PostgreSQL connection automatically. Set SARVAM_DAILY_CALLS to change the default of 100 provider calls per UTC day. Multiple calls can serve one answer. This is a request limit, not a spending limit.
+3. Open the new onrender.com address, check /readyz, then run an example at /lab and ask Gargi about that run. Use this HTTPS address for the connected experience. GitHub Pages remains a separate static demo.
+4. Deploy later updates manually. The Blueprint disables automatic deploys. Avoid custom domains until the allowed origin and health checks are aligned.
+
+The free web service can sleep after 15 idle minutes. The next visitor may wait about a minute. SQLite runs under /tmp, so saved attempts can disappear on sleep or redeploy. Rerun the input after a restart. Only aggregate daily provider counts are persisted in PostgreSQL. Free Render PostgreSQL expires after 30 days. If quota storage is unavailable, the server will not make new Sarvam calls. See [Render Free limits](https://render.com/docs/free).
+
+## Other hosting options
 
 Use Node.js 24 or newer. The frontend and API share one origin. Run a single instance backed by a writable persistent volume for SQLite. The existing static Pages site cannot run this server.
 

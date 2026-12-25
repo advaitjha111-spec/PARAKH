@@ -41,7 +41,7 @@ function create({
   const store = (require('./store.cts') as import('./store.cts').StoreFactory)(db)
   async function provider(endpoint: string, body: FormData | Input): Promise<ProviderReply> {
     if (!key) throw Error('offline')
-    if (reserve && !reserve()) throw Error('quota')
+    if (reserve && !(await reserve())) throw Error('quota')
     const multipart = body instanceof FormData
     const r = await request('https://api.sarvam.ai/' + endpoint, {
       method: 'POST',

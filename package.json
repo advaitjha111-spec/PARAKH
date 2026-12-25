@@ -22,10 +22,12 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "playwright-core": "1.66.1",
     "typescript": "5.9"
   },
   "dependencies": {
-    "@live-codes/clang-wasm": "0.3.0"
+    "@live-codes/clang-wasm": "0.3.0",
+    "pg": "^8.23.1"
   }
 }

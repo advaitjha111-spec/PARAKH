@@ -2,11 +2,14 @@ const { create }: { create: import('./main.cts').Create } = require('./main.cts'
 const { isAbsolute } = require('node:path')
 
 // A single HTTPS reverse proxy must preserve Host and terminate TLS.
-function hosted(env: NodeJS.ProcessEnv, request = fetch) {
-  const origin = new URL(env.PARAKH_ORIGIN || '')
+function hosted(env: NodeJS.ProcessEnv, request = fetch, remoteQuota?: () => Promise<boolean>) {
+  if (env.RENDER === 'true' && Number(env.SARVAM_DAILY_CALLS) > 0 && !remoteQuota)
+    throw Error('Render requires persistent quota storage for live tutoring')
+  const publicUrl = env.PARAKH_ORIGIN || env.RENDER_EXTERNAL_URL
+  const origin = new URL(publicUrl || '')
   if (
     origin.protocol !== 'https:' ||
-    origin.origin !== env.PARAKH_ORIGIN ||
+    origin.origin !== publicUrl ||
     origin.hostname.includes('*')
   )
     throw Error('PARAKH_ORIGIN must be an exact HTTPS origin without a trailing slash')
@@ -29,6 +32,7 @@ function hosted(env: NodeJS.ProcessEnv, request = fetch) {
         )
       },
       quota(db) {
+        if (remoteQuota) return remoteQuota
         db.exec(
           'CREATE TABLE IF NOT EXISTS provider_usage(day TEXT PRIMARY KEY, calls INTEGER NOT NULL)',
         )
@@ -41,11 +45,28 @@ function hosted(env: NodeJS.ProcessEnv, request = fetch) {
   })
 }
 
-if (require.main === module) {
+async function start() {
   const port = Number(process.env.PORT || 4173)
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid PORT')
-  const app = hosted(process.env)
+  const connectionString = process.env.QUOTA_DATABASE_URL
+  const { Pool }: typeof import('pg') = require('pg')
+  const { prepareQuota }: { prepareQuota: import('./quota.cts').PrepareQuota } = require('./quota.cts')
+  const pool = connectionString
+    ? new Pool({ connectionString, max: 3, connectionTimeoutMillis: 5000, query_timeout: 5000 })
+    : null
+  pool?.on('error', () => console.error('Quota database unavailable'))
+  const reserve = pool
+    ? await prepareQuota(pool, Number(process.env.SARVAM_DAILY_CALLS || 0))
+    : undefined
+  const app = hosted(process.env, fetch, reserve)
+  app.once('close', () => void pool?.end())
   app.listen(port, '0.0.0.0', () => console.log('Connected Lab listening on port', port))
   process.once('SIGTERM', () => app.close())
+}
+if (require.main === module) {
+  start().catch(() => {
+    console.error('Hosted startup failed. Check the origin, quota database and provider settings.')
+    process.exit(1)
+  })
 }
 module.exports = { hosted }

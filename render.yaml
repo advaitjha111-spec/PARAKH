@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: parakh-lab
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev --ignore-scripts && npm run typecheck
+    startCommand: npm run start:hosted
+    healthCheckPath: /readyz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: PARAKH_DB
+        value: /tmp/parakh.db
+      - key: QUOTA_DATABASE_URL
+        fromDatabase:
+          name: parakh-quota
+          property: connectionString
+      - key: SARVAM_DAILY_CALLS
+        value: "100"
+      - key: SARVAM_API_KEY
+        sync: false
+
+databases:
+  - name: parakh-quota
+    plan: free
+    region: singapore
+    ipAllowList: []

@@ -6,8 +6,8 @@ async function test(){
  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'parakh-host-'))
  const env={PARAKH_ORIGIN:'https://lab.example.org',PARAKH_DB:path.join(dir,'lab.db'),SARVAM_API_KEY:'fixture'}
  let app,calls=0,cookie
- async function start(){
-  app=hosted(env,async()=>{calls++;return Response.json({choices:[{message:{content:'3'}}]})})
+ async function start(remoteQuota){
+  app=hosted(env,async()=>{calls++;return Response.json({choices:[{message:{content:'3'}}]})},remoteQuota)
   app.listen(0,'127.0.0.1')
   await once(app,'listening')
  }
@@ -49,6 +49,26 @@ async function test(){
   await start()
   assert.equal(await post({cookie,origin}),429)
   assert.equal(calls,1)
+  await stop()
+  env.RENDER='true'
+  env.RENDER_EXTERNAL_URL=origin
+  delete env.PARAKH_ORIGIN
+  assert.throws(()=>hosted(env),/persistent quota/)
+  let reservations=0
+  await start(async()=>{reservations++;return false})
+  assert.equal((await call('/readyz')).code,200)
+  assert.equal(await post({cookie,origin}),429)
+  assert.equal(reservations,1)
+  assert.equal(calls,1)
+  await stop()
+  await start(async()=>{throw Error('counter unavailable')})
+  assert.equal(await post({cookie,origin}),502)
+  assert.equal(calls,1)
+  await stop()
+  await start(async()=>true)
+  assert.equal(await post({cookie,origin}),200)
+  assert.equal(calls,2)
+  console.log('Render URL, remote call cap and quota outage handling passed')
   console.log('Hosted origin, session, disabled-by-default provider and persistent quota passed')
  }finally{
   if(app?.listening)await stop()

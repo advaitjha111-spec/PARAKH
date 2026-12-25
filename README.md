@@ -117,6 +117,8 @@ flowchart TD
 | Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
 | C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
 
+[Deploy a connected demo on Render](https://render.com/deploy?repo=https://github.com/advaitjha111-spec/PARAKH) · [Free plan limits and setup](docs/HOSTING.md)
+
 ## Run locally
 
 The API, storage layer and verification queue use strict TypeScript. Node 24 runs the .cts files directly. The shared algorithm engine and tutor modules use JavaScript. See the [hosting guide](docs/HOSTING.md) for the separate HTTPS entry point and daily provider cap.

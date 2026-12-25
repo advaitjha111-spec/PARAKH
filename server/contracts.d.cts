@@ -5,7 +5,7 @@ export type Json = (status: number, body: unknown) => void
 export type Input = Record<string, unknown>
 export type Hosting = {
   accept(request: IncomingMessage): boolean
-  quota(db: DatabaseSync): () => boolean
+  quota(db: DatabaseSync): () => boolean | Promise<boolean>
 }
 export type ServerOptions = {
   key?: string

@@ -1,7 +1,7 @@
 {
   "name": "parakh-kit",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0-rc.1",
   "engines": {
     "node": ">=24"
   },
@@ -11,9 +11,14 @@
     "build": "node build.cjs",
     "build:offline": "node build-offline.cjs",
     "test:landing": "npm run build:offline && node tests/landing.cjs",
-    "start": "node --env-file-if-exists=.env server/main.cjs"
+    "start": "node --env-file-if-exists=.env server/main.cjs",
+    "sandbox": "node playground/server.cjs",
+    "test:sandbox": "node tests/playground.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"
+  },
+  "dependencies": {
+    "@live-codes/clang-wasm": "0.3.0"
   }
 }

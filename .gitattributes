@@ -1,0 +1,5 @@
+# The hand-authored page includes embedded fonts and renders.
+web/index.html linguist-language=HTML linguist-detectable=true linguist-generated=false
+web/*.css linguist-language=CSS linguist-detectable=true
+web/*.js linguist-language=JavaScript linguist-detectable=true
+assets/blender/*.py linguist-language=Python linguist-detectable=true linguist-vendored=false

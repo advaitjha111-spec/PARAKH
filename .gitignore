@@ -9,3 +9,5 @@ node_modules/
 .env.*
 !.env.example
 /dist/
+/Open-Parakh.html
+/evidence/hero-*.jpg

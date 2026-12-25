@@ -6,11 +6,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node tests/baseline.cjs && node tests/check.cjs",
+    "test": "node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs",
     "test:views": "node tests/views.cjs",
     "build": "node build.cjs",
     "build:offline": "node build-offline.cjs",
-    "test:landing": "npm run build:offline && node tests/landing.cjs"
+    "test:landing": "npm run build:offline && node tests/landing.cjs",
+    "start": "node --env-file-if-exists=.env server/main.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"

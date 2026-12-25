@@ -1,0 +1,13 @@
+const fs=require('node:fs'),path=require('node:path'),{DatabaseSync,backup}=require('node:sqlite'),assert=require('node:assert/strict')
+;(async()=>{
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'parakh-')),file=path.join(dir,'snapshot.db')
+ const db=new DatabaseSync(':memory:'),s=require('../server/store.cjs')(db)
+ db.prepare('INSERT INTO learner VALUES(?,?)').run('fixture',Date.now()+100000)
+ s.run('fixture','/api/runs',{task:1,array:[-1]},code=>assert.equal(code,200))
+ await backup(db,file);db.close()
+ const restored=new DatabaseSync(file)
+ assert.equal(require('../server/store.cjs')(restored).history('fixture').length,1)
+ restored.exec('UPDATE learner SET expires=0')
+ assert.equal(require('../server/store.cjs')(restored).history('fixture').length,0)
+ restored.close();fs.unlinkSync(file);fs.rmdirSync(dir)
+})()

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARAKH · A search that stops too soon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151515;color:#f7f5ed;font:17px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px clamp(16px,4vw,48px) 64px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #484848;padding-bottom:18px}b,small{color:#ff854d;letter-spacing:.1em;font-weight:700}a{color:inherit;text-underline-offset:4px}a:hover{color:#ff854d}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.05em;line-height:1.08;margin:24px 0 12px}p{color:#ccc;margin:0 0 20px}video{display:block;width:100%;border:1px solid #484848;border-radius:14px;background:#101010;aspect-ratio:1366/850}nav{margin:18px 0 26px}nav a:first-child{background:#ff854d;color:#151515;font-weight:700;padding:10px 22px;border-radius:40px;text-decoration:none}summary{cursor:pointer}details p{margin-top:14px}section{border-top:1px solid #484848;margin-top:26px;padding-top:24px}h2{margin:8px 0;letter-spacing:-.03em}
+</style>
+<main>
+<header><b>PARAKH</b><a href="https://github.com/advaitjha111-spec/PARAKH">Source and setup ↗</a></header>
+<h1>It found 5. Why did it fail?</h1>
+<p>The challenge asks for the first match. Watch what changes when the same number appears three times.</p>
+<video controls playsinline preload="metadata" aria-label="Silent, captioned binary search walkthrough" src="parakh-demo.mp4"></video>
+<nav><a href="./#/lab">Try it in the Lab →</a><a href="parakh-demo.mp4">Open video</a></nav>
+<details><summary>Read the walkthrough</summary><p>With target 5, [2, 5, 8] passes. Change the input to [2, 5, 5, 5, 8]. The code returns 2, but the first match is at index 1. In View analysis, jump to step 4. The first search returns immediately. The corrected search saves the index and keeps looking left.</p></details>
+<section><small>GARGI · TYPED TUTORING</small><h2>What did the tutor get wrong?</h2>
+<p>We graded 100 questions across 13 algorithms. Gargi passed 86. Select “Miss” in the report to inspect the other 14, including a median question where the arithmetic was right and the conclusion was wrong.</p>
+<a href="gargi.html">Explore the recorded answers →</a>
+<p>These are saved results from live Sarvam calls. For a new conversation, <a href="https://github.com/advaitjha111-spec/PARAKH#run-locally">run the connected Lab locally</a>.</p></section>
+</main>
+</html>

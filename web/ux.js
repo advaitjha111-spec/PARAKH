@@ -116,7 +116,7 @@ function applyGargi(){
 function setupGargi(){
  const panel=$('gargiPanel')
  panel.addEventListener('beforetoggle',event=>{
-  $('said').placeholder=$('goal').disabled?'Example: minus four, minus two':'Teen 5 dalo, target 5'
+  $('said').placeholder=$('goal').disabled?'Example: minus four, minus two':'2, 5, 5, 8 target 5'
   $('gargiStatus').textContent='Check the array before using it.'
   previewGargi()
  })

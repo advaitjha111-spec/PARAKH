@@ -434,7 +434,7 @@ function parseUtterance(s){
  let x=s.toLowerCase().replace(/teen/g,'three').replace(/paanch|panch/g,'five').replace(/do baar/g,'two times').replace(/target|टारगेट|लक्ष्य/g,'@').replace(/[,।]/g,' ').trim().split('@')
  let m=x[0].trim().match(/^(\S+)\s+(\S+)\s+(?:dalo|daalo|डालो|times)$/)
  let a=m?parseSpeech(m[2]):parseSpeech(x[0]),n=m?+parseSpeech(m[1]):1,t=x.length===2?parseSpeech(x[1]):undefined
- if(!Number.isInteger(n)||n<1||n>20||x.length>2||!/^[-+]?\d+(, [-+]?\d+)*$/.test(a)||t!==undefined&&!/^[+-]?\d+$/.test(t))throw Error('Try “Teen 5 dalo, target 5” or type numbers.')
+ if(!Number.isInteger(n)||n<1||n>20||x.length>2||!/^[-+]?\d+(, [-+]?\d+)*$/.test(a)||t!==undefined&&!/^[+-]?\d+$/.test(t))throw Error('Try “2, 5, 5, 8 target 5” or type numbers.')
  let array=Array(n).fill(a).join(', ').split(', ').map(Number)
  if(array.length>20||array.some(v=>Math.abs(v)>10000)||Math.abs(+t)>10000)throw Error('Check length and number range.')
  return {array,target:t===undefined?null:+t}

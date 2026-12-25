@@ -5,5 +5,6 @@ assets/icons,user kit v2,2026-12-25,unconfirmed,unspecified,frontend preview,no 
 Inter web and Blender,github.com/rsms/inter,2026-12-25,Inter Project Authors 2020,OFL 1.1,embed,web/inter-license.txt and assets/blender/OFL.txt
 DM Mono,github.com/googlefonts/dm-mono,2026-12-25,DM Mono Project Authors 2020,OFL 1.1,embed,web/dm-mono-license.txt
 Node 24 and node:sqlite,nodejs.org,2026-12-25,Node contributors,Node distribution terms,external runtime,not bundled
-Saaras v4 Bulbul v4-flash Sarvam 105B,api.sarvam.ai,2026-12-25,Sarvam,provider terms,excluded from frontend release,verify access
+Saaras v4 Bulbul v4-flash Sarvam 105B,api.sarvam.ai,2026-12-25,Sarvam,provider terms,optional server integration,requires provider key
 playwright-core,npmjs.com/package/playwright-core,2026-12-25,Microsoft,Apache-2.0,dev only,not bundled
+@live-codes/clang-wasm,npmjs.com/package/@live-codes/clang-wasm,2026-12-25,package authors,MIT package,local browser playground,see upstream compiler notices

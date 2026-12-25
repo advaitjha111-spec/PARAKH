@@ -54,37 +54,62 @@ The first-round replay below shows how the two versions diverge on the same inpu
 - **[Generate](https://advaitjha111-spec.github.io/PARAKH/#/generate)** creates practice cases within the supported challenge families and checks them locally.
 - **[Dashboard](https://advaitjha111-spec.github.io/PARAKH/#/dashboard)** shows recent activity and progress on this browser.
 
-## What runs in the preview
+## Choose a version
 
-The public demo runs entirely in the browser. No account, API key or installation is required. Gargi currently supports typed test input and built-in hints. The public build excludes the backend, C++ playground and live Sarvam chat and voice integration.
+| Where to start | What you can try |
+| --- | --- |
+| [GitHub Pages demo](https://advaitjha111-spec.github.io/PARAKH/) | All 13 challenges, typed test inputs, replay, guides and browser progress. No setup or key required. |
+| [Connected Lab](server/) · local port 4173 | The server checks each run again and stores it in SQLite. Add a Sarvam key for conversational tutoring and speech. |
+| [C++ playground](playground/) · local port 4174 | Write a complete program, supply standard input and optionally compare the output with your prediction. |
 
-The [JavaScript engine](web/engine.js) compares each challenge with an independent expected result. It records the values at each step so the [interface](web/) can replay the run. The orange keycaps and switch come from the [Blender source](assets/blender/switch.py) and [rendered artwork](assets/renders/).
+The public demo runs from `gh-pages`. The connected Lab and playground run separately from the source on `main`. The playground compiles C++ in a browser worker using Clang WebAssembly. Compilation and execution share a ten-second limit. Use trusted examples in this beta. It has no hidden tests or server-side grading.
 
-<details>
-<summary><strong>Run locally and verify the build</strong></summary>
+## Ask Gargi about a run
 
-Use Node.js 24 or newer.
+In the connected Lab, submit the duplicate search above, open **Gargi → Ask Gargi** and ask *“Why did the search stop at index 2?”* Then ask *“What did it know about index 1 at that point?”* Try a passing input too. Gargi should help you inspect the trace while keeping the solution hidden.
 
-```sh
+The [engine](web/engine.js) determines the verdict. The [tutor](server/tutor.cjs) uses the saved attempt, [computed facts](server/tutor-evidence.cjs) and [response checks](server/tutor-review.cjs) to explain it. Sarvam 105B Conversations handles questions and topic selection. Saaras v4 transcribes speech and Bulbul v4 Flash reads replies aloud.
+
+**How reliable is the tutor?** In the [Phase 14.4 live evaluation](evidence/phase-14-4.md), 86 of 100 fresh typed questions across all 13 challenges passed manual review. A correct answer had to address the question without giving away a protected solution. Some replies still confused indices with values or referred to the wrong step. The [scored answers](evidence/gargi-144/report.md) include misses. This score covers typed tutoring only. Speech adapters have mock coverage.
+
+## Run the full project
+
+Install Node.js 24 or newer and Chrome for the browser tests. No Docker or separate database installation is required.
+
+```
 git clone https://github.com/advaitjha111-spec/PARAKH.git
 cd PARAKH
 npm ci
-npm run build
-npm test
+npm start
 ```
 
-Open `dist/index.html` in Chrome. Rebuild after editing the source. For browser checks, serve `dist/` at `http://127.0.0.1:4173` or set `TEST_URL` to the live demo URL, then run `npm run test:views`.
+Open [the local Lab](http://127.0.0.1:4173/lab). The server creates a local SQLite file and groups attempts by anonymous browser session. There are no student accounts. Start the [C++ playground](http://127.0.0.1:4174/) in a second terminal with **npm run sandbox**.
 
-The engine suite checks 69,888 generated cases and 8,265 exhaustive small-domain runs. The browser suite covers seven screens at five viewport sizes, including image loading, typed input, replay and challenge generation.
+**Optional Sarvam setup** · Copy [.env.example](.env.example) to **.env** in the project root, set **SARVAM_API_KEY** and restart the server. Keep the file private. Live requests use credits and may send the question, run details, recent turns or recorded audio to Sarvam. Avoid sensitive inputs.
 
-The `main` branch contains the source. GitHub Pages serves the static build from `gh-pages`. Blender is only needed to regenerate artwork. Run the script in a fresh Blender session because it resets the scene.
+## Check the build
 
-</details>
+| Command | Coverage |
+| --- | --- |
+| npm test | 69,888 generated cases, 8,265 exhaustive runs, API, recovery, queue, tutor checks and 5,824 generated evidence checks |
+| npm run review | Local tests plus Chrome checks for seven screens, replay, offline use and Gargi |
+| npm run test:sandbox | Custom C++, output comparison, compiler diagnostics, timeout and recovery |
+| npm run build | Static site in **dist/** |
+| npm run build:offline | Portable **Open-Parakh.html** with embedded artwork |
+
+These checks do not require live Sarvam calls. The [live regression runner](tests/tutor-live.cjs) requires explicit opt-in and consumes credits.
+
+## Build history
+
+- **01–05** · [Starting point](evidence/phase-01.md), [engine and trace model](docs/ENGINE.md), [Blender switch](assets/blender/switch.py) and [rendered keycaps](assets/renders/). Run the Blender script in a fresh scene because it resets the scene.
+- **06–12** · [Local API](server/main.cjs), [SQLite storage](server/store.cjs), verification queue and release checks.
+- **13** · [C++ worker](playground/worker.js) and [browser tests](tests/playground.cjs).
+- **14–14.4** · [Gargi](evidence/phase-14.md), [follow-ups](evidence/phase-14-1.md), [edge cases](evidence/phase-14-2.md), [evidence review](evidence/phase-14-3.md) and [verification results](evidence/phase-14-4.md).
 
 ## Contributors
 
 - **[Advait Jha](https://github.com/advaitjha111-spec)** — Project lead and developer. Directed the learning experience, design and testing of PARAKH.
-- **OpenAI Codex** — AI coding assistant. Helped implement features, debug the interface and run regression tests..
+- **OpenAI Codex** — AI coding assistant. Helped implement features, debug the interface and run regression tests.
 
 <details>
 <summary><strong>Credits and project history</strong></summary>

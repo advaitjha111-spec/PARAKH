@@ -37,6 +37,13 @@ function create({key=process.env.SARVAM_API_KEY,dbFile=process.env.PARAKH_DB||'p
    const port=server.address().port
    if(!['localhost:'+port,'127.0.0.1:'+port].includes(req.headers.host)||req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)return json(403,{error:'origin'})
    const url=new URL(req.url,'http://localhost'),route=url.pathname
+   // Monitoring must never create a learner or contact the speech provider.
+   if(route==='/readyz' && req.method==='GET'){
+    try{
+     db.prepare('SELECT id FROM attempt LIMIT 1').get()
+     return json(200,{ready:true})
+    }catch{return json(503,{ready:false})}
+   }
    const owner=route.startsWith('/api/')?store.identity(req,res):null
    if(req.method==='GET'){
     if(route==='/api/health')return json(200,{voice:!!key,version:2})

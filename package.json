@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs",
+    "test": "node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs && node tests/backend.cjs",
     "test:views": "node tests/views.cjs",
     "build": "node build.cjs",
     "build:offline": "node build-offline.cjs",
@@ -14,7 +14,8 @@
     "start": "node --env-file-if-exists=.env server/main.cjs",
     "sandbox": "node playground/server.cjs",
     "test:sandbox": "node tests/playground.cjs",
-    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs"
+    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs",
+    "test:backend": "node tests/backend.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"

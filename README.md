@@ -52,7 +52,7 @@ The hosted Lab supports typed tutoring. Speech input and playback have mock test
 ## Verify the project in two minutes
 
 - [Watch the captioned walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html) or [play the MP4](https://advaitjha111-spec.github.io/PARAKH/parakh-demo.mp4). Reproduce the mismatch in the browser using the two inputs above.
-- [Open Gargi’s evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 52 against its criterion.
+- [Open Gargi’s evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 55 against its criterion.
 - [Open the live Lab](https://parakh-lab-wkzo.onrender.com/lab), run the duplicate test, then choose **Gargi → Ask Gargi**. Ask *“Why did the search return index 2 when the first 5 is at index 1?”* The recorded evaluation is available even if the daily provider allowance runs out.
 
 ## How Gargi works
@@ -61,9 +61,10 @@ In the hosted test above, Gargi correctly explained that the function returns at
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
-| **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](server/main.cts#L219) · [Mock API tests](tests/api.cjs) |
-| **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](server/main.cts#L242) · [Tutor](server/tutor.cjs#L137) · [Live text results](evidence/phase-14-4.md) |
-| **Bulbul v4 Flash** · text to speech | Listen to a reply from Gargi. | [Speech adapter](server/main.cts#L232) · [Mock API tests](tests/api.cjs) |
+| **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](server/main.cts#L220) · [Mock API tests](tests/api.cjs) |
+| **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](server/main.cts#L243) · [Tutor](server/tutor.cjs#L138) · [Live text results](evidence/phase-14-4.md) |
+| **Sarvam Prism** · structured decisions | Check a draft against this run for factual errors, omissions and spoilers before displaying it. | [Reviewer](server/prism.cts) · [Live evaluation](evidence/gargi-18/report.md) |
+| **Bulbul v4 Flash** · text to speech | Listen to a reply from Gargi. | [Speech adapter](server/main.cts#L233) · [Mock API tests](tests/api.cjs) |
 
 **Who decides whether a test fails?** The [JavaScript engine](web/engine.js) compares the candidate with an independent reference. The server repeats that check. Gargi uses [facts from the run](server/tutor-evidence.cjs) and [response checks](server/tutor-review.cjs) to explain the verdict. A generated answer cannot change the grade.
 
@@ -75,41 +76,27 @@ flowchart TD
     D --> E[Verdict and step replay]
     E --> F[Connected Lab repeats check and saves attempt]
     F --> G[Ask Gargi with the recorded steps]
-    G --> H[Sarvam 105B and response checks]
+    G --> H[Sarvam 105B draft and Prism review]
     H --> I[Text reply]
     I --> J[Optional audio via Bulbul]
 ```
 
 ### What happened in 100 live questions?
 
-**86 passed, 14 missed.** We manually reviewed 100 fresh typed questions across 27 attempts and all 13 challenges. A correct number with a false explanation earned zero. The set included English, Hindi and Hinglish. These are results from a focused stress test. Voice recognition and audio playback were outside its scope.
+**87 passed, 13 missed.** Phase 18 tested 100 new typed questions in English, Hindi and Hinglish across all 13 challenges. Our target was above 90%. The previous [86/100 evaluation](evidence/gargi-144/report.md) used different questions, so these scores cannot isolate Prism’s effect.
 
-| Test input | Answers that passed review |
+| Input | Answers passing review |
 | --- | ---: |
-| The student’s test passed | 38 / 44 |
-| The student exposed a bug | 48 / 56 |
+| Passing test | 40 / 48 |
+| Bug exposed | 47 / 52 |
 
-> **Question 47 · A useful answer**<br>
-> For `[1, 6, 7, 6, 2]` and target `6`, the student asked “Aakhri comparison ke baad total ki value kya thi?”<br>
-> Gargi replied “Aakhri comparison ke baad total ki value 2 thi.”
+Gargi sends draft replies and run evidence to [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism). A rejected draft can be revised. Low confidence or a service error sends it to the existing reviewer. Protected runs retain their spoiler checks. The algorithm engine decides the grade.
 
-**Question 52 · A mistake worth seeing.** The student asked whether averaging the smallest and largest values happened to give the median for this particular array. Gargi computed 6.5 correctly, then answered “No” even though the median was 6.5. The reviewer marked it wrong.
+**Question 65** · Gargi identified the left boundary moving from 2 back to 1 at step 12. **Question 55** · It gave the wrong arithmetic mean for a three-item list. We counted that as a miss.
 
-[Read every answer](evidence/gargi-144/report.md) · [Inspect the original questions and criteria](evidence/gargi-144/plan.json) · [Review the evaluation method](evidence/phase-14-4.md)
+An AI coding assistant graded the first displayed answers against criteria fixed before the live run. Prism reviewed 97 of 100 turns. The remaining three triggered safeguards. These results cover typed tutoring only.
 
-<details>
-<summary><strong>Explore all 13 challenges</strong></summary>
-
-| Skill | Challenges |
-| --- | --- |
-| Boundaries and counting | First occurrence · Last occurrence · Count matches · First negative |
-| Ordering and ties | Maximum element · Second largest · Median value · Closest pair |
-| Pairs and intervals | Two sum · Maximum subarray · Longest distinct window · Subarray sum count |
-| Sequence rules | Increasing subsequence |
-
-[Open the challenge library](https://advaitjha111-spec.github.io/PARAKH/#/challenges)
-
-</details>
+[Read the full review](evidence/gargi-18/report.md) · [Frozen criteria](evidence/gargi-18/plan.json) · [All 13 misses](evidence/gargi-18/misses.json)
 
 ## What gets saved?
 
@@ -172,6 +159,7 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 - **15** · [Backend readiness and restart tests](evidence/phase-15.md) and a [captioned demo](https://advaitjha111-spec.github.io/PARAKH/demo.html).
 - **16** · [Strict TypeScript migration](evidence/phase-16.md) for the API, database layer, hosting and verification workers.
 - **17** · [Render deployment](render.yaml), [daily provider limits](server/quota.cts) and a verified [live tutoring session](https://parakh-lab-wkzo.onrender.com/lab). [Check server readiness](https://parakh-lab-wkzo.onrender.com/readyz).
+- **18** · [Prism review](server/prism.cts), [regression tests](tests/prism.cjs) and [100 graded turns](evidence/gargi-18/report.md).
 
 ## Contributors
 

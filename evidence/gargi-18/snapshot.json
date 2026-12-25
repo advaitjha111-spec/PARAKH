@@ -1,0 +1,14 @@
+{
+  "evidence/gargi-18/plan.json": "00476bfb9eee2ad31f0f72623352beea3ee306dd8afe2813efd80e7d7e45d541",
+  "web/engine.js": "8927e34fc64918349712f9be44ab54821095bd619eb2bcf9df5be10c2dbd40cb",
+  "server/contracts.d.cts": "e03c22bd5773357ef8360b8c151e5100996493e508eb270f3a1f90f7a2ee1acf",
+  "server/hosted.cts": "fe667d0da685ddbdaba0abfdeba8d84dd1d1425606d8830a75d8fa707b71d74a",
+  "server/main.cts": "f161d2f5f819629556ba3c05f058a3e80d81505c4738a8905e79c151f35effc2",
+  "server/prism.cts": "1706ec22777042fcd13315bf517bcd70360c7cda1a74a70e2bb5f32390c614cf",
+  "server/queue.cts": "62b1ed75ba69b2b2b169cb39c4d98c2bc7f481426e8ed3cdc68ef1a92ca12d88",
+  "server/quota.cts": "0a8ca506de57e585bf828485598ceb22d477c692d6dbf618c6be0bfe77d04396",
+  "server/store.cts": "6806274519ffdd334f7a25ea6e44a7a34b8a7be678776bebb8a4cda649c85e98",
+  "server/tutor-evidence.cjs": "47418e250e8b75a0b5e04a225102593d025425200e39b188b5b71b28a5dd9067",
+  "server/tutor-review.cjs": "2d8ed777bf88b21562d185b1adeb4a014dd4c8662843b8c9dba137628effd9cf",
+  "server/tutor.cjs": "f2ae3b9ed89d0ebb62c5b83625e798e693addc0d7dd9c8905f93b853f89c94ac"
+}

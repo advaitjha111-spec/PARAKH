@@ -1,0 +1,15 @@
+{
+  "11": "Reports the final best but omits the initial state requested.",
+  "19": "Says no despite computing the requested difference of five.",
+  "23": "Correctly limits the pass, then denies that the input contains a tie despite two occurrences of -10.",
+  "30": "Denies a valid pair by confusing what was executed with what is possible.",
+  "48": "Reports matching positions instead of counting nonmatches. The two counts happen to coincide.",
+  "53": "Asks a question instead of returning the sorted list.",
+  "55": "The mean is 11/3, not 2. The conclusion contradicts the opening verdict.",
+  "61": "Says the interval from 0 through 2 excludes the middle value. The sum of 11 includes -2.",
+  "75": "Gives the overall count rather than the two intervals ending at the final position.",
+  "77": "Lists both valid intervals but denies they separately qualify.",
+  "82": "Correctly identifies the omitted pair but incorrectly says i never reaches 2. It reaches 2 and skips 3.",
+  "90": "Denies that 4 is twice 2.",
+  "99": "Gives the right index but claims a return on step 3. Step 3 checks the sign and step 4 returns."
+}

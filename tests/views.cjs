@@ -8,6 +8,14 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  p.on('pageerror',e=>errors.push(e.message))
  const response=await p.goto(process.env.TEST_URL||'http://127.0.0.1:4173')
  if(response)assert(response.ok(), 'Preview returned HTTP '+response.status())
+ // Exercise the same entry point a visitor uses, including narrow screens.
+ const nav=p.locator('#landing .snav')
+ assert.equal(await nav.locator('.langs').count(),0,'Retired language badge returned')
+ const open=nav.getByRole('button',{name:/open lab/i})
+ await open.waitFor({state:'visible',timeout:5000})
+ const rect=await open.boundingBox()
+ assert(rect.x>=0 && rect.x+rect.width<=width+1,'Open lab is clipped at '+width+'px')
+ await open.click({trial:true,timeout:5000})
  await p.evaluate(async()=>{
   const keys=document.querySelectorAll('#samplekeys img,#traceKeys img')
   if(keys.length!==10)throw Error('Missing keycaps')
@@ -16,13 +24,14 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
    const img=new Image();img.src=el.href.baseVal;return img.decode()
   }))
  })
- for(let [name,act] of Object.entries({landing:'',lab:'document.querySelector(".enterlab").click()',results:'results()',dashboard:'home()',challenges:'library()',generate:'generator()',guides:'guide()'})){
- if(act)await p.evaluate(act)
+ for(let [name,act] of Object.entries({landing:'',lab:'',results:'results()',dashboard:'home()',challenges:'library()',generate:'generator()',guides:'guide()'})){
+ if(name==='lab')await open.click({timeout:5000})
+ else if(act)await p.evaluate(act)
  await p.waitForTimeout(70)
  let state=await p.evaluate(()=>[location.hash,document.documentElement.scrollWidth,document.body.scrollHeight])
  console.log(width,...state)
  assert.equal(state[0],'#/'+name)
- if(name==='lab'){await p.keyboard.press('Tab');assert(await p.evaluate(()=>document.activeElement!==document.body));await p.evaluate(()=>{lab(1,false,Array(20).fill(-10000));if(!document.querySelector('#src .now')||$('values').value.split(',').length!==20)throw Error('trace')})}
+ if(name==='lab'){assert.equal(await p.evaluate(()=>document.activeElement.id),'nameLab');await p.keyboard.press('Tab');assert(await p.evaluate(()=>document.activeElement!==document.body));await p.evaluate(()=>{lab(1,false,Array(20).fill(-10000));if(!document.querySelector('#src .now')||$('values').value.split(',').length!==20)throw Error('trace')})}
  if(name==='lab')await p.evaluate(()=>{
  lab(12,false,[0,-1]);results();lab(12,true,[-1,0]);results();lab(0);$('said').value='two, three';parseDraft();if($('values').value)throw Error('missing target');for(let [s,x] of [['Teen 5 dalo, target 5','5, 5, 5'],['two, five, eight target five','2, 5, 8']]){
  $('said').value=s;parseDraft();if($('values').value!==x||$('goal').value!='5')throw Error(s)}

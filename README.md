@@ -55,6 +55,16 @@ The hosted Lab supports typed tutoring. Speech input and playback have mock test
 - [Open Gargi’s evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 55 against its criterion.
 - [Open the live Lab](https://parakh-lab-wkzo.onrender.com/lab), run the duplicate test, then choose **Gargi → Ask Gargi**. Ask *“Why did the search return index 2 when the first 5 is at index 1?”* The recorded evaluation is available even if the daily provider allowance runs out.
 
+## Try a question about one step
+
+1. In the [live Lab](https://parakh-lab-wkzo.onrender.com/lab), run a test and pause the trace.
+2. Choose **Ask Gargi about this step**. Sarvam 105B generates three questions from the saved run and selected frame. Prism reviews them before they appear.
+3. Pick a question, edit it if you like, then press **Ask Gargi**. You can also type your own question or choose **Suggest questions** inside Gargi.
+
+Suggestions send the current and preceding observations, array, task and results to Sarvam. The server checks run ownership and reconstructs the trace. It excludes conversation history and solution code from suggestion requests. If review fails or the provider is unavailable, the panel offers manual entry without canned suggestions.
+
+Phase 19 keeps passing runs locked while letting students ask for an explanation without a solution. The 100-question benchmark below covers Phase 18.
+
 ## How Gargi works
 
 In the hosted test above, Gargi correctly explained that the function returns at the first matching midpoint instead of continuing left. Try a follow-up such as *“What had it checked to the left?”* Gargi uses the same saved attempt. The 100-question evaluation below was a separate test of typed replies.

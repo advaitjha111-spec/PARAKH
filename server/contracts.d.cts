@@ -21,7 +21,7 @@ export type ProviderReply = {
   choices?: { finish_reason?: string; message?: { content?: string } }[]
 }
 export type Tutor = {
-  ask(owner: string, body: Input, json: Json): Promise<void>
+  ask(owner: string, body: Input, json: Json, suggest?: boolean): Promise<void>
   replay(owner: string, id: string): string | null
 }
 export type Proposal = [task: number, mode: number, seed: number]

@@ -211,6 +211,7 @@ function create({
       limits.set(owner, (limits.get(owner) || 0) + 1)
       if ((limits.get(owner) ?? 0) > 10 || --budget < 0)
         return json(429, { error: 'wait a minute' })
+      if (route === '/api/suggestions') return await tutor.ask(owner, b, json, true)
       if (route === '/api/tutor') return await tutor.ask(owner, b, json)
       if (mic) {
         if (!['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'].includes(mime) || !bytes)

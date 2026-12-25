@@ -118,16 +118,62 @@ function applyGargi(){
  $('values').focus()
 }
 let tutorEpoch=0,tutorBusy=false
+const suggestionCache=new Map()
+let suggestionVersion=0
+function clearSuggestions(){
+ suggestionVersion++
+ $('suggestions').replaceChildren()
+ $('suggest').disabled=false
+}
+async function suggestQuestions(){
+ if(!provider||!latest?.receipt||$('report').hidden||tutorBusy)return
+ stop()
+ clearSuggestions()
+ const version=suggestionVersion,step=pos+1,language=$('answerLanguage').value
+ const key=step+'-'+language,box=$('suggestions')
+ $('suggest').disabled=true
+ box.textContent='Reading step '+step+'…'
+ try{
+  let questions=suggestionCache.get(key)
+  if(!questions){
+   const response=await fetch('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:latest.receipt,step,language})})
+   if(!response.ok)throw Error(response.status===429?'Please wait a minute before retrying.':'')
+   questions=(await response.json()).questions
+  }
+  if(version!==suggestionVersion||step!==pos+1)return
+  suggestionCache.set(key,questions)
+  box.replaceChildren()
+  for(const question of questions){
+   const button=document.createElement('button')
+   button.type='button'
+   button.textContent=question
+   button.onclick=()=>{
+    $('question').value=question
+    clearSuggestions()
+    $('question').focus()
+   }
+   box.append(button)
+  }
+ }catch(error){
+  if(version===suggestionVersion)box.textContent='Suggestions unavailable. You can still type a question. '+(error.message.startsWith('Please wait')?error.message:'')
+ }finally{if(version===suggestionVersion)$('suggest').disabled=false}
+}
 function resetTutor(){
+ suggestionCache.clear()
+ clearSuggestions()
+ $('askStep').hidden=true
  tutorEpoch++;tutorBusy=false
  $('conversation').replaceChildren()
  $('question').value=$('tutorStatus').textContent=''
 }
 function refreshTutor(){
  const saved=provider&&latest?.receipt&&!$('report').hidden
+ $('askStep').hidden=!saved
+ $('suggest').hidden=!saved||tutorBusy
  $('question').disabled=$('sendQuestion').disabled=tutorBusy||!saved
  $('tutorContext').textContent=!connected?'Open the local server to ask Gargi.':!provider?'AI replies are offline. You can still enter a test.':!saved?'Run a test first. Gargi will use the saved result.':
- tasks[task]+' / Expected '+latest.want+' / Returned '+latest.got
+ 'Step '+(pos+1)+' / '+tasks[task]+' / Expected '+latest.want+' / Returned '+latest.got
 }
 function gargiMode(ask){
  cancelMedia()
@@ -156,6 +202,7 @@ async function askGargi(event){
  if(!question||tutorBusy||!run?.receipt||$('report').hidden||!provider)return
  stop();cancelMedia()
  const step=pos+1
+ clearSuggestions()
  tutorBusy=true;refreshTutor()
  $('tutorStatus').textContent='Checking step '+step+'…'
  try{
@@ -176,8 +223,21 @@ async function askGargi(event){
 function setupGargi(){
  $('tutorForm').onsubmit=askGargi
  const panel=$('gargiPanel')
+ $('suggest').onclick=suggestQuestions
+ $('askStep').onclick=()=>{
+  stop()
+  if(!panel.matches(':popover-open'))panel.showPopover()
+  else gargiMode(true)
+  suggestQuestions()
+ }
+ $('answerLanguage').onchange=()=>{
+  const active=$('suggestions').hasChildNodes()
+  clearSuggestions()
+  if(active)suggestQuestions()
+ }
  panel.addEventListener('beforetoggle',event=>{
-  if(event.newState==='closed'){cancelMedia();return}
+  if(event.newState==='closed'){clearSuggestions();cancelMedia();return}
+  stop()
   gargiMode(Boolean(provider&&latest?.receipt&&!$('report').hidden))
   $('said').placeholder=$('goal').disabled?'Example: minus four, minus two':'2, 5, 5, 8 target 5'
   $('gargiStatus').textContent=provider?'Say “comma” between numbers. Check the array before using it.':'Voice is offline. Type your test case above.'

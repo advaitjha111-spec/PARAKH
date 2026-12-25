@@ -32,11 +32,13 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <form id="tutorForm" hidden>
 <div id="tutorContext"></div>
 <div id="conversation" role="log" aria-label="Conversation with Gargi"></div>
+<button id="suggest" type="button" aria-controls="suggestions">Suggest questions</button>
+<div id="suggestions" aria-live="polite"></div>
 <label for="question">Ask about this run</label>
-<textarea id="question" rows="2" maxlength="400" placeholder="Why did the search stop here?" required></textarea>
+<textarea id="question" rows="2" maxlength="400" placeholder="Type your own question" required></textarea>
 <div class="gargiActions"><select id="answerLanguage" aria-label="Reply language"><option>English</option><option>Hinglish</option><option>Hindi</option></select><button id="sendQuestion" class="pill">Ask Gargi</button></div>
 <small id="tutorStatus" role="status"></small>
-<small>Asking sends your question, recent chat and test details to Sarvam. AI explanations can be wrong.</small>
+<small>Suggestions send step and test details to Sarvam. Asking also sends your question and recent chat. AI explanations can be wrong.</small>
 </form>
 <div id="caseEntry">
 <label for="said">Describe your test case</label>
@@ -47,7 +49,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
 <div id="hintBox" role="status" hidden></div><div class="workspace">
 <section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small></div><div class="source" id="src"></div></section>
-<section class="machine"><div class="cap row">Execution trace <small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
+<section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
 </div>
 <form class="controls" onsubmit="event.preventDefault();execute(true)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
 <button class="pill" type="submit">Run test <b>↗</b></button></form>

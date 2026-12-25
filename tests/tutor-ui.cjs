@@ -2,10 +2,15 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright-core')
 const {create}=require('../server/main.cts')
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
- if(url.endsWith('/systemone'))return new Response('',{status:503})
+ if(url.endsWith('/systemone')){
+  if(JSON.parse(opts.body).state.current)return Response.json({model:'sarvam-prism',answers:{review:{
+   type:'choice',choice:'SAFE',confidence:.98,probabilities:{SAFE:.98,WRONG:.01,LEAK:.01,OMIT:0}
+  }}})
+  return new Response('',{status:503})
+ }
  const {messages}=JSON.parse(opts.body)
  const context=JSON.parse(messages[1].content)
- const content=context.draft?'SAFE':context.locked?'Both outputs were equal for your input.':context.history.length?'Follow-up answer':'<b>Test response</b>'
+ const content=context.current?JSON.stringify(['What happened at step '+context.step+'?','Where is the midpoint?','What does the result mean?']):context.draft?'SAFE':context.locked?'Both outputs were equal for your input.':context.history.length?'Follow-up answer':'<b>Test response</b>'
  return Response.json({choices:[{message:{content}}]})
 }})
 ;(async()=>{
@@ -31,6 +36,17 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  await p.waitForFunction(()=>!tutorBusy&&document.querySelector('#question').value==='')
  }
  await submit('2,5,5,5,8')
+ await p.keyboard.press('Escape')
+ await p.click('#forward')
+ const step=await p.locator('#slider').inputValue()
+ await p.click('#askStep')
+ await p.waitForSelector('#suggestions button')
+ assert.equal(await p.locator('#suggestions button').count(),3)
+ assert.equal(await p.locator('#suggestions button').first().innerText(),'What happened at step '+(+step+1)+'?')
+ assert(await p.locator('#askStep').evaluate(el=>el.parentElement.scrollWidth<=el.parentElement.clientWidth+1))
+ await p.locator('#suggestions button').first().click()
+ assert.match(await p.inputValue('#question'),/What happened/)
+ assert.equal(await p.innerText('#conversation'),'')
  await ask('Why?')
  assert((await p.innerText('#conversation')).includes('<b>Test response</b>'))
  assert.equal(await p.locator('#conversation b').count(),0)

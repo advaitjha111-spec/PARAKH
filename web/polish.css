@@ -169,6 +169,15 @@ html,body{overflow-x:clip}
 #gargiPanel :is(#caseEntry,#tutorForm){display:grid;gap:11px;min-width:0}
 #gargiPanel :is(#question,#answerLanguage){font:inherit;border-radius:9px;border:1px solid var(--gargi-border);color:var(--gargi-copy);background:var(--gargi-input);padding:10px;min-width:0;flex:1;resize:vertical}
 #tutorContext,#gargiPanel small{color:var(--gargi-secondary);font-size:13px}
+#desk #askStep,#gargiPanel #suggest{line-height:1.3;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;border-radius:16px;padding:4px 10px;border:1px solid currentColor;white-space:nowrap}
+#desk #askStep{color:#823414}
+#gargiPanel #suggest{justify-self:start;color:var(--gargi-accent)}
+#suggestions:empty{display:none}
+#suggestions{display:grid;gap:6px;color:var(--gargi-secondary);font-size:14px}
+#suggestions button{text-align:left;font-size:14px;line-height:1.35;padding:7px 10px;border:1px solid var(--gargi-border);border-radius:10px;color:var(--gargi-copy);overflow-wrap:anywhere}
+#suggestions button:is(:hover,:focus-visible){border-color:var(--gargi-accent)}
+@media(max-width:1050px){#desk #askStep{font-size:11px;padding:4px 6px}}
+@media(max-width:520px){#desk .machine .cap{flex-wrap:wrap;height:auto;gap:5px}#desk #askStep{order:3}}
 #conversation{max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
 #conversation:empty,#tutorStatus:empty{display:none}
 #desk #conversation strong,#conversation button{font-size:14px;color:var(--gargi-accent)}

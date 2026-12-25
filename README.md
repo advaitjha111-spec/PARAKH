@@ -4,11 +4,11 @@
 
 **Can you find the smallest input that breaks an algorithm?**
 
-[**Open the Lab ↗**](https://advaitjha111-spec.github.io/PARAKH/#/lab) &nbsp; · &nbsp; [Watch the demo](https://advaitjha111-spec.github.io/PARAKH/demo.html) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Filter 100 answers](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [Watch the demo](https://advaitjha111-spec.github.io/PARAKH/demo.html) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Filter 100 answers](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
-[![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://advaitjha111-spec.github.io/PARAKH/#/lab)
+[![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
-*Recorded in the public Lab · [Still image of the result](docs/results.png)*
+*Recorded in the browser Lab · [Still image of the result](docs/results.png)*
 
 </div>
 
@@ -16,9 +16,11 @@ A beginner can write a binary search that compiles, runs and finds the right num
 
 PARAKH gives students working code with a hidden mistake. Their job is to invent a test, explain why it fails and challenge the repair. A passing test keeps the solution hidden so the student can try another idea.
 
+**[Open the live app](https://parakh-lab-wkzo.onrender.com/)** · No installation, account or personal API key needed. The free server can take about a minute to wake up. While it starts, [try the browser-only version](https://advaitjha111-spec.github.io/PARAKH/#/lab).
+
 ## Try it in 60 seconds
 
-Open [First occurrence](https://advaitjha111-spec.github.io/PARAKH/#/lab). Set the target to **5**. Count indices from zero.
+Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab). Set the target to **5**. Count indices from zero.
 
 | What to do | What to watch |
 | --- | --- |
@@ -40,21 +42,22 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 
 | Version | Available features |
 | --- | --- |
-| [Public demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
-| [Connected Lab](#run-locally) | The TypeScript API on Node.js checks each attempt and saves it in SQLite. A server-side Sarvam key enables tutoring and speech. |
+| [Live Lab with Gargi](https://parakh-lab-wkzo.onrender.com/lab) | Run a challenge, then ask a follow-up in English, Hindi or Hinglish. A TypeScript API checks the run and supplies the recorded steps to the tutor. |
+| [Browser-only demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
+| [Local setup](#run-locally) | Use your own Node.js server and SQLite database. Configure a Sarvam key for live tutoring. |
 | [C++ playground](playground/) · local beta | Write a full C++ program, supply input and compare the output with your prediction. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
 
-The public GitHub Pages site serves the browser demo. Live tutoring and the C++ playground require the local setup below.
+The hosted Lab supports typed tutoring. Speech input and playback have mock test coverage and still need a live end-to-end check. The C++ playground runs separately on your machine.
 
 ## Verify the project in two minutes
 
 - [Watch the captioned walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html) or [play the MP4](https://advaitjha111-spec.github.io/PARAKH/parakh-demo.mp4). Reproduce the mismatch in the browser using the two inputs above.
 - [Open Gargi’s evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 52 against its criterion.
-- For a fresh answer, [start the connected Lab](#run-locally) with a Sarvam key. Run a test before asking Gargi a question. The public report contains saved answers and uses no credits.
+- [Open the live Lab](https://parakh-lab-wkzo.onrender.com/lab), run the duplicate test, then choose **Gargi → Ask Gargi**. Ask *“Why did the search return index 2 when the first 5 is at index 1?”* The recorded evaluation is available even if the daily provider allowance runs out.
 
 ## How Gargi works
 
-After running the duplicate example in the connected Lab, open **Gargi → Ask Gargi**. Ask *“Why did the search stop at index 2?”* Then try *“What had it checked to the left?”* The follow-up uses the same saved attempt.
+In the hosted test above, Gargi correctly explained that the function returns at the first matching midpoint instead of continuing left. Try a follow-up such as *“What had it checked to the left?”* Gargi uses the same saved attempt. The 100-question evaluation below was a separate test of typed replies.
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
@@ -113,7 +116,8 @@ flowchart TD
 | Where | Data handling |
 | --- | --- |
 | Browser demo | Practice progress stays in local storage. Clearing site data removes that browser’s saved progress. |
-| Connected Lab | SQLite stores attempts under an anonymous session with a 30-day expiry. The [store](server/store.cts) removes expired records during cleanup. This is a local prototype with no account recovery. |
+| Connected Lab | [SQLite](server/store.cts) stores attempts under an anonymous session that expires after 30 days. The hosted demo can lose runs sooner when Render sleeps or restarts. If a run disappears, enter the input again. |
+| Provider usage | [PostgreSQL](server/quota.cts) stores the aggregate daily call count. The hosted demo allows 100 provider calls per UTC day across all visitors. One answer can require several calls. |
 | Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
 | C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
 
@@ -166,6 +170,8 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 - **13** · [C++ worker](playground/worker.js) and [browser tests](tests/playground.cjs).
 - **14–14.4** · [Gargi](evidence/phase-14.md), [follow-ups](evidence/phase-14-1.md), [edge cases](evidence/phase-14-2.md), [evidence review](evidence/phase-14-3.md) and [verification results](evidence/phase-14-4.md).
 - **15** · [Backend readiness and restart tests](evidence/phase-15.md) and a [captioned demo](https://advaitjha111-spec.github.io/PARAKH/demo.html).
+- **16** · [Strict TypeScript migration](evidence/phase-16.md) for the API, database layer, hosting and verification workers.
+- **17** · [Render deployment](render.yaml), [daily provider limits](server/quota.cts) and a verified [live tutoring session](https://parakh-lab-wkzo.onrender.com/lab). [Check server readiness](https://parakh-lab-wkzo.onrender.com/readyz).
 
 ## Contributors
 

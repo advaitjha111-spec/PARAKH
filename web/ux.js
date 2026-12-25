@@ -89,13 +89,16 @@ function startDiff(unlock){
 function syncStep(n){
  cursor=Math.max(0,Math.min(n,+$('unified').max));$('unified').value=cursor
  $('eventLabel').textContent=(cursor+1)+' / '+(+$('unified').max+1)
+ const descriptions=[]
  for(let side of openDiff?[0,1]:[0]){
  let panel=$(side?'reference':'candidate'),d=side?showing.ref:showing.bug,k=Math.min(cursor,d.frames.length-1),f=d.frames[k],base=Math.max(0,Math.min(f.line-2,d.lines.length-5))
  panel.innerHTML='<div class="row"><b>'+(side?'Corrected':'Challenge')+' code</b><small>'+(cursor>k?'Finished':'Step '+(k+1))+'</small></div><pre></pre><div class="chips"></div><p></p>'
  d.lines.slice(base,base+5).forEach((line,j)=>{let e=document.createElement('code');e.textContent=String(base+j+1).padStart(2,'0')+'  '+line;e.classList.toggle('now',base+j===f.line);panel.querySelector('pre').append(e)})
  panel.querySelector('p').textContent=f.msg
+ descriptions.push((side?'Corrected':'Challenge')+' line '+(f.line+1)+'. '+f.msg)
  for(let [key,v] of Object.entries({...f.v,...(k===d.frames.length-1?{return:d.value}:{})})){let e=document.createElement('span');e.textContent=key+' = '+v;panel.querySelector('.chips').append(e)}
  }
+ $('unified').setAttribute('aria-valuetext','Step '+(cursor+1)+' of '+(+$('unified').max+1)+'. '+descriptions.join(' '))
 }
 function previewGargi(){
  $('applyCase').disabled=true
@@ -235,6 +238,12 @@ function setupGargi(){
   clearSuggestions()
   if(active)suggestQuestions()
  }
+ panel.addEventListener('toggle',event=>{
+  if(event.newState!=='open'||panel.contains(document.activeElement))return
+  const field=$('tutorForm').hidden?$('said'):$('question')
+  if(!field.disabled)field.focus({preventScroll:true})
+  else panel.querySelector('button').focus({preventScroll:true})
+ })
  panel.addEventListener('beforetoggle',event=>{
   if(event.newState==='closed'){clearSuggestions();cancelMedia();return}
   stop()
@@ -329,8 +338,18 @@ function boot(){
   return
  }
  ;(Object.hasOwn(pages,path)?pages[path]:pages.landing)()}
+ let previousScreen
  function update(){
  let m=document.querySelector('main:not([hidden])'),name=({desk:'lab',catalog:'challenges',analysis:'results',gen:'generate'})[m.id]||m.id||'dashboard'
+ for(const button of document.querySelectorAll('header nav button')){
+  if(button.classList.contains('active'))button.setAttribute('aria-current','page')
+  else button.removeAttribute('aria-current')
+ }
+ if(previousScreen&&previousScreen!==m&&(previousScreen.contains(document.activeElement)||document.activeElement===document.body)){
+  const title=m.querySelector('h1')
+  if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
+ }
+ previousScreen=m
  if(restoring)return
  let url='#/'+name+(name==='results'&&showing?.receipt?'/'+showing.receipt:'')
  if(location.hash!==url){try{history.pushState(null,'',url)}catch{location.hash=url}}

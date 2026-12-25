@@ -27,7 +27,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <div class="head row"><div><div class="mono"><em>Debugging lab</em> &nbsp; / &nbsp; <span id="round"></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
 <aside id="gargiPanel" popover="auto" role="dialog" aria-label="Gargi">
 <div class="row"><strong><b id="wave" aria-hidden="true">▂▅▇▃</b> Gargi</strong><button aria-label="Close Gargi" popovertarget="gargiPanel" popovertargetaction="hide">×</button></div>
-<div class="gargiTabs"><button type="button" id="askTab" onclick="gargiMode(true)">Ask Gargi</button><button type="button" id="caseTab" onclick="gargiMode(false)">Test input</button></div>
+<div class="gargiTabs"><button type="button" id="askTab" aria-controls="tutorForm" onclick="gargiMode(true)">Ask Gargi</button><button type="button" id="caseTab" aria-controls="caseEntry" onclick="gargiMode(false)">Test input</button></div>
 <form id="tutorForm" hidden>
 <div id="tutorContext"></div>
 <div id="conversation" role="log" aria-label="Conversation with Gargi"></div>
@@ -41,7 +41,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 </form>
 <div id="caseEntry">
 <label for="said">Describe your test case</label>
-<input id="said" autofocus autocomplete="off" placeholder="2, 5, 5, 8 target 5" maxlength="160" oninput="previewGargi()">
+<input id="said" autocomplete="off" placeholder="2, 5, 5, 8 target 5" maxlength="160" oninput="previewGargi()">
 <div class="gargiActions"><select id="locale" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select>
 <button type="button" class="pill outline" id="talk" onclick="voice()"><svg width="16" height="20" viewBox="0 0 16 20" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="5" y="1" width="6" height="11" rx="3"/><path d="M1 8a7 7 0 0014 0M8 15v4M4 19h8"/></svg><span id="micText">Speak</span></button></div>
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
@@ -50,7 +50,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <button class="pill" type="submit">Run test <b>↗</b></button></form>
 <div id="inputError" role="alert"></div><div id="hintBox" role="status" hidden></div><div class="workspace">
 <section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small><button class="phoneToggle" id="codeToggle" aria-controls="src" aria-expanded="false" onclick="togglePhonePanel(this,'Full code','Less code')">Full code</button></div><div class="source" id="src" tabindex="0" aria-label="Challenge code"></div></section>
-<section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
+<section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain" aria-live="polite" aria-atomic="true"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
 </div>
 
 <div id="notice" role="status"></div>
@@ -525,6 +525,8 @@ function seek(n,auto=false){
  let {l,r,mid,i}=f.v
  ;[...$('src').children].forEach((c,j)=>c.classList.toggle('now',j===f.line))
  $('step').textContent='Step '+(pos+1)+' / '+frames.length
+ $('slider').setAttribute('aria-valuetext','Step '+(pos+1)+' of '+frames.length+', line '+(f.line+1)+'. '+f.msg)
+ $('explain').setAttribute('aria-live',auto&&pos<frames.length-1?'off':'polite')
  $('slider').max=frames.length-1;$('slider').value=pos
  $('tiles').className=f.a.length>7?'many':''
  if($('tiles').dataset.seq!==String(f.a)){
@@ -578,7 +580,7 @@ function execute(animate=false){ $('inputError').textContent='';
  }).catch(()=>{if(latest===localRun)$('notice').textContent='Your result is visible here, but this run wasn’t saved.'})
  }
  applyContext(activeGenerated)
- seek(animate?0:Math.min(1,frames.length-1));if(animate)toggle()
+ seek(animate?0:Math.min(1,frames.length-1));if(animate&&!quiet.matches)toggle()
 }
 function closeVoice(){if($('gargiPanel').matches(':popover-open'))$('gargiPanel').hidePopover();cancelMedia();if(rec){let old=rec;rec=null;old.abort()}$('micText').textContent='Speak';$('talk').classList.remove('listening')}
 function home(){activity();clearExtras();$('gen').hidden=true;$('analysis').hidden=true;$('catalog').hidden=true;stop();closeVoice();$('desk').hidden=true;document.querySelector('main:not(#desk)').hidden=false;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===0));scrollTo(0,0)}

@@ -24,8 +24,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 @media(min-width:991px){#desk .head{margin:16px 0}#desk .source{line-height:1.54;padding:11px 0}.cap{padding:14px 20px}.controls,.report{padding:13px 20px;margin-top:12px}#desk .transport{padding-block:9px}}@media(min-width:991px) and (max-height:850px){header{height:64px}#desk .source{font-size:14px;line-height:1.38}#desk h1{font-size:30px}#desk .head{margin:10px 0}.screen{padding:12px;min-height:165px}.controls,.report{padding:10px 16px}}
 </style>
 <main id="desk">
-<div class="head row"><div><div class="mono"><em>Debugging lab</em> &nbsp; / &nbsp; <span id="round"></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button class="pill outline" onclick="library()">Challenges</button>
-<button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
+<div class="head row"><div><div class="mono"><em>Debugging lab</em> &nbsp; / &nbsp; <span id="round"></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
 <aside id="gargiPanel" popover="auto" role="dialog" aria-label="Gargi">
 <div class="row"><strong><b id="wave" aria-hidden="true">▂▅▇▃</b> Gargi</strong><button aria-label="Close Gargi" popovertarget="gargiPanel" popovertargetaction="hide">×</button></div>
 <div class="gargiTabs"><button type="button" id="askTab" onclick="gargiMode(true)">Ask Gargi</button><button type="button" id="caseTab" onclick="gargiMode(false)">Test input</button></div>
@@ -47,12 +46,13 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <button type="button" class="pill outline" id="talk" onclick="voice()"><svg width="16" height="20" viewBox="0 0 16 20" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="5" y="1" width="6" height="11" rx="3"/><path d="M1 8a7 7 0 0014 0M8 15v4M4 19h8"/></svg><span id="micText">Speak</span></button></div>
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
+<form class="controls" onsubmit="event.preventDefault();execute(true)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
+<button class="pill" type="submit">Run test <b>↗</b></button></form>
 <div id="hintBox" role="status" hidden></div><div class="workspace">
 <section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small></div><div class="source" id="src"></div></section>
 <section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
 </div>
-<form class="controls" onsubmit="event.preventDefault();execute(true)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
-<button class="pill" type="submit">Run test <b>↗</b></button></form>
+
 <div id="notice" role="status"></div>
 <section class="report" id="report" aria-live="polite"><div><strong id="verdict"></strong><p id="reason"></p></div><div><small>Expected</small><output id="expected"></output></div><div><small>Returned</small><output id="actual"></output></div><button class="pill outline" id="viewRun" onclick="results()">View analysis ↗</button><button class="pill outline" id="nextAction"></button></section>
 <footer><button onclick="tips()">Voice help</button><button onclick="resetLab()">Reset example ↺</button></footer>
@@ -542,8 +542,8 @@ function execute(animate=false){ $('hintBox').hidden=true;
  $('src').innerHTML=lines.map((s,i)=>'<code><i>'+(i+1)+'</i>'+s.replaceAll('<','&lt;').replace(/\b(function|return|let|while|for|if|else|true|false)\b/g,'<b>$1</b>').replace(/\b(\d+)\b/g,'<u>$1</u>')+'</code>').join('')
  let fail=got!==want
  $('expected').textContent=want;$('actual').textContent=got;$('report').classList.toggle('fail',fail)
- $('verdict').textContent=fail?'Counterexample found':'Passed this input'
- $('reason').textContent=fail?task===12&&second?'Index zero is falsy.':specs[task][9]||[second?'The final check rejects index 0. Zero is a valid index.':'The search stops at index '+got+', but the first match is at index '+want+'.','The initial zero is larger than every input value.','Duplicate values can occupy both top positions.','A single element was paired with itself.'][task]:'Both versions returned the same value. Change the array and run again.'
+ $('verdict').textContent=fail?'Counterexample found':animate?'Passed this input':'Example run'
+ $('reason').textContent=fail?task===12&&second?'Index zero is falsy.':specs[task][9]||[second?'The final check rejects index 0. Zero is a valid index.':'The search stops at index '+got+', but the first match is at index '+want+'.','The initial zero is larger than every input value.','Duplicate values can occupy both top positions.','A single element was paired with itself.'][task]:animate?'Both versions agree on this input. Try another case.':'Change the array and run a test to find a mismatch.'
  let next=$('nextAction');next.hidden=false
  if(fail&&[0,12].includes(task)&&!second){next.textContent='Break the fix →';next.onclick=()=>lab(task,true,a,t)}
  else if(fail){if(animate&&(!second||statusOf(task)==='Round 2'))solved.add(task);next.textContent='More challenges ↗';next.onclick=library;if(!task){document.querySelector('.feature .mono').textContent='Solved / Round 02';document.querySelector('.feature p').textContent='You caught both bugs. Replay the challenge or try another.';document.querySelector('.feature button').textContent='Replay challenge ↗'}}
@@ -555,7 +555,7 @@ function execute(animate=false){ $('hintBox').hidden=true;
  if(r.expected===want&&r.returned===got)localRun.receipt=r.id
  if(latest===localRun)refreshTutor()
  if(showing===localRun&&!$('analysis').hidden)history.replaceState(null,'','#/results/'+r.id)
- if(latest===localRun&&r.credited&&r.expected===want&&r.returned===got)$('notice').textContent='Counterexample saved on this server.'
+ if(latest===localRun&&!$('report').hidden&&r.credited&&r.expected===want&&r.returned===got)$('notice').textContent='Counterexample saved.'
  if(latest===localRun&&(r.expected!==want||r.returned!==got))$('notice').textContent='The checks disagree. Reload the page before trying again.'
  }).catch(()=>{if(latest===localRun)$('notice').textContent='Your result is visible here, but this run wasn’t saved.'})
  }

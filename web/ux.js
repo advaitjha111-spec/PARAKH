@@ -19,7 +19,7 @@ function renderPrediction(){
  $('questionCase').textContent=(pre?'Before practice':'Fresh case')+' · '+tasks[gi]+' '+labelCase(pre?state.before:state.transfer,gi,state.t)
  $('assessment').textContent=state.note||''
  $('choices').hidden=$('gquiz').hidden=pre
- if(pre)$('gmsg').textContent='Predict the expected output below before stepping through the example.'
+ if(pre)$('gmsg').textContent='Use the separate input below for your prediction.'
 }
 function skipPrediction(){
  const state=learning(gi)

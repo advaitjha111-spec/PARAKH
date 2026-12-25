@@ -4,7 +4,7 @@
 
 **Can you find the smallest input that breaks an algorithm?**
 
-[**Open the Lab ↗**](https://advaitjha111-spec.github.io/PARAKH/#/lab) &nbsp; · &nbsp; [13 challenges](https://advaitjha111-spec.github.io/PARAKH/#/challenges) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [100 graded answers](evidence/gargi-144/report.md) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Open the Lab ↗**](https://advaitjha111-spec.github.io/PARAKH/#/lab) &nbsp; · &nbsp; [Watch the demo](https://advaitjha111-spec.github.io/PARAKH/demo.html) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Filter 100 answers](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://advaitjha111-spec.github.io/PARAKH/#/lab)
 
@@ -46,6 +46,12 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 
 The public GitHub Pages site serves the browser demo. Live tutoring and the C++ playground require the local setup below.
 
+## Verify the project in two minutes
+
+- [Watch the captioned walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html) or [play the MP4](https://advaitjha111-spec.github.io/PARAKH/parakh-demo.mp4). Reproduce the mismatch in the browser using the two inputs above.
+- [Open Gargi’s evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 52 against its criterion.
+- For a fresh answer, [start the connected Lab](#run-locally) with a Sarvam key. Run a test before asking Gargi a question. The public report contains saved answers and uses no credits.
+
 ## How Gargi works
 
 After running the duplicate example in the connected Lab, open **Gargi → Ask Gargi**. Ask *“Why did the search stop at index 2?”* Then try *“What had it checked to the left?”* The follow-up uses the same saved attempt.
@@ -57,6 +63,19 @@ After running the duplicate example in the connected Lab, open **Gargi → Ask G
 | **Bulbul v4 Flash** · text to speech | Listen to a reply from Gargi. | [Speech adapter](server/main.cjs#L103) · [Mock API tests](tests/api.cjs) |
 
 **Who decides whether a test fails?** The [JavaScript engine](web/engine.js) compares the candidate with an independent reference. The server repeats that check. Gargi uses [facts from the run](server/tutor-evidence.cjs) and [response checks](server/tutor-review.cjs) to explain the verdict. A generated answer cannot change the grade.
+
+```mermaid
+flowchart TD
+    A[Typed input] --> C[Student reviews input]
+    B[Optional speech via Saaras] --> C
+    C --> D[Run candidate and independent reference]
+    D --> E[Verdict and step replay]
+    E --> F[Connected Lab repeats check and saves attempt]
+    F --> G[Ask Gargi with the recorded steps]
+    G --> H[Sarvam 105B and response checks]
+    H --> I[Text reply]
+    I --> J[Optional audio via Bulbul]
+```
 
 ### What happened in 100 live questions?
 
@@ -89,6 +108,15 @@ After running the duplicate example in the connected Lab, open **Gargi → Ask G
 
 </details>
 
+## What gets saved?
+
+| Where | Data handling |
+| --- | --- |
+| Browser demo | Practice progress stays in local storage. Clearing site data removes that browser’s saved progress. |
+| Connected Lab | SQLite stores attempts under an anonymous session with a 30-day expiry. The [store](server/store.cjs) removes expired records during cleanup. This is a local prototype with no account recovery. |
+| Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
+| C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
+
 ## Run locally
 
 Use Node.js 24 or newer. Chrome is required for the browser checks. SQLite is built into Node. No Docker setup is needed.
@@ -102,6 +130,8 @@ npm start
 
 Open [the connected Lab](http://127.0.0.1:4173/lab). The server creates a local database and uses anonymous browser sessions. There are no student accounts.
 
+**Check the server** · [Readiness](http://127.0.0.1:4173/readyz) checks SQLite access without making a model call. Keep the server on loopback. Publishing the static site does not deploy the API.
+
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
 **Try your own C++** · Run `npm run sandbox` in a second terminal and open [the playground](http://127.0.0.1:4174/). Use trusted examples. The beta compares output locally and has no hidden grading tests.
@@ -113,6 +143,8 @@ Open [the connected Lab](http://127.0.0.1:4173/lab). The server creates a local 
 | --- | --- |
 | `npm test` | 69,888 generated cases, 8,265 exhaustive runs, API, recovery, queue, tutor checks and 5,824 generated evidence checks |
 | `npm run review` | Local tests plus Chrome checks for seven screens, replay, offline use and Gargi |
+| `npm run test:demo` | Build the site, play the recording in Chrome and verify the report filters |
+| `npm run test:backend` | Database readiness, restart persistence and session isolation using a disposable database |
 | `npm run test:sandbox` | Custom C++, output comparison, compiler errors, timeout and recovery |
 | `npm run build` | Static site in `dist/` |
 | `npm run build:offline` | Portable `Open-Parakh.html` with embedded artwork |
@@ -128,6 +160,7 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 - **06–12** · [Local API](server/main.cjs), [SQLite storage](server/store.cjs), verification queue and release checks.
 - **13** · [C++ worker](playground/worker.js) and [browser tests](tests/playground.cjs).
 - **14–14.4** · [Gargi](evidence/phase-14.md), [follow-ups](evidence/phase-14-1.md), [edge cases](evidence/phase-14-2.md), [evidence review](evidence/phase-14-3.md) and [verification results](evidence/phase-14-4.md).
+- **15** · [Backend readiness and restart tests](evidence/phase-15.md) and a [captioned demo](https://advaitjha111-spec.github.io/PARAKH/demo.html).
 
 ## Contributors
 

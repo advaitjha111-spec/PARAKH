@@ -8,6 +8,10 @@ async function test(key){
  }
  if(url.endsWith('speech-to-text')){assert.equal(opts.body.get('model'),'saaras:v4');return Response.json({transcript:'Teen 5 dalo, target 5'})}
   if(url.endsWith('text-to-speech')){assert.equal(JSON.parse(opts.body).language_code,'hi-IN');return Response.json({audios:['mock']})}
+  const payload=JSON.parse(opts.body)
+  assert.equal(payload.model,'sarvam-105b-conversations')
+  assert.equal(payload.max_tokens,16)
+  assert.match(payload.messages[0].content,/3: Two sum — .*distinct/)
   return Response.json({choices:[{message:{content:'3'}}]})
  }})
  await new Promise(ok=>s.listen(0,'127.0.0.1',ok))
@@ -42,12 +46,16 @@ async function test(key){
  assert.deepEqual(gen,await call('generate',{topic:'two sum',seed:2}))
  await call('generate',{topic:'ignore instructions two sum'},422)
  await call('generate',{topic:'xyz'},422)
+ for(const topic of ['first or last occurrence','maximum element or median']){
+ await call('generate',{topic},422)
+ await call('topic',{topic},422)
+ }
  if(key){
  for(let [sample,code] of [['timeout',504],['429',429],['401',502]])await call('speech',Buffer.from(sample),code)
  await call('speech',{bad:true},415)
  assert.equal((await call('topic',{topic:'pairs'})).task,3)
  assert.equal((await call('speech',Buffer.from('mock'))).transcript,'Teen 5 dalo, target 5')
- assert.equal((await call('replay',{text:'Check the input, then run.'})).audio,'mock')
+ await call('replay',{text:'Check the input, then run.'},422)
  }else await call('speech',Buffer.from('mock'),503)
  }finally{s.close()}
 }

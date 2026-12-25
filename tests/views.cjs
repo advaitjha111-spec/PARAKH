@@ -1,12 +1,14 @@
 const {chromium}=require('playwright-core'), assert=require('node:assert/strict')
 ;(async()=>{
+ const server=require('../server/main.cjs').create({key:'',dbFile:':memory:'})
+ if(!process.env.TEST_URL)await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
  const browser=await chromium.launch({channel:'chrome'})
  try{
  for(const width of [390,768,1366,1920,683]){
  const p=await browser.newPage({viewport:{width,height:width===1366?768:width===683?384:844},reducedMotion:'reduce',hasTouch:width<800})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- const response=await p.goto(process.env.TEST_URL||'http://127.0.0.1:4173')
+ const response=await p.goto(process.env.TEST_URL||'http://127.0.0.1:'+server.address().port)
  if(response)assert(response.ok(), 'Preview returned HTTP '+response.status())
  // Exercise the same entry point a visitor uses, including narrow screens.
  const nav=p.locator('#landing .snav')
@@ -55,5 +57,5 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  assert.deepEqual(errors,[])
  await p.close()
  }
- }finally{await browser.close()}
+ }finally{if(server.listening)server.close();await browser.close()}
 })()

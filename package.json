@@ -6,14 +6,15 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs",
+    "test": "node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs",
     "test:views": "node tests/views.cjs",
     "build": "node build.cjs",
     "build:offline": "node build-offline.cjs",
     "test:landing": "npm run build:offline && node tests/landing.cjs",
     "start": "node --env-file-if-exists=.env server/main.cjs",
     "sandbox": "node playground/server.cjs",
-    "test:sandbox": "node tests/playground.cjs"
+    "test:sandbox": "node tests/playground.cjs",
+    "review": "npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"

@@ -28,9 +28,21 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
 <aside id="gargiPanel" popover="auto" role="dialog" aria-label="Gargi">
 <div class="row"><strong><b id="wave" aria-hidden="true">▂▅▇▃</b> Gargi</strong><button aria-label="Close Gargi" popovertarget="gargiPanel" popovertargetaction="hide">×</button></div>
+<div class="gargiTabs"><button type="button" id="askTab" onclick="gargiMode(true)">Ask Gargi</button><button type="button" id="caseTab" onclick="gargiMode(false)">Test input</button></div>
+<form id="tutorForm" hidden>
+<div id="tutorContext"></div>
+<div id="conversation" role="log" aria-label="Conversation with Gargi"></div>
+<label for="question">Ask about this run</label>
+<textarea id="question" rows="2" maxlength="400" placeholder="Why did the search stop here?" required></textarea>
+<div class="gargiActions"><select id="answerLanguage" aria-label="Reply language"><option>English</option><option>Hinglish</option><option>Hindi</option></select><button id="sendQuestion" class="pill">Ask Gargi</button></div>
+<small id="tutorStatus" role="status"></small>
+<small>Asking sends your question, recent chat and test details to Sarvam. AI explanations can be wrong.</small>
+</form>
 <div id="caseEntry">
 <label for="said">Describe your test case</label>
 <input id="said" autofocus autocomplete="off" placeholder="2, 5, 5, 8 target 5" maxlength="160" oninput="previewGargi()">
+<div class="gargiActions"><select id="locale" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select>
+<button type="button" class="pill outline" id="talk" onclick="voice()"><svg width="16" height="20" viewBox="0 0 16 20" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="5" y="1" width="6" height="11" rx="3"/><path d="M1 8a7 7 0 0014 0M8 15v4M4 19h8"/></svg><span id="micText">Speak</span></button></div>
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
 <div id="hintBox" role="status" hidden></div><div class="workspace">
@@ -41,7 +53,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <button class="pill" type="submit">Run test <b>↗</b></button></form>
 <div id="notice" role="status"></div>
 <section class="report" id="report" aria-live="polite"><div><strong id="verdict"></strong><p id="reason"></p></div><div><small>Expected</small><output id="expected"></output></div><div><small>Returned</small><output id="actual"></output></div><button class="pill outline" id="viewRun" onclick="results()">View analysis ↗</button><button class="pill outline" id="nextAction"></button></section>
-<footer><button onclick="tips()">Input help</button><button onclick="resetLab()">Reset example ↺</button></footer>
+<footer><button onclick="tips()">Voice help</button><button onclick="resetLab()">Reset example ↺</button></footer>
 </main>
 <style>
 #catalog{padding:0 0 50px}#catalog .intro{position:relative;padding:42px 0 34px;overflow:hidden}#catalog h1{font-size:clamp(42px,4.6vw,77px);line-height:1.1;margin:10px 0 14px}#catalog p{color:#bdbcb9;line-height:1.5}.art{position:absolute;width:350px;right:2%;top:0;height:100%;pointer-events:none;background:radial-gradient(#ffffff30 .9px,transparent 1px) 0 0/15px 15px}.art img{position:absolute;width:155px;filter:drop-shadow(5px 17px 11px #0008);animation:lift .5s both}.art img:nth-child(1){left:0;top:8%;transform:rotate(-16deg)}.art img:nth-child(2){right:0;top:7%;transform:rotate(12deg)}.art img:last-child{top:18%;left:25%;width:178px;transform:rotate(-9deg)}
@@ -96,7 +108,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <div class="factory">
 <section class="sheet"><div class="row"><h2>Build a challenge</h2><small>JavaScript</small></div>
 <form id="genForm">
-<div class="block"><label for="custom">Custom topic</label><input type="text" id="custom" required maxlength="96" autocomplete="off" value="First occurrence in a sorted array" placeholder="Describe what you want to practice">
+<div class="block"><label for="custom">Custom topic</label><input type="text" id="custom" required maxlength="96" autocomplete="off" value="First occurrence in a sorted array" placeholder="Describe what you want to practice"><button type="button" id="topicMic" onclick="voice(true)" aria-label="Dictate topic">🎙 Speak topic</button>
 <div class="examples"><button type="button" onclick="suggest(3)">Two sum</button><button type="button" onclick="suggest(8)">Sliding window</button><button type="button" onclick="suggest(9)">Prefix sums</button></div></div>
 <input type="hidden" id="pattern"><p id="templateNote" class="note"></p><div id="chooseTopic" class="examples"></div>
 <fieldset class="block"><legend>Difficulty</legend><div class="modes"><button type="button" aria-pressed="false"><i></i>Easy</button><button type="button" aria-pressed="true"><i></i>Medium</button><button type="button" aria-pressed="false"><i></i>Hard</button></div><p id="modeNote" class="note"></p></fieldset>
@@ -233,7 +245,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 
 
 
-function show(l,html){stop();closeInput();label.textContent=l;content.innerHTML=html;modal.showModal()}
+function show(l,html){stop();closeVoice();label.textContent=l;content.innerHTML=html;modal.showModal()}
 function profile(){show('Profile','<h2>Local profile</h2><p>Practice language · JavaScript</p><button class="pill outline" onclick="document.body.classList.toggle(\'lite\')">Toggle higher contrast</button>')}
 
 
@@ -516,7 +528,7 @@ function seek(n,auto=false){
  if(pos===frames.length-1)stop()
 }
 function toggle(){if(timer)return stop();if(pos===frames.length-1)seek(0);$('play').textContent='Ⅱ';$('play').ariaLabel='Pause trace';timer=setInterval(()=>seek(pos+1,true),850)}
-function dirty(){$('hintBox').hidden=true;stop();$('notice').textContent='Input changed. Run the test to refresh the trace.';$('report').hidden=true}
+function dirty(){resetTutor();cancelMedia();$('hintBox').hidden=true;stop();$('notice').textContent='Input changed. Run the test to refresh the trace.';$('report').hidden=true}
 function execute(animate=false){ $('hintBox').hidden=true;
  stop();let parts=$('values').value.trim().replace(/^\[(.*)\]$/,'$1').split(/\s*,\s*|\s+/),a=parts.map(Number),t=Number($('goal').value)
  const valid=x=>/^[+-]?\d+$/.test(x)&&Math.abs(+x)<=10000
@@ -535,13 +547,23 @@ function execute(animate=false){ $('hintBox').hidden=true;
  else if(fail){if(animate&&(!second||statusOf(task)==='Round 2'))solved.add(task);next.textContent='More challenges ↗';next.onclick=library;if(!task){document.querySelector('.feature .mono').textContent='Solved / Round 02';document.querySelector('.feature p').textContent='You caught both bugs. Replay the challenge or try another.';document.querySelector('.feature button').textContent='Replay challenge ↗'}}
  else{next.textContent='Get a hint';next.onclick=()=>{learning(task).help=true;$('hintBox').hidden=false;$('hintBox').textContent='Gargi  /  Hint   ·   '+(specs[task][8]||[second?'What happens when the target comes first?':'Put the target at more than one index.','Try an array with no positive numbers or zero.','Repeat the largest number.','Try one value equal to half the target.'][task])}}
  remember(animate,fail); saveRun(fn,a,t,got,want);latest.context=activeGenerated;
+ if(animate&&connected){
+ const localRun=latest
+ api('runs',{revision:REVISION,requestId:crypto.randomUUID(),task,array:a,...(usesTarget.includes(task)?{target:t}:{}),round:second?2:1}).then(r=>{
+ if(r.expected===want&&r.returned===got)localRun.receipt=r.id
+ if(latest===localRun)refreshTutor()
+ if(showing===localRun&&!$('analysis').hidden)history.replaceState(null,'','#/results/'+r.id)
+ if(latest===localRun&&r.credited&&r.expected===want&&r.returned===got)$('notice').textContent='Counterexample saved on this server.'
+ if(latest===localRun&&(r.expected!==want||r.returned!==got))$('notice').textContent='The checks disagree. Reload the page before trying again.'
+ }).catch(()=>{if(latest===localRun)$('notice').textContent='Your result is visible here, but this run wasn’t saved.'})
+ }
  applyContext(activeGenerated)
  seek(animate?0:Math.min(1,frames.length-1));if(animate)toggle()
 }
-function closeInput(){if($('gargiPanel').matches(':popover-open'))$('gargiPanel').hidePopover()}
-function home(){activity();clearExtras();$('gen').hidden=true;$('analysis').hidden=true;$('catalog').hidden=true;stop();closeInput();$('desk').hidden=true;document.querySelector('main:not(#desk)').hidden=false;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===0));scrollTo(0,0)}
+function closeVoice(){if($('gargiPanel').matches(':popover-open'))$('gargiPanel').hidePopover();cancelMedia();if(rec){let old=rec;rec=null;old.abort()}$('micText').textContent='Speak';$('talk').classList.remove('listening')}
+function home(){activity();clearExtras();$('gen').hidden=true;$('analysis').hidden=true;$('catalog').hidden=true;stop();closeVoice();$('desk').hidden=true;document.querySelector('main:not(#desk)').hidden=false;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===0));scrollTo(0,0)}
 function lab(i=0,r=false,a,t=5,g=null){clearExtras();$('gen').hidden=true;activeGenerated=g;$('analysis').hidden=true; $('said').value=$('parsed').textContent='';
- stop();closeInput();modal.close();$('catalog').hidden=true;task=i;second=r;let meta=specs[i]
+ stop();closeVoice();modal.close();$('catalog').hidden=true;task=i;second=r;let meta=specs[i]
  document.querySelector('main:not(#desk)').hidden=true;$('desk').hidden=false
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===1))
  $('round').textContent=topics[i]+(i&&i!==12?'':r?' / Round 02':' / Round 01')
@@ -552,7 +574,7 @@ function lab(i=0,r=false,a,t=5,g=null){clearExtras();$('gen').hidden=true;active
  execute();scrollTo(0,0)
 }
 function resetLab(){let g=activeGenerated;g?lab(task,second,g.samples[0].array,g.target??5,g):lab(task,second)}
-function tips(){show('Test input','<h2>Try your own numbers</h2><p>Enter numbers separated by commas or spaces. You can also open Gargi and type “two, five, eight target five”. Check the preview, choose Use these values, then run the test.</p>')}
+function tips(){show('Voice input','<h2>Review before running</h2><p>Open Gargi and press Speak. Say “comma” between numbers. Try “two comma five comma eight, target five”. Check the numbers, select Use these values, then Run test. If the microphone is unavailable, type your test case.</p>')}
 
 
 
@@ -594,7 +616,7 @@ function clearFilters(){level='All';for(let k of ['query','algo','subject'])$(k)
 function pick(i){if(i!==undefined){shelfY=scrollY;lab(i,statusOf(i)==='Round 2')}}
 function library(){clearExtras();$('gen').hidden=true;$('analysis').hidden=true;
  let returning=!$('desk').hidden
- stop();closeInput();modal.close();$('desk').hidden=true;document.querySelector('main').hidden=true;$('catalog').hidden=false
+ stop();closeVoice();modal.close();$('desk').hidden=true;document.querySelector('main').hidden=true;$('catalog').hidden=false
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===2));renderList();scrollTo(0,returning?shelfY:0)
 }
 for(let [key,col] of [['algo',2],['subject',3]])for(let val of [...new Set(specs.map(s=>s[col]))].sort())$(key).add(new Option(val,val))
@@ -625,6 +647,7 @@ let latest=null,showing=null,points=[0,0]
 
 
 function saveRun(fn,a,t,got,want){
+ resetTutor()
  let ref=snapshot(task===0&&!second?correctFirst:fixes[task],a,t)
  if(ref.value!==want)throw Error('Reference mismatch')
  latest={id:task,round:second,a,t,fn,got,want,ref,bug:{value:got,frames,lines},fail:got!==want,why:$('reason').textContent}
@@ -668,7 +691,7 @@ function labelCase(a,i,t){return '['+a.join(', ')+']'+(usesTarget.includes(i)?' 
 function restoreRun(){let r=showing;lab(r.id,r.round,r.a,r.t,r.context)}
 function results(){clearExtras();
  if(!latest)return
- stop();closeInput();modal.close()
+ stop();closeVoice();modal.close()
  let r=showing=latest,i=r.id
  document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='analysis')
  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===1))
@@ -807,13 +830,18 @@ function templateNoteText(){
 }
 function resetGen(){$('custom').value='First occurrence in a sorted array';topicChanged();chooseMode(1)}
 function generator(){clearExtras();
- stop();closeInput();modal.close();document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='gen');document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===4));scrollTo(0,0)
+ stop();closeVoice();modal.close();document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='gen');document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===4));scrollTo(0,0)
 }
 function pauseGen(){return new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:250))}
 async function verifyForm(e){
  e.preventDefault();invalidate()
  const serial=token,topic=$('custom').value.trim(),i=+$('pattern').value,d=mode
  if(topicOptions(topic).length){$('genError').textContent='Choose one of the two topics above.';return}
+ if(topic&&$('pattern').value===''&&provider&&confirm('Send this topic to Sarvam 105B to find a supported algorithm?')){
+ try{const choice=await api('topic',{topic});if(serial!==token)return
+ if(confirm('Generate a '+choice.name+' challenge?')){suggest(choice.task);return verifyForm(e)}
+ }catch{if(serial===token)$('genError').textContent='Choose one of the suggested topics.'}
+ return}
  if(!topic||$('pattern').value===''){$('genError').textContent='Choose a suggested topic or enter a challenge name.';return}
  $('generate').disabled=true;$('testbench').className='checking';$('genState').textContent='Checking…'
  let idx=0
@@ -824,6 +852,11 @@ async function verifyForm(e){
  await pauseGen();if(token!==serial)return
  stage(0,set.pool.length+' valid');stage(idx=1,'Testing','busy')
  let result=verify(i,d,seed)
+ if(connected){
+ const remote=await api('generate',{topic:tasks[i],mode:d,seed})
+ if(serial!==token)return
+ if(remote.task!==i||remote.checked!==result.checked||remote.revision!==REVISION||remote.seed!==seed||JSON.stringify(remote.samples)!==JSON.stringify(result.samples))throw Error('The two checks disagree. Try generating another challenge.')
+ }
  await pauseGen();if(token!==serial)return
  stage(1,'3 / 3 passed');stage(idx=2,'Comparing','busy')
  await pauseGen();if(token!==serial)return
@@ -832,7 +865,7 @@ async function verifyForm(e){
  stage(3,'Reproduced')
  generated={version:1,topic,template:tasks[i],templateIndex:i,difficulty:modeData[d][0],mode:d,seed,target:usesTarget.includes(i)?set.t:null,...result}
  $('testbench').className='passed';$('genState').textContent='Checks passed'
- $('badgeGen').textContent='Verified locally · '+modeData[d][0]
+ $('badgeGen').textContent=(connected?'Server verified · ':'Verified locally · ')+modeData[d][0]
  $('generatedTitle').textContent=topic
  $('generatedDesc').textContent=tasks[i]+' · '+result.failures+' of '+result.checked+' inputs exposed the bug.'
  $('sampleBody').replaceChildren(...result.samples.map(s=>{let el=document.createElement('code');el.textContent=labelCase(s.array,i,set.t)+' → '+s.expected;return el}))
@@ -889,7 +922,7 @@ book.push([[0,2,-1],0,'The final position','Find the first negative index.',[[[0
 let gi=0,gstep=0,completed=new Set(),responses=new Map()
 function clearExtras(){$('guides').hidden=true;$('landing').hidden=true}
 function openExtra(id){if(id==="landing")storyTop();
- stop();closeInput();modal.close();document.querySelectorAll('main').forEach(m=>m.hidden=m.id!==id)
+ stop();closeVoice();modal.close();document.querySelectorAll('main').forEach(m=>m.hidden=m.id!==id)
  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',id==='guides'&&j===3))
  scrollTo(0,0)
 }

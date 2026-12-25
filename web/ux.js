@@ -67,6 +67,10 @@ function activity(){
 }
 async function revealRun(){
  const run=showing
+ if(run.receipt){
+  try{await api('reveal',{id:run.receipt})}
+  catch{$('reference').querySelector('p').textContent='Session expired. Run the case again.';return}
+ }
  if(showing===run){learning(run.id).help=true;startDiff(true)}
 }
 function startDiff(unlock){
@@ -113,11 +117,71 @@ function applyGargi(){
  $('gargiPanel').hidePopover()
  $('values').focus()
 }
+let tutorEpoch=0,tutorBusy=false
+function resetTutor(){
+ tutorEpoch++;tutorBusy=false
+ $('conversation').replaceChildren()
+ $('question').value=$('tutorStatus').textContent=''
+}
+function refreshTutor(){
+ const saved=provider&&latest?.receipt&&!$('report').hidden
+ $('question').disabled=$('sendQuestion').disabled=tutorBusy||!saved
+ $('tutorContext').textContent=!connected?'Open the local server to ask Gargi.':!provider?'AI replies are offline. You can still enter a test.':!saved?'Run a test first. Gargi will use the saved result.':
+ tasks[task]+' / Expected '+latest.want+' / Returned '+latest.got
+}
+function gargiMode(ask){
+ cancelMedia()
+ $('tutorForm').hidden=!ask
+ $('caseEntry').hidden=ask
+ $('askTab').setAttribute('aria-pressed',ask)
+ $('caseTab').setAttribute('aria-pressed',!ask)
+ refreshTutor()
+}
+function appendTurn(label,text,replyId){
+ const row=document.createElement('div'),name=document.createElement('strong'),message=document.createElement('p')
+ name.textContent=label;message.textContent=text
+ row.append(name,message)
+ if(replyId){
+  const listen=document.createElement('button')
+  listen.type='button';listen.textContent='Listen'
+  listen.onclick=()=>speakReply(replyId)
+  row.append(listen)
+ }
+ $('conversation').append(row)
+ $('conversation').scrollTop=$('conversation').scrollHeight
+}
+async function askGargi(event){
+ event.preventDefault()
+ const question=$('question').value.trim(),run=latest,epoch=tutorEpoch
+ if(!question||tutorBusy||!run?.receipt||$('report').hidden||!provider)return
+ stop();cancelMedia()
+ const step=pos+1
+ tutorBusy=true;refreshTutor()
+ $('tutorStatus').textContent='Checking step '+step+'…'
+ try{
+  const response=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:run.receipt,question,step,language:$('answerLanguage').value})})
+  if(epoch!==tutorEpoch)return
+  if(!response.ok)throw Error(response.status===429?'Please wait a minute before asking again.':response.status===404?'Run the test again to refresh this session.':'Gargi could not answer. Your test result is unchanged.')
+  const data=await response.json()
+  if(epoch!==tutorEpoch)return
+  learning(task).help=true
+  appendTurn('You',question)
+  appendTurn('Gargi',data.answer,data.replyId)
+  $('question').value=''
+  $('tutorStatus').textContent=data.locked?'Solution locked. You can ask about this run.':''
+ }catch(err){if(epoch===tutorEpoch)$('tutorStatus').textContent=err.message}
+ finally{if(epoch===tutorEpoch){tutorBusy=false;refreshTutor()}}
+}
 function setupGargi(){
+ $('tutorForm').onsubmit=askGargi
  const panel=$('gargiPanel')
  panel.addEventListener('beforetoggle',event=>{
+  if(event.newState==='closed'){cancelMedia();return}
+  gargiMode(Boolean(provider&&latest?.receipt&&!$('report').hidden))
   $('said').placeholder=$('goal').disabled?'Example: minus four, minus two':'2, 5, 5, 8 target 5'
-  $('gargiStatus').textContent='Check the array before using it.'
+  $('gargiStatus').textContent=provider?'Say “comma” between numbers. Check the array before using it.':'Voice is offline. Type your test case above.'
+  $('talk').disabled=$('locale').disabled=!provider
   previewGargi()
  })
 }
@@ -132,16 +196,86 @@ function parseDraft(){
  $('notice').textContent='Review the values before running.'
  }catch(e){$('parsed').textContent='';$('values').value='';$('notice').textContent=e.message}
 }
+let mediaEpoch=0,busyMic=false
+function cancelMedia(){
+ mediaEpoch++
+ recording?.()
+ playing?.pause()
+ $('wave').classList.remove('pulse')
+}
+document.getElementById('locale').addEventListener('change',cancelMedia)
+let connected=false,provider=false,playing,recording
+async function api(path,body,type='application/json'){
+ const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
+ if(!r.ok)throw Error('Service unavailable. Type your input or try again.')
+ return r.json()
+}
+async function voice(topic=false){
+ let msg=$(topic?'genError':'gargiStatus'),button=$(topic?'topicMic':'micText'),original=topic?'🎙 Speak topic':'Speak'
+ if(recording){recording();return}
+ if(busyMic)return
+ if(!provider||!navigator.mediaDevices||!window.MediaRecorder){msg.textContent='Voice is unavailable. Type your input instead.';return}
+ if(!confirm('Send up to 10 seconds of microphone audio to Sarvam for transcription?'))return
+ busyMic=true;const epoch=mediaEpoch
+ let stream,timeout,session=task,round=second
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ if(epoch!==mediaEpoch)return
+ let m=new MediaRecorder(stream),parts=[]
+ m.ondataavailable=e=>parts.push(e.data)
+ let done=new Promise((ok,bad)=>{m.onstop=ok;m.onerror=bad})
+ recording=()=>{if(m.state==='recording')m.stop()};timeout=setTimeout(recording,10000)
+ m.start();button.textContent='Stop';$('wave').classList.add('pulse');msg.textContent='Listening…';await done
+ stream.getTracks().forEach(t=>t.stop());recording=null;if(epoch!==mediaEpoch)return;button.textContent='…';msg.textContent='Transcribing…'
+ let r=await api('speech?lang='+$('locale').value,new Blob(parts),m.mimeType)
+ if(epoch!==mediaEpoch)return
+ if(topic?!$('gen').hidden:!$('desk').hidden&&session===task&&round===second){
+ msg.textContent=''
+ if(topic){$('custom').value=r.transcript;topicChanged()}else{$('said').value=r.transcript;previewGargi();msg.textContent='Check each number. If digits merged, say “comma” between them or edit the text.'}
+ }
+ }catch(e){if(epoch===mediaEpoch)msg.textContent='Could not transcribe. Check microphone access or type instead.'}
+ finally{busyMic=false;clearTimeout(timeout);stream?.getTracks().forEach(t=>t.stop());recording=null;button.textContent=original;$('wave').classList.remove('pulse')}
+}
+async function speakReply(replyId){
+ if(!provider){$('gargiStatus').textContent='Audio is offline. You can read the feedback above.';return}
+ try{
+ playing?.pause()
+ const epoch=++mediaEpoch
+ const r=await api('replay',{replyId})
+ if(epoch!==mediaEpoch)return
+ playing=new Audio('data:audio/wav;base64,'+r.audio)
+ playing.onended=playing.onpause=()=>$('wave').classList.remove('pulse')
+ await playing.play();$('wave').classList.add('pulse')
+ }catch{$('tutorStatus').textContent='Audio unavailable. Try asking again.'}
+}
 function boot(){
  setupGargi()
  ready=true
+ if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;refreshTutor()}).catch(()=>{})
  let pages={landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
+ let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)
+ if(/^results\/[a-f0-9-]{36}$/.test(path)){
+  restoring=true
+  const hash=location.hash,id=path.slice(8)
+  try{
+   const res=await fetch('/api/history/'+id)
+   if(!res.ok)throw Error()
+   const data=await res.json()
+   if(location.hash!==hash)return
+   lab(data.task,data.round===2,data.array,data.target);latest.receipt=id;results()
+  }catch{if(location.hash===hash){lab();$('notice').textContent='Saved run unavailable. Try a new case.'}}
+  finally{restoring=false}
+  return
+ }
  ;(Object.hasOwn(pages,path)?pages[path]:pages.landing)()}
  function update(){
  let m=document.querySelector('main:not([hidden])'),name=({desk:'lab',catalog:'challenges',analysis:'results',gen:'generate'})[m.id]||m.id||'dashboard'
- let url='#/'+name
+ if(restoring)return
+ let url='#/'+name+(name==='results'&&showing?.receipt?'/'+showing.receipt:'')
  if(location.hash!==url){try{history.pushState(null,'',url)}catch{location.hash=url}}
+ if(name!=='lab')playing?.pause()
+ if(!['lab','generate'].includes(name))recording?.()
  }
  lab();route();update()
  let observer=new MutationObserver(update)

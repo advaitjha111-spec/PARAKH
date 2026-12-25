@@ -1,0 +1,149 @@
+// Independent witnesses for the *current* input. The engine caps it at 20 entries.
+// Never interpret the learner's text as an expression or run it as code.
+const {tasks}=require('../web/engine')
+function positions(a){
+ const groups=new Map()
+ a.forEach((v,i)=>{
+  if(!groups.has(v))groups.set(v,[])
+  groups.get(v).push(i)
+ })
+ return [...groups].map(([value,indices])=>({value,indices,count:indices.length}))
+}
+function intervals(a,task,target){
+ const ranges=[]
+ for(let start=0;start<a.length;start++){
+  let sum=0
+  const seen=new Set()
+  for(let end=start;end<a.length;end++){
+   sum+=a[end]
+   seen.add(a[end])
+   const length=end-start+1
+   if(task==='Subarray sum count'&&sum!==target)continue
+   if(task==='Longest distinct window'&&seen.size!==length)break
+   ranges.push({start,end,sum,length})
+  }
+ }
+ if(task==='Subarray sum count'){
+  const endingCounts=a.map((_,i)=>ranges.filter(r=>r.end===i).length)
+  return {count:ranges.length,endingCounts,qualifyingRanges:ranges.length<=20?ranges.map(r=>[r.start,r.end]):undefined}
+ }
+ const metric=task==='Maximum subarray'?'sum':'length'
+ const best=Math.max(...ranges.map(r=>r[metric]))
+ const winners=ranges.filter(r=>r[metric]===best)
+ return {best,optimalCount:winners.length,optimalRanges:winners.slice(0,20)}
+}
+function evidence(task,array,target,events,expected,returned){
+ const name=tasks[task],sorted=array.slice().sort((x,y)=>x-y)
+ const groups=positions(array),lo=sorted[0],hi=sorted.at(-1)
+ const data={length:array.length,lo,hi,spread:hi-lo,positions:groups}
+ if(typeof expected==='number'&&typeof returned==='number'){
+  data.outputComparison={expected,returned,larger:expected===returned?'equal':expected>returned?'expected':'returned',difference:Math.abs(expected-returned)}
+ }
+ if(target!==undefined){
+  const indices=groups.find(g=>g.value===target)?.indices||[]
+  data.target={indices,count:indices.length,relativeToRange:target<lo?'below':target>hi?'above':'within'}
+ }
+ if(['First occurrence','Last occurrence'].includes(name)){
+  data.probes=events.filter(e=>Number.isInteger(e.state.mid)&&/^(Inspect|Check index)/.test(e.note)).map(e=>({step:e.step,index:e.state.mid,value:array[e.state.mid]}))
+ }
+ if(name==='Count matches'||name==='First negative'){
+  data.visited=[...new Set(events.map(e=>e.state.i).filter(Number.isInteger))]
+  if(name==='Count matches')data.counted=data.visited.filter(i=>array[i]===target)
+  else data.negatives=array.flatMap((v,i)=>v<0?[i]:[])
+ }
+ if(name==='Two sum'){
+  const pairs=[]
+  array.forEach((x,i)=>array.forEach((y,j)=>{if(i<j&&x+y===target)pairs.push([i,j])}))
+  data.validPairCount=pairs.length
+  data.exampleIndexPairs=pairs.slice(0,8)
+ }
+ if(['Second largest','Median value','Closest pair'].includes(name)){
+  data.sorted=sorted
+  data.distinctDescending=[...new Set(sorted)].reverse()
+  data.adjacentGaps=sorted.slice(1).map((v,i)=>v-sorted[i])
+  data.middleIndices=[...new Set([Math.floor((sorted.length-1)/2),Math.floor(sorted.length/2)])]
+ }
+ if(['Maximum subarray','Subarray sum count','Longest distinct window'].includes(name)){
+  data.intervals=intervals(array,name,target)
+  if(name==='Longest distinct window'){
+   const {l,r}=events.at(-1).state
+   data.finalWindow={l,r,values:array.slice(l,r+1),duplicates:positions(array.slice(l,r+1)).filter(g=>g.count>1).map(g=>g.value)}
+  }
+ }
+ if(name==='Increasing subsequence'){
+  const dp=array.map(()=>1)
+  for(let j=0;j<array.length;j++)for(let i=0;i<j;i++)if(array[i]<array[j])dp[j]=Math.max(dp[j],dp[i]+1)
+  data.strictLengthsEndingAtIndex=dp
+  data.minimumDeletions=array.length-Math.max(...dp)
+ }
+ return data
+}
+
+// Reject arithmetic or index claims that contradict the input, regardless of the reviewer.
+function contradiction(text,array){
+ const clean=text.replace(/[`*]/g,'').replaceAll('−','-')
+ for(const [,x,op,y] of clean.matchAll(/(-?\d+(?:\.\d+)?)\s*(?:is\s+)?(greater than|higher than|larger than|less than|smaller than|lower than|>|<)\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi)){
+  if(/^(greater|higher|larger|>)/i.test(op)?+x<=+y:+x>=+y)return 'The comparison has the wrong direction.'
+ }
+ for(const [,index,value] of clean.matchAll(/(?:array|element|value) at index (\d+) (?:is|was|holds|contains) (-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi)){
+  if(array[+index]!==+value&&!/sort/i.test(clean))return 'Check the original zero-based index and value.'
+ }
+}
+// These summaries use only observed inputs, measured results and trace state.
+function summary(data,events,question,language){
+ if(!data)return
+ const choose=(en,hi,mixed)=>({English:en,Hindi:hi,Hinglish:mixed})[language]
+ const parts=[]
+ const last=events.at(-1).state
+ const asked=new Set(question.match(/[a-zA-Z_]+/g)||[])
+ const relevant=Object.keys(last).filter(key=>asked.has(key))
+ if(relevant.length)parts.push(choose('Final state ','अंतिम स्थिति ','Final state ')+relevant.map(k=>k+' = '+last[k]).join(', '))
+ if(data.intervals?.endingCounts){
+  const totals=data.intervals.endingCounts
+  parts.push(choose('Valid intervals by ending index ','हर अंत इंडेक्स पर सही गिनती ','Har ending index par valid count ')+totals.map((n,i)=>i+' → '+n).join(', '))
+  const updates=events.filter(e=>e.state.i!==undefined&&e.note.startsWith('Look for a prefix'))
+  const i=updates.findIndex(e=>e.state.total!==totals.slice(0,e.state.i+1).reduce((x,y)=>x+y,0))
+  if(i>=0&&data.outputComparison?.difference)parts.push(choose('First mismatch at index ','पहला अंतर इंडेक्स ','Pehla mismatch index ')+updates[i].state.i)
+ }
+ if(data.sorted&&!/middle|central|median|बीच/i.test(question)){
+  parts.push(choose('Sorted values ','क्रम में मान ','Sorted values ')+data.sorted.join(', '))
+  if(data.adjacentGaps.length)parts.push(choose('Adjacent gaps ','पास के मानों का अंतर ','Adjacent gaps ')+data.adjacentGaps.join(', '))
+ }
+ if('best' in last&&!data.intervals){
+  const history=events.filter(e=>e.state.i!==undefined&&e.step!==events.length)
+  if(history.length<=8)parts.push(choose('Input → best ','मान → best ','Input → best ')+history.map(e=>data.positions.find(g=>g.indices.includes(e.state.i))?.value+' → '+e.state.best).join(', '))
+ }
+ if('found' in last&&!relevant.includes('found'))parts.push('found = '+last.found)
+ if(data.validPairCount!==undefined){
+  parts.push(choose('Distinct index pairs ','अलग इंडेक्स वाले जोड़े ','Alag index pairs ')+data.validPairCount)
+  if(data.exampleIndexPairs.length)parts.push(JSON.stringify(data.exampleIndexPairs))
+ }
+ if(data.counted){
+  const n=data.target.count,c=data.counted.length
+  parts.push(choose('Matches in input '+n+' of '+data.length+'. Counted '+c,
+   'कुल मिलान '+n+'। गिने गए '+c,'Input mein '+n+' matches, count hua '+c))
+  if(c)parts.push(choose('Counted indices ','गिने गए इंडेक्स ','Count hue indices ')+data.counted.join(', '))
+ }
+ if(data.intervals?.optimalRanges){
+  const {best,optimalRanges,optimalCount}=data.intervals
+  const ranges=optimalRanges.slice(0,4).map(r=>'['+r.start+', '+r.end+']').join(', ')
+  parts.push(choose('Best result ','सर्वश्रेष्ठ परिणाम ','Best result ')+best+' · '+optimalCount+
+   choose(' optimal ranges ',' सर्वोत्तम सीमाएँ ',' best ranges ')+ranges)
+ }
+ if(data.sorted&&data.middleIndices&&/middle|central|median|बीच/i.test(question)){
+  parts.push(choose('Sorted middle positions ','क्रम में बीच के इंडेक्स ','Sorted middle indices ')+data.middleIndices.join(', ')+
+    ' → '+data.middleIndices.map(i=>data.sorted[i]).join(', '))
+ }
+ if(data.probes){
+  const trace=data.probes.map(x=>x.index).join(' → ')
+  if(trace)parts.push(choose('Inspected indices ','जाँचे गए इंडेक्स ','Check hue indices ')+trace)
+  parts.push(choose('Target matches ','लक्ष्य से मिलान ','Target matches ')+data.target.count)
+ }
+ if(!parts.length&&data.positions.length<=6){
+  const counts=data.positions.map(g=>g.value+' × '+g.count).join(', ')
+  parts.push(choose('Value × frequency','मान × गिनती','Value × count')+' — '+counts)
+ }
+ if(!parts.length||parts.join(' ').length>600)return
+ return parts.join('. ')+'.'
+}
+module.exports={evidence,contradiction,summary}

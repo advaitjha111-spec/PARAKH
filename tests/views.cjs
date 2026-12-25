@@ -6,7 +6,8 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  const p=await browser.newPage({viewport:{width,height:width===1366?768:width===683?384:844},reducedMotion:'reduce',hasTouch:width<800})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto(process.env.TEST_URL||'http://127.0.0.1:4173')
+ const response=await p.goto(process.env.TEST_URL||'http://127.0.0.1:4173')
+ if(response)assert(response.ok(), 'Preview returned HTTP '+response.status())
  await p.evaluate(async()=>{
   const keys=document.querySelectorAll('#samplekeys img,#traceKeys img')
   if(keys.length!==10)throw Error('Missing keycaps')

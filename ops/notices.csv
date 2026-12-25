@@ -1,9 +1,9 @@
 item,source,observed_IST,author,license,use,notice
-web server build tests docs ops prompts portable,user kit v2,2026-12-25,unconfirmed,unspecified,local development only,retain provenance
-assets/blender/switch.py and renders,user kit v2,2026-12-25,unconfirmed,unspecified,preserve originals,verify before redistribution
-assets/icons,user kit v2,2026-12-25,unconfirmed,unspecified,local only,verify before redistribution
+Web frontend and build,user kit v2,2026-12-25,unconfirmed,unspecified,frontend published with project owner approval,retain provenance
+assets/blender/switch.py and renders,user kit v2,2026-12-25,unconfirmed,unspecified,frontend preview,no separate reuse license supplied
+assets/icons,user kit v2,2026-12-25,unconfirmed,unspecified,frontend preview,no separate reuse license supplied
 Inter web and Blender,github.com/rsms/inter,2026-12-25,Inter Project Authors 2020,OFL 1.1,embed,web/inter-license.txt and assets/blender/OFL.txt
 DM Mono,github.com/googlefonts/dm-mono,2026-12-25,DM Mono Project Authors 2020,OFL 1.1,embed,web/dm-mono-license.txt
 Node 24 and node:sqlite,nodejs.org,2026-12-25,Node contributors,Node distribution terms,external runtime,not bundled
-Saaras v4 Bulbul v4-flash Sarvam 105B,api.sarvam.ai,2026-12-25,Sarvam,provider terms,optional with consent,verify access
+Saaras v4 Bulbul v4-flash Sarvam 105B,api.sarvam.ai,2026-12-25,Sarvam,provider terms,excluded from frontend release,verify access
 playwright-core,npmjs.com/package/playwright-core,2026-12-25,Microsoft,Apache-2.0,dev only,not bundled

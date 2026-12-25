@@ -1,48 +1,57 @@
 # PARAKH · Prove me wrong
 
-PARAKH helps students practice debugging by finding inputs that break an algorithm. The challenge is to predict the result, expose a mistake and explain which decision caused it.
+[Open the live preview](https://advaitjha111-spec.github.io/PARAKH/) · [Start in the Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) · [Browse 13 challenges](https://advaitjha111-spec.github.io/PARAKH/#/challenges)
 
-**Phase 01 · Baseline and tests**
+PARAKH helps students learn debugging by finding an input that proves an algorithm wrong. Predict the result, run your own test and replay the decisions that led to the output.
 
-This repository contains the project scope, setup template, browser tests and recorded results. The working frontend, Blender assets and backend are still local. This checkout cannot launch the app on its own.
+## Try a one-minute challenge
 
-## Try a debugging challenge
+Open **First occurrence** in the Lab. The function should return the first position of the target, counting from zero. Predict the answer before running each test.
 
-A binary search must return the **first** position of a target in a sorted array. The function stops as soon as it finds a match. Can you find an input that proves this rule is insufficient?
-
-| Input | Target | Expected index | Returned index |
-| --- | --- | --- | --- |
+| Sorted input | Target | Expected index | Returned index |
+| --- | ---: | ---: | ---: |
 | `[2, 5, 8]` | 5 | 1 | 1 |
 | `[2, 5, 5, 5, 8]` | 5 | 1 | 2 |
 
-Both searches find the right value. In the second array, the middle position is already a match, so the function returns before checking the earlier `5`. What should the search do after recording a match?
+Both searches find a 5. On the second run, step through the search and pause at the first match. Which positions could still contain an earlier 5? Try **Break the fix** to challenge the revised algorithm.
 
-In the local Lab, students can enter their own input, compare the outputs and replay the execution step by step. Gargi offers optional tutoring in English, Hindi and Hinglish. The public baseline tests use mocked provider responses and do not evaluate live tutoring.
+## What you can use today
 
-## Verify this checkout
+- Enter arrays and targets, compare expected and actual results, and step through the execution trace.
+- Use Gargi’s typed test input, built-in hints and guided exercises. Try typing `two, five, eight target five`.
+- Generate practice cases for supported algorithms and review progress saved in this browser.
 
-With Node.js 24 or newer, run the following from the repository root.
+| Topic | Challenges |
+| --- | --- |
+| Search and counting | First occurrence, last occurrence, count matches, first negative |
+| Values and ranking | Maximum element, second largest, median value, closest pair |
+| Pairs and intervals | Two sum, maximum subarray, longest distinct window, subarray sum count |
+| Subsequences | Increasing subsequence |
+
+The preview runs entirely in the browser. No sign-in or API key is needed. The backend, C++ playground, and live Sarvam chat and voice features are reserved for later releases.
+
+## Run locally
+
+Use Node.js 24 or newer.
 
 ```sh
-npm test
-```
-
-This checks the saved results for all seven routes at five viewport sizes and verifies the recorded engine summary. It requires no API key. It does not rerun the engine or open a browser.
-
-### Run the browser tests against a separate app
-
-If you already have the PARAKH v2 app running locally, install Chrome and run these commands in this checkout.
-
-```sh
+git clone https://github.com/advaitjha111-spec/PARAKH.git
+cd PARAKH
 npm ci
-npm run test:views
+npm run build
 ```
 
-The browser tests connect to `http://127.0.0.1:4173` by default. Set `TEST_URL` to use another local address. Use an isolated test instance because the checks submit sample inputs.
+Open `dist/index.html` in Chrome. Run the build again after editing the source.
 
-## Phase 01 evidence
+## Verify the frontend
 
-- [Scope, learning objective and 90-second demo](evidence/phase-01.md)
-- [Engine and API results](evidence/baseline.txt) — 64,512 generated checks with zero failures
-- [Chrome results](evidence/views.txt) — 35 route and viewport combinations
-- [Starter kit and dependency credits](ops/notices.csv)
+- `npm test` checks the saved baseline evidence and runs the current algorithm tests.
+- `npm run test:views` checks all seven screens at five viewport sizes using Chrome. Set `TEST_URL` to the preview URL or a locally served build. The default is `http://127.0.0.1:4173`.
+
+## Source and artwork
+
+The project builds on the PARAKH v2 starter kit. The [web source](web/) includes the [algorithm engine](web/engine.js). The [Blender script](assets/blender/switch.py), [rendered components and keycaps](assets/renders/) and [icons](assets/icons/) are included. The Blender script resets the current scene, so use a fresh Blender session. The preview uses pre-rendered artwork and needs no Blender installation.
+
+[Phase 01 baseline](evidence/phase-01.md) · [Asset and dependency credits](ops/notices.csv) · [Inter license](web/inter-license.txt) · [DM Mono license](web/dm-mono-license.txt)
+
+The `main` branch contains the source. GitHub Pages serves the static build from `gh-pages`.

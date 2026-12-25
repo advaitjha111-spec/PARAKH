@@ -1,5 +1,7 @@
 # Phase 01 · Scope and baseline
 
+This document describes the original baseline commit. The frontend and artwork were published in a later commit. See the [current setup](../README.md) to run the app.
+
 25 December 2026 IST
 
 The learning objective is to find a failing input and explain the faulty decision on an unfamiliar variant in three attempts, before opening hints.

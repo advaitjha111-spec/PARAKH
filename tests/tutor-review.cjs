@@ -25,6 +25,7 @@ const req={id:run.id,language:'English',step:1,question:'How wide is the range o
 async function check(verdict,selection){
  let drafts=0,reviews=0,selections=0
  const ask=require('../server/tutor.cjs')(db,async(_,p)=>{
+  if(p.model==='sarvam-prism')return {}
   const c=JSON.parse(p.messages[1].content)
   let content
   if(c.observations){

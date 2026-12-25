@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const {create}=require('../server/main.cts')
 const seen=[]
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
+ if(url.endsWith('/systemone'))return new Response('',{status:503})
  const p=JSON.parse(opts.body)
  if(url.endsWith('text-to-speech')){assert.equal(p.text,'Look at the saved index.');return Response.json({audios:['mock']})}
  const context=JSON.parse(p.messages.at(-1).content)

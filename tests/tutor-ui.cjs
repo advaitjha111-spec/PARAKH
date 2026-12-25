@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright-core')
 const {create}=require('../server/main.cts')
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
+ if(url.endsWith('/systemone'))return new Response('',{status:503})
  const {messages}=JSON.parse(opts.body)
  const context=JSON.parse(messages[1].content)
  const content=context.draft?'SAFE':context.locked?'Both outputs were equal for your input.':context.history.length?'Follow-up answer':'<b>Test response</b>'

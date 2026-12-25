@@ -56,6 +56,7 @@ function create({
     const data: unknown = await r.json().catch(() => null)
     if (!data || typeof data !== 'object') throw Error('provider')
     const reply = data as ProviderReply
+    if (endpoint === 'v2/systemone') return reply
     if (endpoint === 'speech-to-text') {
       if (typeof reply.transcript !== 'string') throw Error('provider')
     } else if (endpoint === 'text-to-speech') {

@@ -14,6 +14,8 @@ export type ServerOptions = {
   hosting?: Hosting | null
 }
 export type ProviderReply = {
+  model?: string
+  answers?: Record<string, { type: string; choice: string; confidence: number; probabilities: Record<string,number> }>
   transcript?: string
   audios?: string[]
   choices?: { finish_reason?: string; message?: { content?: string } }[]

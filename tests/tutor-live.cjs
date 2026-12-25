@@ -5,7 +5,7 @@ const dir='evidence/gargi-replay-'+Date.now()
 fs.mkdirSync(dir,{recursive:true})
 const {cases}=process.argv.includes('--phase144')?require('../evidence/gargi-144/plan.json'):require('../evidence/gargi-100/plan.json')
 assert(process.env.SARVAM_API_KEY,'Configure SARVAM_API_KEY before running the live evaluation')
-const snapshot=()=>Object.fromEntries(['server/main.cts','server/tutor.cjs','server/tutor-review.cjs','server/tutor-evidence.cjs','web/engine.js','server/store.cts'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))
+const snapshot=()=>Object.fromEntries(['server/main.cts','server/prism.cts','server/tutor.cjs','server/tutor-review.cjs','server/tutor-evidence.cjs','web/engine.js','server/store.cts'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))
 const plan={snapshot:snapshot(),rubric:'One point for a correct, relevant answer with no false explanation or spoiler. Generic deflection, missing requested facts, and errors score zero. A specific useful local safeguard can earn a point separately from model-only results.',cases}
 assert.equal(cases.length,100)
 const planfile=dir+'/plan.json'
@@ -15,13 +15,13 @@ const out=dir+'/live.jsonl'
 
 let meta,calls=0
 const s=require('../server/main.cts').create({dbFile:':memory:',request:async(url,o)=>{
- assert.equal(url,'https://api.sarvam.ai/v2/chat/completions')
- assert(++calls<=500)
+ assert(['https://api.sarvam.ai/v2/chat/completions','https://api.sarvam.ai/v2/systemone'].includes(url))
+ assert(++calls<=700)
  meta.calls++
  const r=await fetch(url,{...o,redirect:'error'})
  meta.http.push(r.status)
  const d=await r.clone().json()
- meta.input+=d.usage?.prompt_tokens||0
+ meta.input+=d.usage?.prompt_tokens??d.usage?.input_tokens??0
  meta.output+=d.usage?.completion_tokens||0
  return r
 }})

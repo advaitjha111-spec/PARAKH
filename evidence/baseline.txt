@@ -1,0 +1,10 @@
+
+> parakh-kit@2.0.0 test
+> node tests/check.cjs && node tests/api.cjs
+
+{ checked: 64512, failures: 0 }
+Round transitions, invalid inputs and speech parser passed
+7539 exhaustive small-domain runs
+12 targeted regressions passed
+Shared first-match prefix and bad-reference rejection passed
+HTTP, SQLite, spoiler gate, offline mode and mock adapters passed

@@ -1,0 +1,10 @@
+.env
+*.db*
+node_modules/
+.DS_Store
+
+/archive/
+/PARAKH/
+*.sqlite*
+.env.*
+!.env.example

@@ -320,3 +320,119 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
  #guides #predict input{display:block;width:100%;margin-top:3px}
  #guides #predict button{align-self:end;padding:10px 7px;font-size:14px}
 }
+
+/* Narrow screens keep the current step and the replay controls together. */
+.phoneToggle,#inputError:empty{display:none}
+#inputError{color:var(--warm-label);margin-top:8px}
+@media(max-width:600px){
+ body header{padding-top:6px}
+ header nav button{min-height:44px}
+ main:not(#landing) :is(input:not([type=range]),textarea,select),#desk #gargiPanel :is(input,textarea,select){font-size:16px}
+ main:not(#landing) h1{font-size:clamp(25px,7.3vw,34px)}
+ main:not(#landing) .head{margin:14px 0;gap:10px}
+ main:not(#landing) .head .pill{min-height:44px;padding:10px 14px}
+ .grid{gap:14px}
+ .grid .panel{padding:16px}
+ .grid .feature{min-height:236px}
+ .grid .feature h2{margin:10px 0;font-size:26px;max-width:70%}
+ .grid .feature p{max-width:61%}
+ .grid .feature .keys{width:36%}
+ .grid .feature .pill{margin-top:16px}
+ #desk .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:10px 0}
+ #desk .head>div:first-child{display:contents}
+ #desk .head .mono,#desk #brief,#desk #labContext{grid-column:1/-1;margin:0}
+ #desk #brief{font-size:15px;line-height:1.35}
+ #desk #nameLab{grid-column:1;grid-row:2;margin:0;font-size:clamp(22px,6.4vw,30px)}
+ #desk .labTools{grid-column:2;grid-row:2}
+ #desk .head #gargiToggle{padding:7px 10px;gap:4px;min-height:44px}
+ #desk .controls{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;padding:10px;margin:0}
+ #desk .controls label,#desk .controls #targetLabel{width:auto;min-width:0;gap:4px}
+ #desk .controls input{min-width:0;width:100%;height:44px}
+ #desk .controls:has(#targetLabel[hidden]) label:first-child,#desk .controls .pill{grid-column:1/-1}
+ #desk .controls .pill{height:44px;justify-content:space-between;padding:10px 16px}
+ #desk .workspace{gap:10px;scroll-margin-top:8px;grid-template-columns:minmax(0,1fr)}
+ #desk .editor .cap,#desk .machine .cap{padding:0 12px;min-height:44px;font-size:14px}
+ #desk .editor .cap small{display:none}
+ .phoneToggle{display:inline-flex;align-items:center;color:var(--warm-label);min-height:44px;font-size:14px;gap:6px}
+ .phoneToggle:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:6px;height:6px;transform:rotate(45deg);margin:-3px 2px 0 0}
+ .phoneToggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
+ #desk #src{font-size:13px;line-height:20px;padding:0;max-height:65dvh}
+ #desk .editor:has([aria-expanded=false]) #src{max-height:100px}
+ #desk .machine .cap{gap:4px 6px;padding-block:8px}
+ #desk #askStep{margin:0;min-height:38px;width:100%;order:3}
+ #desk .screen{min-height:0;gap:12px;padding:18px 8px 8px}
+ #desk #tiles{gap:12px 5px}
+ #desk #tiles .tile{width:min(16.8%,60px)}
+ #desk #tiles .tile strong{height:40px;margin-bottom:11px}
+ #desk #vars{gap:5px}
+ #desk #explain{font-size:14px;line-height:1.35;min-height:0;padding:6px 10px 9px}
+ #desk .transport{padding:5px;gap:2px}
+ #desk .transport button,#analysis .sync button{min-width:44px;min-height:44px}
+ #desk #slider,#analysis #unified{min-width:0;flex:1}
+ #analysis #unified{height:7px;padding:0;margin-block:16px}
+ #desk #notice:empty{display:none}
+ #desk #report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px;margin-top:10px}
+ #desk #report div:first-child{grid-column:1/-1;min-width:0}
+ #desk #report .pill{min-height:44px;padding:8px;font-size:13px;justify-content:center}
+ #desk #report:has(#nextAction[hidden]) #viewRun{grid-column:1/-1}
+ #desk footer button{min-height:44px}
+ #desk #gargiPanel{width:calc(100vw - 20px);right:10px;top:auto;bottom:10px;max-height:90dvh;padding:12px 14px max(14px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+ #desk #gargiPanel button{min-height:44px}
+ #desk #gargiPanel .gargiActions{flex-wrap:wrap}
+ #desk #gargiPanel .gargiTabs{gap:12px}
+ #analysis{padding-top:4px}
+ #analysis .crumb{margin-bottom:8px;gap:0}
+ #analysis .crumb button{min-height:44px}
+ #analysis .crumb small{font-size:10px}
+ #analysis .summary{padding:14px;gap:12px}
+ #analysis .summary h1{font-size:26px;margin:5px 0}
+ #analysis .summary p{font-size:15px;line-height:1.35}
+ #analysis .keypair output{height:44px;min-width:68px;margin-bottom:12px}
+ #analysis .sect{margin:14px 0 10px;gap:6px}
+ #analysis .sect h2{font-size:21px}
+ #analysis .sect code{font-size:13px;overflow-wrap:anywhere}
+ #analysis .replay{display:flex;flex-direction:column;gap:10px}
+ #analysis .sync{order:-1;position:sticky;top:4px;z-index:2;margin:0;padding:5px 8px;gap:4px 8px;background:var(--ink)}
+ #analysis .sync #jump{width:100%;min-height:38px}
+ #analysis .duo{gap:10px}
+ #analysis .lane{padding:12px}
+ #analysis .lane pre{margin:8px 0;padding:5px 0;line-height:1.35}
+ #analysis .lane .chips{margin-bottom:6px}
+ #analysis .lane p{min-height:0;font-size:14px}
+ #catalog .intro{padding:14px 0}
+ #catalog h1{margin:5px 0}
+ #catalog .filters{padding:10px;gap:8px}
+ #catalog .libbar{margin:12px 0;gap:6px}
+ #catalog .libbar button,#catalog .filters button{min-height:42px}
+ #catalog .levels{height:auto}
+ #catalog .filters select{padding-inline:5px}
+ #gen,#guides{padding-top:12px}
+ #gen .titlerow,#guides .ghead{gap:4px;margin-bottom:10px}
+ #gen .titlerow h1,#guides .ghead h1{margin:0}
+ #gen .titlerow p,#guides .ghead p{margin:5px 0 0;font-size:15px;line-height:1.4}
+ #gen .resetGen,#gen .examples button,#gen #topicMic{min-height:40px;margin:0}
+ #gen .sheet,#testbench{padding:14px}
+ #gen .sheet .block{margin-top:12px}
+ #gen #custom{margin-top:6px;height:44px}
+ #gen .examples{margin:3px 0;gap:6px}
+ #gen #generate{margin-top:14px;padding-block:14px}
+ #guides .gmenu{padding:4px 12px}
+ #guides .gmenu .row{padding:0;gap:6px}
+ #guides .gmenu:has([aria-expanded=false]) :is(#gsearch,#gitems){display:none}
+ #guides .gmenu #gitems{max-height:38dvh}
+ #guides .guidebody{gap:10px}
+ #guides .gboard{padding:14px}
+ #guides .gboard h2{font-size:24px;margin:6px 0}
+ #guides .gkeys{margin:16px auto}
+ #guides #gmsg{font-size:15px;margin:10px 0}
+ #guides .gctrl{padding-top:8px}
+ #guides .gctrl button{min-height:44px;min-width:44px}
+ #guides #quizCard{padding:12px;margin-top:10px}
+ #guides #predict label{display:grid;gap:5px;width:100%}
+ #guides #predict input{width:100%;min-height:44px}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #switchTrack:after{content:"";display:block;height:60svh}
+ #landing #switchTrack .opening{position:sticky;top:0}
+}

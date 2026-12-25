@@ -46,10 +46,10 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <button type="button" class="pill outline" id="talk" onclick="voice()"><svg width="16" height="20" viewBox="0 0 16 20" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="5" y="1" width="6" height="11" rx="3"/><path d="M1 8a7 7 0 0014 0M8 15v4M4 19h8"/></svg><span id="micText">Speak</span></button></div>
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
-<form class="controls" onsubmit="event.preventDefault();execute(true)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
+<form class="controls" onsubmit="event.preventDefault();runFromForm(this)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
 <button class="pill" type="submit">Run test <b>↗</b></button></form>
-<div id="hintBox" role="status" hidden></div><div class="workspace">
-<section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small></div><div class="source" id="src"></div></section>
+<div id="inputError" role="alert"></div><div id="hintBox" role="status" hidden></div><div class="workspace">
+<section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small><button class="phoneToggle" id="codeToggle" aria-controls="src" aria-expanded="false" onclick="togglePhonePanel(this,'Full code','Less code')">Full code</button></div><div class="source" id="src" tabindex="0" aria-label="Challenge code"></div></section>
 <section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
 </div>
 
@@ -72,7 +72,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <label>Algorithm<select id="algo" onchange="renderList()"><option value="">All algorithms</option></select></label>
 <label>Topic<select id="subject" onchange="renderList()"><option value="">All topics</option></select></label>
 </section>
-<div class="row libbar"><strong id="count" role="status"></strong><div class="row"><button id="clear" class="link" onclick="clearFilters()">Reset filters</button><button class="pill" id="randomBtn" onclick="pick(matches[Math.floor(Math.random()*matches.length)])">Surprise me ↗</button></div></div>
+<div class="row libbar"><strong id="count" role="status"></strong><div class="row"><button id="clear" class="link" onclick="clearFilters()">Reset filters</button><button class="pill" id="randomBtn" onclick="surpriseChallenge()">Surprise me ↗</button></div></div>
 <div class="listhead"><span>#</span><span>Challenge</span><span>Algorithm</span><span>Topic</span><span>Difficulty</span><span>Status</span></div>
 <div id="results"></div><div id="empty" hidden><h3>No matches</h3><p>Try a different difficulty, algorithm or topic.</p><button class="pill outline" onclick="clearFilters()">Show all challenges</button></div>
 </main>
@@ -91,7 +91,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <div class="keypair"><div><output id="outB"></output><small>Expected</small></div><strong id="symbol"></strong><div><output id="outA"></output><small>Returned</small></div></div>
 </section>
 <div class="row sect"><h2>Execution comparison</h2><code id="caseText"></code></div>
-<div class="duo"><section class="lane" id="candidate"></section><section class="lane" id="reference"></section></div><div class="sync"><button onclick="syncStep(cursor-1)" aria-label="Previous event">←</button><input type="range" id="unified" min="0" aria-label="Compare execution steps" oninput="syncStep(+this.value)"><button onclick="syncStep(cursor+1)" aria-label="Next event">→</button><output id="eventLabel"></output><button id="jump" onclick="syncStep(splitAt)"></button></div>
+<div class="replay"><div class="duo"><section class="lane" id="candidate"></section><section class="lane" id="reference"></section></div><div class="sync"><button onclick="syncStep(cursor-1)" aria-label="Previous event">←</button><input type="range" id="unified" min="0" aria-label="Compare execution steps" oninput="syncStep(+this.value)"><button onclick="syncStep(cursor+1)" aria-label="Next event">→</button><output id="eventLabel"></output><button id="jump" onclick="syncStep(splitAt)"></button></div></div>
 <div class="learn"><section class="lesson"><small><em id="issueLine"></em></small><h3 id="issueName"></h3><p id="insight"></p><code id="minus" class="removed"></code><code id="plus" class="added"></code></section>
 <section class="lesson"><small><em>Practice next</em></small><h3 id="practiceTitle"></h3><p id="practiceText"></p><button id="follow" class="link"></button></section></div>
 <div class="row finalActions"><button class="pill outline" onclick="library()">Challenge library ↗</button><button class="pill" id="continueRun"></button></div>
@@ -137,7 +137,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <main id="guides" hidden>
 <div class="row ghead"><div><h1>Debugging guides<em>.</em></h1><p>Predict the output, follow the steps, then try your own input.</p></div><div><small id="gdone"></small><progress id="gpct" max="13" value="0" aria-label="Guides completed"></progress></div></div>
 <div class="guidebody">
-<aside class="gmenu"><div class="row"><h2>All guides</h2><small id="gcount"></small></div><input type="search" placeholder="Search topic or algorithm" id="gsearch" aria-label="Search guides" oninput="glist()"><div id="gitems"></div></aside>
+<aside class="gmenu"><div class="row"><h2>All guides</h2><small id="gcount"></small><button class="phoneToggle" id="guideToggle" aria-controls="gsearch gitems" aria-expanded="false" onclick="togglePhonePanel(this,'Browse','Close')">Browse</button></div><input type="search" placeholder="Search topic or algorithm" id="gsearch" aria-label="Search guides" oninput="glist()"><div id="gitems"></div></aside>
 <article class="glesson">
 <section class="gboard"><div class="row"><small id="gn"></small><small id="gkind"></small></div><h2 id="gtitle"></h2><p id="gquestion"></p>
 <div class="gkeys" id="gkeys"></div><div id="gmsg" aria-live="polite"></div>
@@ -214,7 +214,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 }
 </style><link rel="stylesheet" href="polish.css"><main id="landing" hidden>
 <div class="topstrip"><div class="snav"><button class="brand" onclick="storyTop()" aria-label="Parakh home"><svg width="35" height="34" viewBox="0 0 40 37"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</button><button onclick="library()">Challenges</button><button onclick="guide()">Guides</button><button class="enterlab" onclick="lab(0);$('nameLab').focus({preventScroll:true})">Open lab <span>↗</span></button></div></div>
-<section class="scene opening">
+<div id="switchTrack"><section class="scene opening">
 <div class="copy"><div class="over"><i></i>Debugging practice</div><h1><span>Prove me</span><span>wrong<i></i></span></h1>
 <p>Find an input that breaks the code. Then test Gargi’s fix.</p>
 <div class="actions"><button class="launchBtn" onclick="library()">Try a challenge <span>↗</span></button><button onclick="tour()">How it works &nbsp; ↓</button></div></div>
@@ -226,7 +226,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 </svg></button>
 <div class="sfoot"><span>01 &nbsp; / &nbsp; 04 &nbsp; &nbsp; The challenge</span><button onclick="tour()"><em>↓</em> &nbsp; Scroll to test</button></div>
 </section>
-<section class="scene ivory" id="example">
+</div><section class="scene ivory" id="example">
 <div class="over">02 &nbsp; / &nbsp; Binary search</div><h2>Find the first 5.</h2>
 <p>The function should return the index of the first match in a sorted array.</p>
 <div id="samplekeys" class="demoKeys"></div><div id="exampleAction" aria-live="polite"></div>
@@ -513,6 +513,12 @@ const $=id=>document.getElementById(id)
 
 
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶';$('play').ariaLabel='Play trace'}
+function centerCode(){
+ const src=$('src'),line=src.querySelector('.now')
+ if(!line)return
+ const height=parseFloat(getComputedStyle(src).lineHeight)
+ src.scrollTop=Math.max(0,line.getBoundingClientRect().top-src.getBoundingClientRect().top+src.scrollTop-Math.min(3*height,(src.clientHeight-height)/2))
+}
 function seek(n,auto=false){
  if(!auto)stop()
  pos=Math.max(0,Math.min(n,frames.length-1));let f=frames[pos];if(!f)return
@@ -524,14 +530,26 @@ function seek(n,auto=false){
  if($('tiles').dataset.seq!==String(f.a)){
  $('tiles').dataset.seq=String(f.a);$('tiles').innerHTML=f.a.map((x,j)=>'<div class="tile '+(String(x).length>4?'long':String(x).length>2?'wide':'')+'"><strong>'+x+'</strong>['+j+']</div>').join('')}
  ;[...$('tiles').children].forEach((el,j)=>{el.classList.toggle('hot',j===(mid??i));el.classList.toggle('off',j<l||j>r)});[...$('tiles').children].forEach((el,j)=>{let b=el.querySelector('b')||el.appendChild(document.createElement('b'));b.textContent=Object.entries({L:l,M:mid,R:r,i}).filter(x=>x[1]===j).map(x=>x[0]).join('·')})
- $('src').scrollTop=Math.max(0,(f.line-4)*parseFloat(getComputedStyle($('src')).lineHeight))
+ centerCode()
  $('vars').innerHTML=Object.entries(f.v).map(([k,x])=>'<span>'+({l:'left',r:'right'}[k]||k)+' = '+x+'</span>').join('')
  $('explain').textContent=f.msg;$('back').disabled=!pos;$('forward').disabled=pos===frames.length-1
  if(pos===frames.length-1)stop()
 }
 function toggle(){if(timer)return stop();if(pos===frames.length-1)seek(0);$('play').textContent='Ⅱ';$('play').ariaLabel='Pause trace';timer=setInterval(()=>seek(pos+1,true),850)}
-function dirty(){resetTutor();cancelMedia();$('hintBox').hidden=true;stop();$('notice').textContent='Input changed. Run the test to refresh the trace.';$('report').hidden=true}
-function execute(animate=false){ $('hintBox').hidden=true;
+function dirty(){$('inputError').textContent='';resetTutor();cancelMedia();$('hintBox').hidden=true;stop();$('notice').textContent='Run the test to update the trace.';$('report').hidden=true}
+function runFromForm(form){
+ execute(true)
+ if(innerWidth>600)return
+ if($('report').hidden){
+  $('inputError').textContent=$('notice').textContent
+  $('notice').textContent=''
+  return
+ }
+ if(form.contains(document.activeElement))document.activeElement.blur()
+ document.querySelector('#desk .workspace').scrollIntoView({block:'start'})
+}
+function execute(animate=false){ $('inputError').textContent='';
+ $('hintBox').hidden=true;
  stop();let parts=$('values').value.trim().replace(/^\[(.*)\]$/,'$1').split(/\s*,\s*|\s+/),a=parts.map(Number),t=Number($('goal').value)
  const valid=x=>/^[+-]?\d+$/.test(x)&&Math.abs(+x)<=10000
  let err=a.length>20||!parts.every(valid)||(!$('goal').disabled&&!valid($('goal').value.trim()))?'Use 1–20 integers from −10000 to 10000. Separate them with commas or spaces.':task===10&&a.length<2?'Use at least two values.':[0,4].includes(task)&&a.some((x,i)=>i&&x<a[i-1])?'Binary search needs a sorted array. Sort the array from smallest to largest.':task===2&&new Set(a).size<2?'Enter at least two distinct values.':''
@@ -615,6 +633,11 @@ function renderList(){
  }).join('')
 }
 function clearFilters(){level='All';for(let k of ['query','algo','subject'])$(k).value='';renderList()}
+function surpriseChallenge(){
+ if(!matches.length)return
+ const choices=matches.length>1?matches.filter(i=>i!==latest?.id):matches
+ pick(choices[Math.floor(Math.random()*choices.length)])
+}
 function pick(i){if(i!==undefined){shelfY=scrollY;lab(i,statusOf(i)==='Round 2')}}
 function library(){clearExtras();$('gen').hidden=true;$('analysis').hidden=true;
  let returning=!$('desk').hidden
@@ -937,7 +960,14 @@ function glist(){
  $('gitems').innerHTML=ids.map(i=>'<button aria-current="'+(i===gi)+'" onclick="selectGuide('+i+')"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+tasks[i]+'<small>'+specs[i][2]+'</small></span><em>'+(completed.has(i)?'✓':i===gi?'→':'')+'</em></button>').join('')||'<p>No matching guide. <button class="link" onclick="clearGuideSearch()">Clear search</button></p>'
 }
 function clearGuideSearch(){$('gsearch').value='';glist()}
+function togglePhonePanel(button,closed,open){
+ const expand=button.getAttribute('aria-expanded')!=='true'
+ button.setAttribute('aria-expanded',String(expand))
+ button.textContent=expand?open:closed
+ if(button.id==='codeToggle')centerCode()
+}
 function selectGuide(i){
+ if($('guideToggle').getAttribute('aria-expanded')==='true')togglePhonePanel($('guideToggle'),'Browse','Close')
  gi=i;gstep=0;glist();drawGuide()
  if(innerWidth<=790)document.querySelector('.glesson').scrollIntoView({block:'start'})
 }
@@ -975,13 +1005,13 @@ function answerGuide(k,refresh=true){
 }
 function practiceGuide(){let [a,t]=book[gi];lab(gi,false,a,t)}
 </script><script>const story=$('landing'),quiet=matchMedia('(prefers-reduced-motion: reduce)')
-let epoch=0,sampleStart=0,traceStart=0,stageNo=-1,sampleStage=-1,traceStage=-1,tourID=0,forced=false,pressAt=-1e6
+let sampleStart=0,traceStart=0,stageNo=-1,sampleStage=-1,traceStage=-1,tourID=0,forced=false
 const easeStory=x=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,x)))
-function storyTop(){cancelTour();window.scrollTo(0,0);epoch=performance.now();stageNo=-1;story.classList.remove('cream','rust');if(!looping){looping=true;requestAnimationFrame(drawStory)}}
+function storyTop(){cancelTour();window.scrollTo(0,0);switchMotion(0);stageNo=-1;story.classList.remove('cream','rust');if(!looping){looping=true;requestAnimationFrame(drawStory)}}
 function cancelTour(){tourID++;forced=false}
 for(const ev of ['wheel','touchstart','keydown','pointerdown'])window.addEventListener(ev,()=>{if(!story.hidden)cancelTour()},{passive:true})
 function glide(id,ms,token){
- const start=performance.now(),y=scrollY,dest=$(id).offsetTop
+ const start=performance.now(),y=scrollY,dest=typeof id==='number'?id:$(id).offsetTop
  return new Promise(resolve=>{function move(now){
  if(story.hidden||token!==tourID)return resolve(false)
  let k=quiet.matches?1:Math.min(1,(now-start)/ms)
@@ -990,9 +1020,9 @@ function glide(id,ms,token){
  }requestAnimationFrame(move)})
 }
 async function tour(){
- const id=++tourID;pressAt=performance.now()
- if(!quiet.matches)await new Promise(r=>setTimeout(r,400))
- if(!await glide('example',1850,id)||quiet.matches)return
+ const id=++tourID,travel=switchTravel()
+ if(scrollY<travel&&!await glide(travel,900*(1-scrollY/travel),id))return
+ if(!await glide('example',1150,id)||quiet.matches)return
  await new Promise(r=>setTimeout(r,5750))
  if(!await glide('searchScene',1700,id))return
  await new Promise(r=>setTimeout(r,5500))
@@ -1025,33 +1055,36 @@ function traceStep(sec){
  $('traceExplain').textContent=['left = 0      mid = 2      right = 4','left = 0      mid = 2      right = 4','It stops at the first match it sees.','Keep searching to the left.'][s]
 }
 const pieces=[...$('floatRig').children]
-function switchMotion(t,now){
- const f=quiet.matches?1:easeStory((t-1.1)/1.55)-easeStory((t-4.42)/.88)
- const p=quiet.matches?0:Math.max(easeStory((t-5.39)/.14)-easeStory((t-5.57)/.27),Math.max(0,Math.sin(Math.PI*Math.min(1,(now-pressAt)/380))))
- const lift=quiet.matches?0:12*Math.sin(t*4*Math.PI/7.5),scale=1.25-.33*f+.27*(1-easeStory(t/1.1)+easeStory((t-6.4)/1.1)),angle=-.14+.19*f-.065*Math.cos(t*2*Math.PI/7.5)
- $('floatRig').setAttribute('transform','translate(380 '+(365+lift-62*(1-f))+') rotate('+angle*57.2958+') scale('+scale+')')
+function switchTravel(){
+ return $('switchTrack').offsetHeight-$('switchTrack').firstElementChild.offsetHeight
+}
+function switchMotion(progress){
+ const f=easeStory((progress-.12)/.75)
+ const p=easeStory(progress/.07)-easeStory((progress-.07)/.12)
+ const scale=1.25-.33*f,angle=-.14+.19*f
+ $('floatRig').setAttribute('transform','translate(380 '+(365-42*(1-f))+') rotate('+angle*57.2958+') scale('+scale+')')
  const sy=.32+.68*f-.1*p
- pieces[0].setAttribute('y',172+74*f-222.5)
+ pieces[0].setAttribute('y',126+120*f-222.5)
  pieces[1].setAttribute('preserveAspectRatio','none')
- pieces[1].setAttribute('height',446*sy);pieces[1].setAttribute('y',125+3*f+p*10-223*sy)
+ pieces[1].setAttribute('height',446*sy);pieces[1].setAttribute('y',105+23*f+p*10-223*sy)
  pieces[2].setAttribute('y',77-88*f+p*25-229.5)
  pieces[3].setAttribute('y',-29-199*f+p*32-263.5)
- $('labels').setAttribute('transform','translate(0 '+lift+')')
- $('labels').style.opacity=quiet.matches?1:easeStory((t-2.4)/.42)-easeStory((t-4.23)/.28)
+ $('labels').style.opacity=easeStory((progress-.68)/.2)
 }
 let looping=false
 function drawStory(now){
  if(story.hidden){looping=false;return}
- const k=scrollY/$('example').offsetHeight,n=Math.max(0,Math.min(3,Math.round(k)))
+ const travel=switchTravel()
+ const k=Math.max(0,scrollY-travel)/$('example').offsetHeight,n=Math.max(0,Math.min(3,Math.round(k)))
  if(n!==stageNo){
  stageNo=n;story.classList.toggle('cream',n===1);story.classList.toggle('rust',n===3)
  if(n===1){sampleStart=now;forced=false;sampleStep(0)}
  if(n===2){paused=null;traceStart=now}
  }
- $('pauseHero').textContent=paused!==null?'Play':now-traceStart>=5500?'Replay':'Pause';if(k<1)switchMotion(quiet.matches?3:((now-epoch)/1000)%7.5,now)
+ $('pauseHero').textContent=paused!==null?'Play':now-traceStart>=5500?'Replay':'Pause';if(k<1)switchMotion(travel?Math.min(1,scrollY/travel):0)
  if(n===1&&!forced&&!quiet.matches){let sec=(now-sampleStart)/1000;sampleStep(sec<2.6?0:sec<4.4?1:2)}
  if(n===2)traceStep(paused??(quiet.matches?6:(now-traceStart)/1000))
- if(k>2){let t=quiet.matches?0:now/1000;$('finalRig').setAttribute('transform','rotate('+(-14+3.4*Math.sin(t*1.5))+')');$('lastCap').setAttribute('y',-537+13*Math.sin(t*2))}
+ if(k>2){let t=quiet.matches?0:easeStory(k-2)*Math.PI/2;$('finalRig').setAttribute('transform','rotate('+(-14+3.4*Math.sin(t*1.5))+')');$('lastCap').setAttribute('y',-537+13*Math.sin(t*2))}
  requestAnimationFrame(drawStory)
 }
 sampleStep(0);traceStep(0);boot()

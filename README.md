@@ -84,7 +84,7 @@ The `main` branch contains the source. GitHub Pages serves the static build from
 ## Contributors
 
 - **[Advait Jha](https://github.com/advaitjha111-spec)** — Project lead and developer. Directed the learning experience, design and testing of PARAKH.
-- **OpenAI Codex** — AI coding assistant. Helped implement features, debug the interface and run regression tests.
+- **OpenAI Codex** — AI coding assistant. Helped implement features, debug the interface and run regression tests..
 
 <details>
 <summary><strong>Credits and project history</strong></summary>

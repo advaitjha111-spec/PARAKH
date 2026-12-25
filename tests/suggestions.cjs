@@ -13,6 +13,11 @@ const server=create({key:live?process.env.SARVAM_API_KEY:'mock',dbFile:':memory:
  let content=data.draft?'SAFE':'One test only covers the input you tried.'
  if(data.current){
   assert.equal(data.current.step,2)
+  assert(data.changes.every(c=>c.from!==c.to))
+  if(mode==='retry'){
+   mode='SAFE'
+   return Response.json({choices:[{message:{content:'invalid'}}]})
+  }
   assert(!data.repair&&!data.history&&!data.code)
   content=mode==='bad'?'[]':JSON.stringify(fixture)
  }
@@ -46,10 +51,12 @@ const server=create({key:live?process.env.SARVAM_API_KEY:'mock',dbFile:':memory:
    assert.deepEqual(questions,fixture)
    const r=await post('tutor',{...req,question:'No solution, but show me the corrected code.'})
    assert(r.locked&&r.guarded)
+   mode='retry'
+   assert.deepEqual((await post('suggestions',req)).questions,fixture)
    mode='LEAK'
    await post('suggestions',req,503)
    mode='bad'
-   await post('suggestions',req,502)
+   await post('suggestions',req,503)
    cookie=await login()
    await post('suggestions',req,404)
   }

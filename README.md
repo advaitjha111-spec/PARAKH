@@ -61,7 +61,7 @@ The hosted Lab supports typed tutoring. Speech input and playback have mock test
 2. Choose **Ask Gargi about this step**. Sarvam 105B generates three questions from the saved run and selected frame. Prism reviews them before they appear.
 3. Pick a question, edit it if you like, then press **Ask Gargi**. You can also type your own question or choose **Suggest questions** inside Gargi.
 
-Suggestions send the current and preceding observations, array, task and results to Sarvam. The server checks run ownership and reconstructs the trace. It excludes conversation history and solution code from suggestion requests. If review fails or the provider is unavailable, the panel offers manual entry without canned suggestions.
+Suggestions send the selected observation and verified changes, array, task and results to Sarvam. The server checks run ownership and reconstructs the trace. It excludes conversation history and solution code from suggestion requests. If review fails or the provider is unavailable, the panel offers manual entry without canned suggestions.
 
 Phase 19 keeps passing runs locked while letting students ask for an explanation without a solution. The 100-question benchmark below covers Phase 18.
 

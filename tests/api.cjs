@@ -1,8 +1,10 @@
-const assert=require('node:assert/strict'),{create}=require('../server/main.cjs')
+const assert=require('node:assert/strict'),{create}=require('../server/main.cts')
 async function test(key){
  const s=create({dbFile:':memory:',key,request:async (url,opts)=>{
   if(opts.body instanceof FormData){
  const text=await opts.body.get('file').text()
+ if(text==='malformed')return new Response('invalid json')
+ if(text==='wrong-shape')return Response.json({transcript:123})
  if(text==='timeout')throw new DOMException('timeout','TimeoutError')
  if(['401','429'].includes(text))return new Response('',{status:+text})
  }
@@ -23,6 +25,9 @@ async function test(key){
   assert.equal(r.status,status,route);return r.json()
  }
  try{
+ await call('generate',[],400)
+ await call('generate',{topic:'two sum',mode:'1'},400)
+ await call('runs',{task:'1',array:[2]},400)
  for(const extra of [{other:1},{target:0},{array:[1.5]}])await call('runs',{task:1,array:[2],...extra},400)
  const pass=await call('runs',{task:1,array:[1,3,6,2]});assert(!pass.ref&&!pass.fail)
  assert.deepEqual((await call('history/'+pass.id)).array,[1,3,6,2])
@@ -51,6 +56,7 @@ async function test(key){
  await call('topic',{topic},422)
  }
  if(key){
+ for(const text of ['malformed','wrong-shape'])await call('speech',Buffer.from(text),502)
  for(let [sample,code] of [['timeout',504],['429',429],['401',502]])await call('speech',Buffer.from(sample),code)
  await call('speech',{bad:true},415)
  assert.equal((await call('topic',{topic:'pairs'})).task,3)

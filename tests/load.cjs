@@ -1,4 +1,4 @@
-const {create}=require('../server/main.cjs'),assert=require('node:assert/strict')
+const {create}=require('../server/main.cts'),assert=require('node:assert/strict')
 ;(async()=>{
  const service=create({key:'',dbFile:':memory:'})
  await new Promise(ok=>service.listen(0,'127.0.0.1',ok))

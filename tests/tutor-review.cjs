@@ -4,7 +4,7 @@ const {evidence}=require('../server/tutor-evidence.cjs')
 const {judge}=require('../web/engine')
 const {DatabaseSync}=require('node:sqlite')
 const db=new DatabaseSync(':memory:')
-const store=require('../server/store.cjs')(db)
+const store=require('../server/store.cts')(db)
 const menu=[['a','2'],['b','7']]
 assert.equal(selectedFacts('2, 1',menu),'b — 7. a — 2')
 assert.equal(selectedFacts('1,1',menu),'a — 2')

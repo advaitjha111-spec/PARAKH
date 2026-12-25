@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {create}=require('../server/main.cjs')
+const {create}=require('../server/main.cts')
 const seen=[]
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  const p=JSON.parse(opts.body)

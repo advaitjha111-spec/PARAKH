@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright-core')
-const {create}=require('../server/main.cjs')
+const {create}=require('../server/main.cts')
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  const {messages}=JSON.parse(opts.body)
  const context=JSON.parse(messages[1].content)

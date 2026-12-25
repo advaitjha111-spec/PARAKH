@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {once} = require('node:events')
 const {DatabaseSync} = require('node:sqlite')
-const {create} = require('../server/main.cjs')
+const {create} = require('../server/main.cts')
 
 async function check() {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'parakh-check-'))

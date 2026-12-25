@@ -1,0 +1,54 @@
+import type { IncomingMessage } from 'node:http'
+import type { DatabaseSync } from 'node:sqlite'
+
+export type Json = (status: number, body: unknown) => void
+export type Input = Record<string, unknown>
+export type Hosting = {
+  accept(request: IncomingMessage): boolean
+  quota(db: DatabaseSync): () => boolean
+}
+export type ServerOptions = {
+  key?: string
+  dbFile?: string
+  request?: typeof fetch
+  hosting?: Hosting | null
+}
+export type ProviderReply = {
+  transcript?: string
+  audios?: string[]
+  choices?: { finish_reason?: string; message?: { content?: string } }[]
+}
+export type Tutor = {
+  ask(owner: string, body: Input, json: Json): Promise<void>
+  replay(owner: string, id: string): string | null
+}
+export type Proposal = [task: number, mode: number, seed: number]
+export type Proof = {
+  revision: string
+  task: number
+  mode: number
+  seed: number
+  target: number | null
+  witness: unknown
+  failures: number
+  checked: number
+  samples: unknown[]
+}
+export type Engine = {
+  REVISION: string
+  tasks: string[]
+  usesTarget: number[]
+  inferTopic(topic: string): number
+  topicOptions(topic: string): unknown[]
+  verify(...args: Proposal): Proof
+  judge(
+    task: number,
+    array: number[],
+    target: number | undefined,
+    round: number,
+  ): {
+    fail: boolean
+    ref?: unknown
+    divergence?: number
+  }
+}

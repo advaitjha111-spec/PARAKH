@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright-core')
 const {pathToFileURL}=require('node:url')
-const service=require('../server/main.cjs').create({key:'',dbFile:':memory:'})
+const service=require('../server/main.cts').create({key:'',dbFile:':memory:'})
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome'})
  try{

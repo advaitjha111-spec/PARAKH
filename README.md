@@ -41,7 +41,7 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 | Version | Available features |
 | --- | --- |
 | [Public demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
-| [Connected Lab](#run-locally) | Node.js checks each attempt and saves it in SQLite. A server-side Sarvam key enables tutoring and speech. |
+| [Connected Lab](#run-locally) | The TypeScript API on Node.js checks each attempt and saves it in SQLite. A server-side Sarvam key enables tutoring and speech. |
 | [C++ playground](playground/) · local beta | Write a full C++ program, supply input and compare the output with your prediction. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
 
 The public GitHub Pages site serves the browser demo. Live tutoring and the C++ playground require the local setup below.
@@ -58,9 +58,9 @@ After running the duplicate example in the connected Lab, open **Gargi → Ask G
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
-| **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](server/main.cjs#L94) · [Mock API tests](tests/api.cjs) |
-| **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](server/main.cjs#L109) · [Tutor](server/tutor.cjs#L137) · [Live text results](evidence/phase-14-4.md) |
-| **Bulbul v4 Flash** · text to speech | Listen to a reply from Gargi. | [Speech adapter](server/main.cjs#L103) · [Mock API tests](tests/api.cjs) |
+| **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](server/main.cts#L219) · [Mock API tests](tests/api.cjs) |
+| **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](server/main.cts#L242) · [Tutor](server/tutor.cjs#L137) · [Live text results](evidence/phase-14-4.md) |
+| **Bulbul v4 Flash** · text to speech | Listen to a reply from Gargi. | [Speech adapter](server/main.cts#L232) · [Mock API tests](tests/api.cjs) |
 
 **Who decides whether a test fails?** The [JavaScript engine](web/engine.js) compares the candidate with an independent reference. The server repeats that check. Gargi uses [facts from the run](server/tutor-evidence.cjs) and [response checks](server/tutor-review.cjs) to explain the verdict. A generated answer cannot change the grade.
 
@@ -113,11 +113,13 @@ flowchart TD
 | Where | Data handling |
 | --- | --- |
 | Browser demo | Practice progress stays in local storage. Clearing site data removes that browser’s saved progress. |
-| Connected Lab | SQLite stores attempts under an anonymous session with a 30-day expiry. The [store](server/store.cjs) removes expired records during cleanup. This is a local prototype with no account recovery. |
+| Connected Lab | SQLite stores attempts under an anonymous session with a 30-day expiry. The [store](server/store.cts) removes expired records during cleanup. This is a local prototype with no account recovery. |
 | Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
 | C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
 
 ## Run locally
+
+The API, storage layer and verification queue use strict TypeScript. Node 24 runs the .cts files directly. The shared algorithm engine and tutor modules use JavaScript. See the [hosting guide](docs/HOSTING.md) for the separate HTTPS entry point and daily provider cap.
 
 Use Node.js 24 or newer. Chrome is required for the browser checks. SQLite is built into Node. No Docker setup is needed.
 
@@ -141,6 +143,7 @@ Open [the connected Lab](http://127.0.0.1:4173/lab). The server creates a local 
 
 | Command | Coverage |
 | --- | --- |
+| `npm run typecheck` | Strict TypeScript checks without emitting JavaScript |
 | `npm test` | 69,888 generated cases, 8,265 exhaustive runs, API, recovery, queue, tutor checks and 5,824 generated evidence checks |
 | `npm run review` | Local tests plus Chrome checks for seven screens, replay, offline use and Gargi |
 | `npm run test:demo` | Build the site, play the recording in Chrome and verify the report filters |
@@ -157,7 +160,7 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 ## Build history
 
 - **01–05** · [Starting point](evidence/phase-01.md), [engine and trace model](docs/ENGINE.md), [Blender switch](assets/blender/switch.py) and [rendered keycaps](assets/renders/). Run the Blender script in a fresh scene because it resets the scene.
-- **06–12** · [Local API](server/main.cjs), [SQLite storage](server/store.cjs), verification queue and release checks.
+- **06–12** · [Local API](server/main.cts), [SQLite storage](server/store.cts), verification queue and release checks.
 - **13** · [C++ worker](playground/worker.js) and [browser tests](tests/playground.cjs).
 - **14–14.4** · [Gargi](evidence/phase-14.md), [follow-ups](evidence/phase-14-1.md), [edge cases](evidence/phase-14-2.md), [evidence review](evidence/phase-14-3.md) and [verification results](evidence/phase-14-4.md).
 - **15** · [Backend readiness and restart tests](evidence/phase-15.md) and a [captioned demo](https://advaitjha111-spec.github.io/PARAKH/demo.html).

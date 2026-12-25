@@ -6,20 +6,24 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs && node tests/backend.cjs",
+    "test": "npm run typecheck && node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs && node tests/backend.cjs && node tests/hosted.cjs",
     "test:views": "node tests/views.cjs",
     "build": "node build.cjs",
     "build:offline": "node build-offline.cjs",
     "test:landing": "npm run build:offline && node tests/landing.cjs",
-    "start": "node --env-file-if-exists=.env server/main.cjs",
+    "start": "node --env-file-if-exists=.env server/main.cts",
     "sandbox": "node playground/server.cjs",
     "test:sandbox": "node tests/playground.cjs",
-    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs",
-    "test:backend": "node tests/backend.cjs",
-    "test:demo": "npm run build && node tests/demo.cjs"
+    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs && npm run test:sandbox && npm run test:demo",
+    "test:backend": "node tests/backend.cjs && node tests/hosted.cjs",
+    "test:demo": "npm run build && node tests/demo.cjs",
+    "start:hosted": "node server/hosted.cts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "playwright-core": "1.66.1"
+    "@types/node": "^24.19.5",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9"
   },
   "dependencies": {
     "@live-codes/clang-wasm": "0.3.0"

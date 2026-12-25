@@ -1,6 +1,6 @@
 const {chromium}=require('playwright-core'), assert=require('node:assert/strict')
 ;(async()=>{
- const server=require('../server/main.cjs').create({key:'',dbFile:':memory:'})
+ const server=require('../server/main.cts').create({key:'',dbFile:':memory:'})
  if(!process.env.TEST_URL)await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
  const browser=await chromium.launch({channel:'chrome'})
  try{

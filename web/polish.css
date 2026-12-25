@@ -1,0 +1,178 @@
+[hidden]{display:none!important}
+#desk .controls label:first-child{flex:1 1 180px;min-width:0}
+#desk #values{width:100%;min-width:0}
+#desk #targetLabel{width:96px}
+#desk #goal{width:100%}
+#desk #nextAction,#desk #viewRun{background:transparent;border:1px solid #666;color:#eee}
+#desk #nextAction:hover,#desk #viewRun:hover,.steps button:hover{border-color:#ff7042;color:#ff956b}
+#src .now,.lane pre .now{border-left:2px solid #ff5727;background:#ff652737;color:#fff}
+.tile{position:relative}.tile b:not(:empty){position:absolute;left:50%;top:-9px;transform:translateX(-50%);border-radius:8px;padding:2px 6px;color:white;background:#a53512;white-space:nowrap;font:600 11px monospace}
+.exam,#hintBox,.sync{margin:9px 0;display:flex;align-items:center;gap:11px;padding:8px 14px;border:1px solid #424240;background:#1d1d1c;border-radius:13px;font-size:14px;flex-wrap:wrap}
+.exam input{flex:1;min-width:145px;margin:0;padding:7px 11px;background:#121212;color:white;border:1px solid #444;border-radius:8px}
+.exam b,#jump,#parsed{color:#ff956b}#parsed{max-width:30%;overflow:auto;white-space:nowrap}
+#hintBox{background:#402418;border-left:3px solid #ff632b;color:#ffdbbe}
+.pulse{animation:talk .42s ease alternate infinite}@keyframes talk{to{transform:scaleY(.4)}}
+.lane pre{overflow:auto;padding:8px 0;white-space:pre}
+.lane pre code{display:block;border-left:2px solid transparent;padding:2px 9px;min-width:max-content}
+.sync input{flex:1;min-width:130px;appearance:none;height:6px;border:0;padding:0;border-radius:4px;accent-color:#ff5727}
+.sync button,.steps button{padding:6px 12px;border:1px solid #666;border-radius:25px}
+#catalog .filters{background:#141414;border:1px solid #393939;color:#eee}
+#catalog .filters :is(input,select,.levels){background:#222;color:#eee;border-color:#494949}
+#catalog .levels button[aria-pressed=true]{background:#ff6336;color:#111}
+#catalog .status{display:inline-block;justify-self:start;padding:4px 9px;border:1px solid #494949;border-radius:20px;color:#edbd9e;font:12px monospace;white-space:nowrap}
+#topicMic{font-size:14px;color:#a53310;margin:10px 0}
+.langs{border:1px solid #8888;border-radius:22px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.steps{position:absolute;bottom:3%;right:5%;display:flex;gap:6px;font-size:13px}
+#landing .track{width:70%;bottom:3%}
+#landing .searchScene{padding-top:max(115px,16svh,120 * var(--u))}
+#landing .searchScene h2{font-size:min(6vw,10svh)}
+#landing .py pre{line-height:1.73}
+@media(min-width:901px){
+#catalog :is(.listhead,.exercise){grid-template-columns:32px 1.65fr 1fr 1fr .83fr 90px 25px;gap:10px}
+body:has(#desk:not([hidden])) header{height:clamp(52px,7vh,73px)}
+#desk{height:calc(100dvh - clamp(52px,7vh,73px));display:flex;flex-direction:column;padding:0 0 6px}
+#desk .head{margin:9px 0 0}
+#desk h1{font-size:clamp(26px,4vh,48px);margin:3px 0}
+#desk .head p,#desk .head .mono{margin:0}
+#desk .workspace{flex:1;min-height:245px;grid-template-rows:minmax(0,1fr)}
+#desk .editor{display:flex;flex-direction:column}
+#desk .source{min-height:0;line-height:1.48;font-size:clamp(13px,1.72vh,17px)}
+#desk .cap,#desk .transport{padding:7px 16px}
+#desk .machine .screen{min-height:0;overflow:auto;gap:14px;padding:17px 8px 6px;justify-content:safe center}
+#desk .tile strong{height:clamp(36px,6vh,75px);margin-bottom:13px}
+#desk #explain{min-height:0;padding-bottom:6px;font-size:14px}
+#desk :is(.report,.controls){padding:7px 14px;margin-top:7px;gap:12px}
+#desk :is(.pill,.controls input,.controls select){font-size:14px;padding:7px 13px;height:39px}
+#desk .controls label{gap:3px;font-size:12px}
+#desk footer{margin:5px 0;padding:4px 0}
+#desk .report p{font-size:13px;margin:2px 0}
+#desk #notice:empty{display:none}
+#desk .exam{flex-wrap:nowrap}
+}
+@media(max-width:900px){
+#catalog .exercise{grid-template-columns:1fr auto;gap:5px;padding:12px}
+#catalog .exercise span:not(.level,.status){display:none}
+#catalog .listhead{display:none}#catalog .exercise strong{font-size:16px}
+#catalog .status{grid-column:1}
+#landing .track{width:45%}#landing .searchScene h2{font-size:9vw}
+#landing .searchScene{padding-top:95px}.exam{gap:8px}.exam #parsed{max-width:100%}
+}
+@media(max-width:540px){#landing .snav button:nth-child(2){display:none}#landing .snav{gap:8px}.langs{font-size:11px;padding:4px 6px}#landing .track{width:37%}.steps button{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+:root{--focus-ring:#ff5727;--paper:#fffaf0;--ink:#161616}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){:focus-visible,#src .now,.lane .now{outline:2px solid Highlight}}
+
+#predict{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#predict strong{width:100%}#predict input{padding:8px;width:145px;background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px}
+
+/* Landing scenes: reserve distinct tracks for text and the full switch motion. */
+html,body{overflow-x:clip}
+#landing :is(.opening,.finalScene){
+ display:grid;
+ grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
+ gap:clamp(18px,3vw,52px);
+ align-items:center;
+ padding-block:max(80px,12svh) max(70px,10svh);
+ padding-inline:max(4.75%, (100% - 1500px)/2);
+}
+#landing :is(.opening,.finalScene) .copy{
+ position:static;transform:none;min-width:0;
+}
+#landing .copy :is(h1,h2){min-width:0;overflow-wrap:break-word;text-wrap:balance}
+#landing .copy h1{font-size:min(9vw,16svh,150px);margin-block:.22em .32em}
+#landing .copy h2{font-size:min(9vw,16svh,150px)}
+#landing .copy p{max-width:37ch;line-height:1.45;text-wrap:pretty;margin-bottom:clamp(18px,3.6svh,36px)}
+#landing .actions{flex-wrap:wrap;gap:clamp(14px,2vw,32px)}
+#landing .opening #heroSwitch,#landing .finalScene .lastSwitch{
+ position:relative;inset:auto;width:100%;height:100%;min-height:0;min-width:0;align-self:stretch;
+}
+#landing .copy .over,#landing .sfoot,#landing .sfoot button{font-family:inherit;text-transform:none;letter-spacing:normal}
+#landing .copy .over i{display:none}
+#landing .snav,#landing .sfoot{max-width:1500px;margin-inline:auto}
+#landing .copy .launchBtn:focus-visible{outline-color:currentColor}
+@media(max-aspect-ratio:6/5),(max-width:760px){
+ #landing :is(.opening,.finalScene){
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  padding:82px 6% max(80px,11svh);gap:18px;
+ }
+ #landing .copy :is(h1,h2){font-size:min(15vw,8.5svh,96px);margin-block:.22em}
+ #landing .copy p{max-width:42ch;margin-bottom:16px}
+ #landing .copy .launchBtn{min-height:44px;height:auto}
+ #landing .sfoot{font-size:clamp(11px,2.7vw,14px)}
+ #landing .finalScene .launchBtn{margin-top:0}
+ #landing .snav .brand{font-size:clamp(20px,6vw,26px)}
+}
+@media(max-width:370px){
+ #landing .actions{gap:12px;font-size:13px}
+ #landing .actions .launchBtn{padding-inline:11px;gap:5px;font-size:13px}
+ #landing .snav{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){#landing h1 span{animation:none}}
+
+/* On-demand Gargi controls stay outside the Lab's layout. */
+:root{--gargi-face:#212120;--gargi-input:#151515;--gargi-border:#51514e;--gargi-copy:#f5f2ea;--gargi-secondary:#c7c4bf;--gargi-accent:#ff8359;--gargi-shadow:0 12px 50px #0009}
+.labTools,#gargiPanel .gargiActions,#gargiPanel .gargiReply{display:flex;align-items:center;gap:10px}
+#desk #gargiToggle,#desk #gargiPanel #talk{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex-shrink:0}
+#desk #gargiToggle svg{overflow:visible}
+#desk #gargiPanel #wave{font-size:13px}
+#desk #gargiPanel #talk svg{display:block}
+#gargiToggle svg,#gargiPanel #wave,#gargiPanel #parsed{color:var(--gargi-accent)}
+#desk:has(#gargiPanel:popover-open) #gargiToggle{border-color:var(--gargi-accent)}
+#desk #gargiPanel{
+ position:fixed;inset:auto;top:min(135px,20dvh);right:4.5%;margin:0;
+ width:min(380px,91vw);max-height:76dvh;overflow:auto;
+ background:var(--gargi-face);color:var(--gargi-copy);padding:18px 20px;
+ border:1px solid var(--gargi-border);border-radius:18px;box-shadow:var(--gargi-shadow);
+ font-size:15px;line-height:1.45
+}
+#gargiPanel:popover-open{display:grid;gap:12px}
+#gargiPanel .row,#gargiPanel .gargiReply{justify-content:space-between}
+#gargiPanel strong{font-size:20px}
+#gargiPanel .row button{font-size:24px;width:32px;height:32px}
+#gargiPanel .gargiReply{border-block:1px solid var(--gargi-border);padding-block:12px}
+#gargiPanel #said,#gargiPanel #locale{margin:0;min-width:0;width:100%;background:var(--gargi-input);color:var(--gargi-copy);border:1px solid var(--gargi-border);border-radius:9px;padding:10px;height:43px;font-size:15px}
+#gargiPanel #parsed{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#gargiPanel #parsed:empty,#gargiPanel #gargiStatus:empty{display:none}
+#gargiStatus{color:var(--gargi-secondary);font-size:14px}
+#gargiPanel :disabled{opacity:.55}
+#gargiPanel #applyCase{justify-content:center}
+#desk .workspace{margin-top:10px}
+@media(min-width:901px){
+ #desk .workspace{min-height:0;grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+ #desk :is(.controls,.report,.head,footer,#notice,#hintBox){flex-shrink:0}
+ #desk .controls,#desk .report{flex-wrap:nowrap}
+ #desk .report div:first-child{min-width:0}
+ #desk .report .pill{white-space:nowrap}
+ #desk .machine{min-height:0}
+ #desk .head>div:first-child{flex:1;min-width:0}
+ #desk .head{flex-wrap:nowrap}
+}
+@media(min-width:901px) and (max-height:650px){
+ #desk .head{margin-top:5px}
+ #desk .head p{font-size:14px}
+ #desk .workspace{margin-top:6px}
+ #desk .cap,#desk .transport{padding-block:4px}
+ #desk .controls,#desk .report{padding-block:5px;gap:10px}
+ #desk .report strong{font-size:17px}
+ #desk footer{margin:3px 0;padding:1px 0}
+ #desk .report>div+div{padding-left:12px}
+ #desk #hintBox{margin:4px 0;padding-block:4px}
+}
+@media(max-width:900px){#desk .head{gap:12px}#desk .labTools{flex-wrap:wrap}}
+
+
+#gargiPanel .gargiTabs{display:flex;gap:18px;border-bottom:1px solid var(--gargi-border)}
+#gargiPanel .gargiTabs button{padding:6px 0 10px;color:var(--gargi-secondary)}
+#gargiPanel .gargiTabs [aria-pressed=true]{color:var(--gargi-copy);box-shadow:inset 0 -2px var(--gargi-accent)}
+#gargiPanel :is(#caseEntry,#tutorForm){display:grid;gap:11px;min-width:0}
+#gargiPanel :is(#question,#answerLanguage){font:inherit;border-radius:9px;border:1px solid var(--gargi-border);color:var(--gargi-copy);background:var(--gargi-input);padding:10px;min-width:0;flex:1;resize:vertical}
+#tutorContext,#gargiPanel small{color:var(--gargi-secondary);font-size:13px}
+#conversation{max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
+#conversation:empty,#tutorStatus:empty{display:none}
+#desk #conversation strong,#conversation button{font-size:14px;color:var(--gargi-accent)}
+#desk #conversation p{font-size:15px;color:var(--gargi-copy);margin:3px 0}
+#conversation>div+div{margin-top:12px}
+
+#desk #gargiPanel small{letter-spacing:normal;text-transform:none;font-family:inherit;line-height:1.45}

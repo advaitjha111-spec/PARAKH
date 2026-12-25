@@ -6,8 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node tests/baseline.cjs",
-    "test:views": "node tests/views.cjs"
+    "test": "node tests/baseline.cjs && node tests/check.cjs",
+    "test:views": "node tests/views.cjs",
+    "build": "node build.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"

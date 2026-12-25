@@ -1,0 +1,5 @@
+const fs = require('node:fs')
+fs.mkdirSync('dist', {recursive:true})
+fs.cpSync('web','dist',{recursive:true})
+fs.cpSync('assets','dist/assets',{recursive:true})
+fs.writeFileSync('dist/.nojekyll','')

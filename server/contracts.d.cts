@@ -19,6 +19,8 @@ export type ProviderReply = {
   answers?: Record<string, { type: string; choice: string; confidence: number; probabilities: Record<string,number> }>
   translated_text?: string
   transcript?: string
+  text?: string
+  degraded?: unknown
   audios?: string[]
   choices?: { finish_reason?: string; message?: { content?: string } }[]
 }

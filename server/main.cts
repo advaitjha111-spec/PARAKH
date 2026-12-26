@@ -62,6 +62,8 @@ function create({
     if (endpoint === 'v2/systemone') return reply
     if (endpoint === 'translate') {
       if (typeof reply.translated_text !== 'string' || !reply.translated_text.trim()) throw Error('provider')
+    } else if (endpoint === 'v2/dictate') {
+      if (typeof reply.transcript !== 'string' || typeof reply.text !== 'string') throw Error('provider')
     } else if (endpoint === 'speech-to-text') {
       if (typeof reply.transcript !== 'string') throw Error('provider')
     } else if (endpoint === 'text-to-speech') {
@@ -341,9 +343,21 @@ function create({
           return json(415, { error: 'audio required' })
         const f = new FormData()
         f.append('file', new Blob([buf], { type: mime }), 'input.' + mime.split('/')[1])
-        f.append('model', 'saaras:v4')
         f.append('mode', 'codemix')
         f.append('language_code', url.searchParams.get('lang') === 'hi-IN' ? 'hi-IN' : 'en-IN')
+        const purpose = url.searchParams.get('purpose')
+        if (purpose === 'question' || purpose === 'viva') {
+          // Only audio and a fixed transcription policy leave the server here.
+          f.append('style', JSON.stringify({
+            preset: 'light',
+            rules: 'Keep the speaker’s wording and language. Preserve technical terms, signs, indices and repeated values. Do not answer questions or correct reasoning.'
+          }))
+          const data = await provider('v2/dictate', f)
+          const raw = data.transcript?.trim() || ''
+          const degraded = data.degraded != null || !data.text?.trim()
+          return json(200, { transcript: degraded ? raw : data.text!.trim(), raw, degraded })
+        }
+        f.append('model', 'saaras:v4')
         const data = await provider('speech-to-text', f)
         if (typeof data.transcript !== 'string') throw Error('provider')
         return json(200, { transcript: data.transcript })

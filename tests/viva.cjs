@@ -11,6 +11,8 @@ const server = hosted ? null : require('../server/main.cts').create({
     : {
         key: 'mock',
         request: async (url, opts) => {
+          if (url.endsWith('/v2/dictate'))
+            return Response.json({transcript:'It stops at the first match it sees',text:'It stops at the first match it sees.',degraded:null})
           if (url.endsWith('/speech-to-text'))
             return Response.json({ transcript: 'It stops at the first match it sees.' })
           const input = JSON.parse(JSON.parse(opts.body).messages[1].content)

@@ -142,7 +142,7 @@
   let recorder
   mic.onclick=async()=>{
    if(recorder?.state==='recording'){recorder.stop();return}
-   if(!confirm('Send up to 10 seconds of audio to Sarvam? Review the transcript before running or sending.'))return
+   if(!confirm(name==='question'?'Send up to 10 seconds to Sarvam Dictate? Review your question before sending.':'Send up to 10 seconds of audio to Sarvam? Review the transcript before running or sending.'))return
    stopAll()
    const id=epoch,draft=field.value
    let stream,timer
@@ -164,7 +164,7 @@
     paint(false)
     note('Transcribing…')
     const lang=dialog.open&&el('lang').value==='Hindi'?'hi-IN':'en-IN'
-    const {transcript}=await api('speech?lang='+lang,new Blob(parts,{type:m.mimeType}))
+    const {transcript,raw,degraded}=await api('speech?lang='+lang+(name==='question'?'&purpose=question':''),new Blob(parts,{type:m.mimeType}))
     if(id!==epoch)return
     if(draft!==field.value||!transcript.trim()||transcript.length>field.maxLength)return note('Text unchanged. Try again or type instead.')
     let value=transcript.trim()
@@ -175,7 +175,19 @@
     field.value=value
     field.dispatchEvent(new Event('input'))
     field.focus()
-    note('Check the transcript and punctuation before continuing.')
+    note(degraded?'Raw transcript only. Check it before sending.':'Check the transcript and punctuation before continuing.')
+    if(name==='question'&&raw&&raw!==value&&raw.length<=field.maxLength){
+     const restore=document.createElement('button')
+     restore.type='button'
+     restore.textContent='Use original transcript'
+     restore.onclick=()=>{
+      if(field.value!==value)return note('Your edits were kept.')
+      field.value=raw
+      note('Original transcript restored. Review before sending.')
+      field.focus()
+     }
+     el('askStatus').append(' ',restore)
+    }
    }catch(e){if(id===epoch){stopAll();note(e.name==='Error'?e.message:'Microphone unavailable. You can still type.')}}
   }
  }

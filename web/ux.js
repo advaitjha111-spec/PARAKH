@@ -548,7 +548,7 @@ async function voice(field){
  if(recording){recording();return}
  if(busyMic)return
  if(!provider||!navigator.mediaDevices||!window.MediaRecorder){msg.textContent='Voice is unavailable. Type your input instead.';return}
- if(!confirm('Send up to 10 seconds of microphone audio to Sarvam for transcription?'))return
+ if(!confirm(ask||viva?'Send up to 10 seconds of audio to Sarvam Dictate? Review the wording before sending.':'Send up to 10 seconds of microphone audio to Sarvam for transcription?'))return
  cancelMedia()
  if(ask)clearSuggestions()
  const draft=input.value
@@ -573,7 +573,7 @@ async function voice(field){
  if(epoch!==mediaEpoch)return
  mediaButton(button,'Transcribing')
  progress('Transcribing...')
- const r=await api('speech?lang='+lang,new Blob(parts),m.mimeType)
+ const r=await api('speech?lang='+lang+(viva?'&purpose=viva':ask?'&purpose=question':''),new Blob(parts),m.mimeType)
  if(epoch!==mediaEpoch)return
  if(topic?!$('gen').hidden:!$('desk').hidden&&session===task&&round===second){
   if(input.value!==draft){msg.textContent='Your edits were kept. Tap the microphone to try again.';return}
@@ -584,6 +584,21 @@ async function voice(field){
   else if(topic)topicChanged()
   else if(ask){clearSuggestions();input.focus();msg.textContent='Review your question before sending.'}
   else{previewGargi();msg.textContent='Check each number. Say "comma" between numbers or edit the text.'}
+  if(ask||viva){
+   if(r.degraded)msg.textContent='Raw transcript only. Review it before sending.'
+   else if(r.raw&&r.raw!==r.transcript){
+    const restore=document.createElement('button')
+    restore.type='button'
+    restore.textContent='Use original transcript'
+    restore.onclick=()=>{
+     if(input.value!==r.transcript)return void(msg.textContent='Your edits were kept.')
+     input.value=r.raw
+     msg.textContent='Original transcript restored. Review before sending.'
+     input.focus()
+    }
+    if(r.raw.length<=input.maxLength)msg.append(' ',restore)
+   }
+  }
  }
  }catch(e){if(epoch===mediaEpoch)msg.textContent='Could not transcribe. Check microphone access or type instead.'}
  finally{

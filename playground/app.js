@@ -9,7 +9,8 @@ function finish(status,text='',tone=''){
  el('result').textContent=text
  el('result').parentElement.dataset.result=tone
  el('stop').disabled=true
- el('suite').disabled=el('trace').disabled=el('run').disabled=false
+ el('suite').disabled=!el('suite').onclick
+ el('trace').disabled=el('run').disabled=false
 }
 function run(tracing=false){
  if(el('batch').open)return

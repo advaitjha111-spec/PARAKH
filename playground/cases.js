@@ -68,6 +68,7 @@
   const at=s=>i===s.length?'end of output':JSON.stringify(s[i])
   return 'Line '+prefix.length+', column '+(prefix.at(-1).length+1)+' · expected '+at(expected)+', got '+at(actual)
  }
+ el('suite').disabled=!!active
  el('suite').onclick=()=>{
   if(active)return
   if(!rows.children.length)add(el('values').value,el('goal').value)

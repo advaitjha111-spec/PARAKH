@@ -1,10 +1,26 @@
+// Share only immutable compiler files across runs. Never reuse program memory or the filesystem.
+const baseUrl=new URL('clang/',location.href).href
+const download=self.fetch.bind(self)
+const files=new Map()
+self.fetch=async(input,init)=>{
+ const url=new URL(input.url||input,location.href).href
+ if(!url.startsWith(baseUrl))return download(input,init)
+ const cached=files.get(url)
+ if(cached)return new Response(cached)
+ const response=await download(input,init)
+ if(!response.ok)return response
+ const blob=await response.blob()
+ files.set(url,blob)
+ return new Response(blob)
+}
 importScripts('clang.js')
-onmessage=async ({data:{source,stdin}})=>{
+onmessage=async ({data:{source,stdin,assets}})=>{
  let ready=false
  try{
-  const compiler=await clangWasm.createCompiler('cpp',{baseUrl:new URL('clang/',location.href).href,std:'gnu++17'})
+  if(assets)for(const [url,file] of assets)files.set(url,file)
+  const compiler=await clangWasm.createCompiler('cpp',{baseUrl,std:'gnu++17'})
   ready=true
-  postMessage({ready:true})
+  postMessage({ready:true,assets:assets?undefined:files})
   const r=await compiler.run(source,stdin)
   const text=r.errors.length?r.errors.join('\n'):r.stdout
   const status=r.errors.length?'Compilation error':r.exitCode!==0?'Runtime error':text.length+r.stderr.length>4096?'Output too long':'Done'

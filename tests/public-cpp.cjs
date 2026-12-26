@@ -37,6 +37,9 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:'',account
   await p.fill('#goal',expected)
   assert.equal((await run('Matches your expectation')).trim(),expected)
   if(process.env.CPP_SCREEN)await p.screenshot({path:process.env.CPP_SCREEN})
+  const downloads=()=>network.filter(([,url])=>url.includes('/playground/clang/')).length
+  const firstDownloads=downloads()
+  assert(firstDownloads>=5)
   await p.fill('#goal','')
   await p.fill('#code','#include <cstdio>\nint main(){std::puts("<b>hello</b>");}')
   assert.equal((await run('Program finished')).trim(),'<b>hello</b>')
@@ -59,6 +62,7 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:'',account
    await p.fill('#goal','99')
    assert.match(await run('Output differs'),/13/)
   }
+  assert.equal(downloads(),firstDownloads,'unexpected repeat compiler download')
   assert(network.some(([,url])=>url.includes('clang.wasm.gz')))
   assert(network.every(([method,url])=>method==='GET'&&url.startsWith(base+'/playground/')&&!url.includes('?')))
   for(const width of [320,390,768,1020,1366]){

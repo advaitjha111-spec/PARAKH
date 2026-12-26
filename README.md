@@ -228,7 +228,7 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
-The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. Each run uses a fresh browser worker. The server serves an explicit list of files. Source, stdin and output stay in the tab and are not saved to Neon or sent to Sarvam. Copy your work before leaving.
+The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. The tab keeps those compiler files for repeat runs. Each program uses a fresh browser worker. The server serves an explicit list of files. Source, stdin and output stay in the tab and are not saved to Neon or sent to Sarvam. Copy your work before leaving.
 
 - Standard headers, batch input and WebAssembly are supported. Use trusted programs. This is a practice tool with no hidden grading, interactive terminal or guaranteed memory isolation.
 - Compiler startup has a separate two-minute timeout. Compilation and execution share ten seconds. The editor accepts 16,000 source characters and 8,192 input characters. Output display is capped at 4,096 characters. Expected output ignores trailing whitespace at the end of the whole answer.

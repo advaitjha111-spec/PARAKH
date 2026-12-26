@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id)
 const code=el('code'),starter='#include <iostream>\n\nint main() {\n    \n    return 0;\n}\n'
-let active,timer
+let active,timer,assets
 function finish(status,text='',tone=''){
  clearTimeout(timer)
  active?.terminate()
@@ -20,15 +20,16 @@ function run(){
  catch{return finish('Runner unavailable','Use a browser with Web Worker support.','error')}
  el('run').disabled=true
  el('stop').disabled=false
- el('state').textContent='Loading compiler…'
+ el('state').textContent=assets?'Starting compiler…':'Loading compiler…'
  el('result').parentElement.dataset.result=''
- el('result').textContent='The first run downloads about 29 MB. You can stop at any time.'
+ el('result').textContent=assets?'Using the compiler already loaded in this tab.':'The first run downloads about 29 MB. You can stop at any time.'
  if(matchMedia('(max-width:760px)').matches)el('stop').scrollIntoView({block:'start'})
  timer=setTimeout(()=>finish('Compiler startup timed out','Check your connection and retry.','error'),120000)
  worker.onerror=()=>{if(active===worker)finish('Runner unavailable','Refresh the page and try again.','error')}
  worker.onmessage=({data})=>{
   if(active!==worker)return
   if(data.ready){
+   assets=data.assets||assets
    clearTimeout(timer)
    el('state').textContent='Compiling and running…'
    el('result').textContent=''
@@ -42,7 +43,7 @@ function run(){
     (expected&&!match?'Expected\n'+expected+'\n\nOutput\n':'')+(data.text||'(empty)')+(data.stderr?'\n\nStandard error\n'+data.stderr:''),
     expected?(match?'match':'error'):'')
  }
- worker.postMessage({source,stdin})
+ worker.postMessage({source,stdin,assets})
 }
 function lines(){
  el('numbers').textContent=code.value.split('\n').map((_,i)=>i+1).join('\n')

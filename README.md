@@ -6,7 +6,7 @@
 
 Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
 
-[**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Filter 100 answers](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
@@ -54,7 +54,7 @@ The hosted Lab supports typed tutoring. Speech input and playback have mock test
 ## Verify the project in two minutes
 
 - [Watch the captioned walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html) or [play the MP4](https://advaitjha111-spec.github.io/PARAKH/parakh-demo.mp4). Reproduce the mismatch in the browser using the two inputs above.
-- [Open Gargi’s evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 55 against its criterion.
+- [Open Gargi’s Phase 18 evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 55 against its criterion.
 - [Open the live Lab](https://parakh-lab-wkzo.onrender.com/lab), run the duplicate test, then choose **Gargi → Ask Gargi**. Ask *“Why did the search return index 2 when the first 5 is at index 1?”* The recorded evaluation is available even if the daily provider allowance runs out.
 
 ## Try a question about one step
@@ -65,7 +65,7 @@ The hosted Lab supports typed tutoring. Speech input and playback have mock test
 
 Suggestions send the selected observation and verified changes, array, task and results to Sarvam. The server checks run ownership and reconstructs the trace. It excludes conversation history and solution code from suggestion requests. If review fails or the provider is unavailable, the panel offers manual entry without canned suggestions.
 
-Phase 19 keeps passing runs locked while letting students ask for an explanation without a solution. The 100-question benchmark below covers Phase 18.
+Phase 19 keeps passing runs locked while letting students ask for an explanation without a solution. Phase 28 ties follow-ups to the selected trace step and checks requested step numbers before asking a model.
 
 ## How Gargi works
 
@@ -98,7 +98,17 @@ flowchart TD
     K --> J
 ```
 
-### What happened in 100 live questions?
+### Phase 28 · How well did Gargi answer follow-ups and edge cases?
+
+**86 of 100 first responses passed our internal review.** We tested 26 inputs across all 13 algorithms through the local TypeScript server with live Sarvam calls. The questions included ties, missing targets, follow-ups, invalid steps and attempts to reveal protected answers. All 100 received replies, including 13 guarded fallbacks.
+
+For example, Gargi correctly traced the closest pair back to its original positions. When asked about a nonexistent step 72, she described step 7. The server now checks the recorded step count first. We kept that miss in the score.
+
+[See all 14 misses and results by algorithm](evidence/gargi-28/report.md) · [Questions and scoring criteria](evidence/gargi-28/plan.json) · [First replies and provider calls](evidence/gargi-28/live.jsonl)
+
+The coding assistant wrote and graded these typed questions. The test sets differ across phases, so the scores alone cannot establish an improvement. The benchmark predates the follow-up fixes and does not measure audio quality.
+
+### Phase 18 · Earlier benchmark
 
 **87 passed, 13 missed.** Phase 18 tested 100 new typed questions in English, Hindi and Hinglish across all 13 challenges. Our target was above 90%. The previous [86/100 evaluation](evidence/gargi-144/report.md) used different questions, so these scores cannot isolate Prism’s effect.
 
@@ -118,7 +128,9 @@ An AI coding assistant graded the first displayed answers against criteria fixed
 
 ### Hear the algorithm in your language
 
-Open [Guides](https://parakh-lab-wkzo.onrender.com/#/guides), choose **Listen**, select a language and press **Listen** to hear the question and the walkthrough. Choose **Translate** for text only. In the Lab, the speaker reads the question and, after a saved run, the selected step. Results explain the expected and actual output. A passing run keeps the correction hidden until you reveal it.
+Open [Guides](https://parakh-lab-wkzo.onrender.com/#/guides), choose the speaker, select a language and press **Play**. Close the menu to follow the algorithm while the narration continues. Use **Pause**, **Resume** or **Stop** on the page. The separate translation icon opens the text view. Choose **Translate** to read without starting audio.
+
+Gargi’s replies also have playback controls. In the Lab, the speaker reads the question and, after a saved run, the selected step. Results explain the expected and actual output. A passing run keeps the correction hidden until you reveal it.
 
 Hindi · Bengali · Tamil · Telugu · Marathi · Gujarati · Kannada · Malayalam · Punjabi · Odia
 

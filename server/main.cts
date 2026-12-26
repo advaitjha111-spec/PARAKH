@@ -28,8 +28,10 @@ function create({
   dbFile = process.env.PARAKH_DB || 'parakh.db',
   request = fetch,
   hosting = null,
+  accounts: accountOptions,
 }: ServerOptions = {}) {
   const db = new DatabaseSync(dbFile)
+  const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
   const reserve = hosting?.quota(db)
   db.exec(
     'CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, created INTEGER, body TEXT, failed INTEGER, revealed INTEGER DEFAULT 0)',
@@ -130,11 +132,19 @@ function create({
           return json(503, { ready: false })
         }
       }
-      const owner = route.startsWith('/api/') ? store.identity(req, res, !!hosting) : null
+      const api=route.startsWith('/api/')
+      const signed=api&&accounts?.token(req)
+      const student=signed&&accounts?await accounts.lookup(req,res):null
+      if(signed&&!student&&req.method==='POST')return json(401,{error:'Session expired'})
+      const owner=student?.id??(api?store.identity(req,res,!!hosting):null)
+      if(api&&req.method==='POST'&&accounts&&(req.headers['x-parakh-session']||'guest')!==(student?.cache_id||'guest'))
+        return json(409,{error:'Account changed. Reload the page.'})
+      if(student&&accounts&&route!=='/api/health'&&route!=='/api/auth/logout'&&!db.prepare('SELECT 1 FROM learner WHERE id=?').get(student.id))await accounts.restore(student)
       if (hosting && req.method === 'POST' && !owner)
         return json(401, { error: 'Reload to start a session' })
       if (req.method === 'GET') {
-        if (route === '/api/health') return json(200, { voice: !!key, version: 2 })
+        if (route === '/api/health') return json(200, { voice: !!key, version: 2,...(accounts?{google:true,student:student?await accounts.restore(student):null}:{}) })
+        if(route==='/api/auth/challenge'&&accounts&&owner&&!student)return json(200,accounts.challenge(owner))
         if (route.startsWith('/api/history/')) {
           const row = db
             .prepare('SELECT body,revision FROM attempt WHERE owner=? AND id=?')
@@ -188,7 +198,22 @@ function create({
       if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         return json(400, { error: 'schema' })
       const b = raw as Input
+      if(accounts&&route.startsWith('/api/auth/')){
+        const origin=(hosting?'https://':'http://')+req.headers.host
+        if(req.headers.origin!==origin||!owner)return json(403,{error:'Invalid origin'})
+        if(route==='/api/auth/google'&&!student)return await accounts.login(owner,b,res,json)
+        if(route==='/api/auth/logout'){await accounts.logout(req,res);return json(200,{signedIn:false})}
+        return json(409,{error:'Reload the page'})
+      }
       if (route === '/api/runs' || route === '/api/reveal') {
+        if(student&&accounts){
+          let persist:Promise<void>|undefined
+          store.run(owner,route,b,(code,body)=>{
+            if(code!==200)return json(code,body)
+            persist=accounts.save(student,(body as {id:string}).id).then(()=>json(code,body))
+          })
+          return await persist
+        }
         return store.run(owner, route, b, json)
       }
       if (route === '/api/generate') {
@@ -296,7 +321,15 @@ function create({
         return json(200, { target, text, ticket, original: source })
       }
       if (route === '/api/suggestions') return await tutor.ask(owner, b, json, true)
-      if (route === '/api/viva') return await viva(owner,b,json)
+      if (route === '/api/viva') {
+        let persist:Promise<void>|undefined
+        await viva(owner,b,(code,body)=>{
+          const result=body as {assessment?:{level:string,step:number}}
+          if(code!==200||!accounts||!student||!result.assessment)return json(code,body)
+          persist=accounts.viva(student,String(b.id),result.assessment).then(()=>json(code,body)).catch(()=>json(code,{...result,unsaved:true}))
+        })
+        return await persist
+      }
       if (route === '/api/tutor') return await tutor.ask(owner, b, json)
       if (mic) {
         if (!['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'].includes(mime) || !bytes)
@@ -357,12 +390,13 @@ function create({
     }
   })
 
-  server.on('close', () => db.close())
+  server.on('close', () => {db.close();void accounts?.close()})
   return Object.assign(server, { queue })
 }
 if (require.main === module) {
   const port = Number(process.env.PORT || 4173)
-  create().listen(port, '127.0.0.1', () => console.log('Open http://127.0.0.1:' + port))
+  const {GOOGLE_CLIENT_ID:clientId,DATABASE_URL:url}=process.env
+  create({accounts:clientId&&url?{clientId,url}:undefined}).listen(port, '127.0.0.1', () => console.log('Open http://127.0.0.1:' + port))
 }
 export type Create = typeof create
 module.exports = { create }

@@ -144,7 +144,7 @@ Speech and translation need the connected app. The offline version still runs th
 | Where | Data handling |
 | --- | --- |
 | Browser demo | Practice progress stays in local storage. Clearing site data removes that browser’s saved progress. |
-| Connected Lab | [SQLite](server/store.cts) stores attempts under an anonymous session that expires after 30 days. The hosted demo can lose runs sooner when Render sleeps or restarts. If a run disappears, enter the input again. |
+| Guest Lab | [SQLite](server/store.cts) stores attempts under an anonymous session that expires after 30 days. The hosted demo can lose runs sooner when Render sleeps or restarts. If a run disappears, enter the input again. |
 | Provider usage | [PostgreSQL](server/quota.cts) stores the aggregate daily call count. The hosted demo allows 100 provider calls per UTC day across all visitors. One answer can require several calls. |
 | Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
 | C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
@@ -192,7 +192,19 @@ npm ci
 npm start
 ```
 
-Open [the connected Lab](http://127.0.0.1:4173/lab). The server creates a local database and uses anonymous browser sessions. There are no student accounts.
+Open [the connected Lab](http://localhost:4173/lab). Guest mode works without Google or Neon.
+
+### Optional Google sign-in · Phase 31
+
+Open **Profile** in the top right of the Lab. Choose **Continue as guest** or **Sign in with Google**. Signed-in students can review recent tests, resume a second round and see their latest Viva ratings across devices. Guest work stays separate. Sign out from Profile to return to the browser’s guest history.
+
+- Create a Google Identity Services web client. Authorize `http://localhost`, `http://localhost:4173` and your exact HTTPS origin. The popup uses a JavaScript callback.
+- Apply [the Postgres migration](db/031-accounts.sql) as a migration owner. Give a dedicated application login schema usage, SELECT and INSERT on all four tables, UPDATE on students and runs, and DELETE on sessions.
+- Set `GOOGLE_CLIENT_ID` and a pooled `DATABASE_URL` with TLS verification in the private server environment. Keep `QUOTA_DATABASE_URL` separate. Restart the server. The static demo remains guest-only.
+- The [account service](server/accounts.cts) checks the Google token and a single-use nonce. It saves the Google subject, display name, test inputs, verdicts and Viva ratings with trace steps. It stores session token hashes for seven-day sessions. Audio, raw Google credentials and Viva answer text are excluded from account history.
+- The dashboard loads up to 5,000 recent runs, rehydrates the last 50 for replay, and shows five runs and ten ratings in Profile. Challenge unlocks use all failed cases for the current engine revision. Refresh to see another device’s latest activity.
+
+[Phase 31 verification and limits](evidence/phase-31.md)
 
 **Check the server** · [Readiness](http://127.0.0.1:4173/readyz) checks SQLite access without making a model call. Keep the server on loopback. Publishing the static site does not deploy the API.
 

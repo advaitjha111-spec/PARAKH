@@ -21,6 +21,7 @@ function hosted(env: NodeJS.ProcessEnv, request = fetch, remoteQuota?: () => Pro
     throw Error('Set a nonnegative daily call limit and configure a key for live calls')
   return create({
     dbFile,
+    accounts: env.GOOGLE_CLIENT_ID&&env.DATABASE_URL?{clientId:env.GOOGLE_CLIENT_ID,url:env.DATABASE_URL}:undefined,
     request,
     key: limit ? env.SARVAM_API_KEY : '',
     hosting: {

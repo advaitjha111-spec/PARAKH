@@ -3,6 +3,103 @@ try{
  const data=JSON.parse(localStorage.getItem('parakh.v2'))
  if(data){logbook=data.runs.filter(r=>Number.isInteger(r.i)&&tasks[r.i]&&Number.isFinite(r.at));negativeRound=data.negativeRound===true;roundTwo=data.roundTwo===true;solved=new Set(data.done)}
 }catch{}
+let student=null,googleEnabled=false,accountLoading=location.protocol.startsWith('http')
+function labRequest(path,opts={}){
+ const headers=new Headers(opts.headers)
+ if(student)headers.set('X-Parakh-Session',student.session)
+ return fetch(path,{...opts,headers})
+}
+function loadStudent(s){
+ student=s
+ logbook=s.runs
+ solved=new Set()
+ roundTwo=negativeRound=false
+ for(const {task:i,highest} of s.progress){
+  if(i===0)roundTwo=true
+  if(i===12)negativeRound=true
+  if(highest===2||![0,12].includes(i))solved.add(i)
+ }
+ $('avatar').textContent=Array.from(s.name)[0].toUpperCase()
+ $('avatar').setAttribute('aria-label','Profile · '+s.name)
+ activity()
+}
+function accountChange(){
+ try{localStorage.setItem('parakh.sessionChanged',crypto.randomUUID())}catch{}
+ location.replace('/dashboard')
+}
+window.addEventListener('storage',e=>{if(e.key==='parakh.sessionChanged')location.reload()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+async function profile(){
+ const auth=student
+ show('Profile','<section id="studentCard"><h2 id="profileName"></h2><p id="accountMessage" role="status"></p><div id="accountActions"></div><div id="cloudHistory"></div></section>')
+ const message=$('accountMessage'),actions=$('accountActions'),list=$('cloudHistory')
+ $('profileName').textContent=auth?auth.name:'Guest profile'
+ const button=(label,fn,parent=actions)=>{
+  const b=document.createElement('button')
+  b.className='pill outline';b.textContent=label;b.onclick=fn;parent.append(b)
+  return b
+ }
+ button('Toggle higher contrast',()=>document.body.classList.toggle('lite'),$('studentCard'))
+ if(auth){
+  message.textContent='Signed in · Your progress follows you across devices.'
+  const out=button('Sign out',async()=>{
+   out.disabled=true
+   try{await api('auth/logout',{});accountChange()}
+   catch{message.textContent='Could not sign out. Try again.';out.disabled=false}
+  })
+  try{
+   const res=await labRequest('/api/health'),s=(await res.json()).student
+   if(!s||s.session!==auth.session){location.reload();return}
+   if(!list.isConnected)return
+   const heading=text=>{const h=document.createElement('h3');h.textContent=text;list.append(h)}
+   heading('Recent tests')
+   if(!s.runs.length)list.append('Run a test to start saving progress.')
+   for(const r of s.runs.slice(0,5))button(tasks[r.i]+' · '+(r.fail?'Bug found':'Passed')+' ↗',()=>location.assign('/lab#/results/'+r.id),list)
+   heading('Viva feedback')
+   if(!s.vivas.length)list.append('Find a counterexample to unlock Viva.')
+   for(const v of s.vivas){
+    const p=document.createElement('p')
+    p.textContent=tasks[v.task]+' · Step '+v.step+' · '+({supported:'Well explained',partial:'Partly explained',retry:'Revisit',unconfirmed:'Unverified'})[v.level]
+    list.append(p)
+   }
+  }catch{message.textContent='Could not refresh saved activity. Try again.'}
+  return
+ }
+ message.textContent='Guest progress stays in this browser.'
+ button('Continue as guest',()=>modal.close())
+ if(!googleEnabled){if(accountLoading)message.textContent='Checking sign-in availability. You can continue as a guest.';return}
+ const launch=button('Sign in with Google',async()=>{
+  launch.disabled=true
+  message.textContent='Connecting to Google…'
+  const slot=document.createElement('div')
+  const retry=()=>{
+   slot.remove();launch.hidden=launch.disabled=false
+   message.textContent='Sign-in did not finish. Try again or continue as a guest.'
+  }
+  try{
+   const challenge=await (await labRequest('/api/auth/challenge')).json()
+   if(!challenge?.nonce)throw Error()
+   if(!window.google?.accounts?.id)await new Promise((resolve,reject)=>{
+    const tag=document.createElement('script')
+    tag.src='https://accounts.google.com/gsi/client'
+    tag.onload=resolve;tag.onerror=reject;document.head.append(tag)
+    setTimeout(reject,12000)
+   })
+   if(!actions.isConnected||!modal.open)return
+   actions.prepend(slot)
+   google.accounts.id.initialize({client_id:challenge.clientId,nonce:challenge.nonce,auto_select:false,callback:async({credential})=>{
+    if(!actions.isConnected||!modal.open)return
+    message.textContent='Verifying your Google account…'
+    try{await api('auth/google',{credential,nonce:challenge.nonce});accountChange()}
+    catch{retry()}
+   }})
+   google.accounts.id.renderButton(slot,{theme:'filled_black',size:'large',shape:'pill'})
+   launch.hidden=true
+   message.textContent='Sign in to sync new runs and Viva ratings. Guest runs stay separate.'
+  }catch{retry()}
+ })
+ actions.prepend(launch)
+}
 const sessions=new Map()
 function learning(i){
  if(!sessions.has(i)){
@@ -52,7 +149,7 @@ function remember(run,fail){
  if(!ready)return
  if(run&&fail&&!second){if(task===0)roundTwo=true;if(task===12)negativeRound=true}
  if(run){const state=learning(task);if(!state.found){state.runs=(state.runs||0)+1;state.found=fail}logbook.unshift({at:Date.now(),i:task,fail});logbook.length=Math.min(5000,logbook.length)}
- try{localStorage.setItem('parakh.v2',JSON.stringify({runs:logbook,negativeRound,roundTwo,done:[...solved]}))}catch{}
+ if(!student&&!accountLoading)try{localStorage.setItem('parakh.v2',JSON.stringify({runs:logbook,negativeRound,roundTwo,done:[...solved]}))}catch{}
 }
 function activity(){
  let start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(start.getDay()+6)%7-7*$('week').selectedIndex)
@@ -142,7 +239,7 @@ async function suggestQuestions(){
  try{
   let questions=suggestionCache.get(key)
   if(!questions){
-   const response=await fetch('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},
+   const response=await labRequest('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:latest.receipt,step,language})})
    if(!response.ok)throw Error(response.status===429?'Please wait a minute before retrying.':'')
    questions=(await response.json()).questions
@@ -228,7 +325,7 @@ async function askGargi(event){
  tutorBusy=true;refreshTutor()
  $('tutorStatus').textContent='Checking step '+step+'…'
  try{
-  const response=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},
+  const response=await labRequest('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({id:run.receipt,question,step,language:$('answerLanguage').value})})
   if(epoch!==tutorEpoch)return
   if(!response.ok)throw Error(response.status===429?'Please wait a minute before asking again.':response.status===404?'Run the test again to refresh this session.':'Gargi could not answer. Your test result is unchanged.')
@@ -314,7 +411,7 @@ function cancelMedia(){
 document.getElementById('locale').addEventListener('change',cancelMedia)
 let connected=false,provider=false,playing,recording
 async function api(path,body,type='application/json'){
- const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
+ const r=await labRequest('/api/'+path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
  if(!r.ok)throw Error('Service unavailable. Type your input or try again.')
  return r.json()
 }
@@ -503,7 +600,7 @@ function openTranslation(source,original){
  }
  select.onchange()
  async function request(path,body){
-  const response=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const response=await labRequest('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   if(!response.ok)throw Error(String(response.status))
   return response.json()
  }
@@ -590,7 +687,7 @@ function boot(){
  setupViva()
  setupWorksheet()
  ready=true
- if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;$('photoInput').hidden=!provider;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{})
+ if(location.protocol.startsWith('http'))labRequest('/api/health').then(r=>r.json()).then(r=>{accountLoading=false;googleEnabled=!!r.google;if(r.student)loadStudent(r.student);connected=r.version===2;provider=connected&&!!r.voice;$('photoInput').hidden=!provider;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{accountLoading=false})
  let pages={landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
  let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)
@@ -598,7 +695,7 @@ function boot(){
   restoring=true
   const hash=location.hash,id=path.slice(8)
   try{
-   const res=await fetch('/api/history/'+id)
+   const res=await labRequest('/api/history/'+id)
    if(!res.ok)throw Error()
    const data=await res.json()
    if(location.hash!==hash)return
@@ -684,7 +781,7 @@ function setupWorksheet(){
    if(id!==current||!dialog.open)return
    if(!blob||blob.size>1200000){msg.textContent='Crop the image to just the input and try again.';return}
    request=new AbortController()
-   const response=await fetch('/api/worksheet',{method:'POST',body:blob,signal:request.signal})
+   const response=await labRequest('/api/worksheet',{method:'POST',body:blob,signal:request.signal})
    if(!response.ok)throw Error(String(response.status))
    const data=await response.json()
    if(id!==current||!dialog.open)return
@@ -754,7 +851,7 @@ function setupViva(){
   send.disabled=lang.disabled=mic.disabled=answer.disabled=true
   status.textContent=s.ticket?'Checking your answer against this run…':'Reading the trace…'
   try{
-   const response=await fetch('/api/viva',{method:'POST',headers:{'Content-Type':'application/json'},
+   const response=await labRequest('/api/viva',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:s.id,language:lang.value,...(s.ticket?{ticket:s.ticket,answer:text}:{})})})
    const result=await response.json()
    if(s!==session||!dialog.open)return
@@ -782,6 +879,7 @@ function setupViva(){
    s.done=!!result.done
    answer.value=''
    entry.hidden=s.done
+   if(result.unsaved)status.textContent='Feedback is visible but could not be saved.'
    if(s.done){
     $('vivaTitle').textContent='Viva complete'
     send.textContent='Return to Lab'

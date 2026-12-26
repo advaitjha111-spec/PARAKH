@@ -8,6 +8,7 @@ export type Hosting = {
   quota(db: DatabaseSync): () => boolean | Promise<boolean>
 }
 export type ServerOptions = {
+  accounts?: import('./accounts.cts').AccountOptions
   key?: string
   dbFile?: string
   request?: typeof fetch

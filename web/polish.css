@@ -524,3 +524,36 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
  #analysis .crumb{margin-bottom:4px}
  #translateReport{min-height:34px;padding-block:5px}
 }
+
+.readingTools{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+.readingTools:has(>button[hidden]:nth-child(2)){display:none}
+.readingTools:has(#translateGuide,#translateReport){order:1}
+.readingTools .textReader,.readingTools .endReader{display:grid;place-items:center;background:transparent;border:1px solid #777;border-radius:50%;height:40px;width:40px;padding:0;color:inherit}
+.readingTools .endReader[hidden],#stopReading[hidden],.replyStop[hidden]{display:none!important}
+.readingTools .endReader,.replyStop,#stopReading{color:var(--warm-label)}
+.readingTools button:hover{border-color:var(--warm-label)}
+.readingTools #translateHint{margin:0}
+.readingTools .textReader{order:2}
+.readingTools .endReader{order:1}
+#desk .replyStop,#stopReading{margin:0 10px 10px 0;font-size:14px}
+#translation #readingStatus{display:block}
+#translation #listenReading{gap:6px}
+@media(max-width:600px){
+ .readingTools:has(#translateGuide){order:0}
+ .readingTools:has(#translateGuide,#translateReport){flex-wrap:wrap}
+ #desk .head .labTools{gap:4px}
+ #desk .head .labTools .readingTools{gap:3px}
+ #desk .head .readingTools :is(.endReader,.textReader,#translateBrief){width:36px;height:38px;min-height:38px}
+ #desk #hintBox{flex-wrap:wrap}
+}
+@media(max-width:370px){
+ #desk .head .mono{grid-column:1/-1}
+ #desk .head .labTools{grid-row:2;grid-column:1/-1}
+ #desk #nameLab{grid-row:3}
+}
+
+@media(max-width:600px){
+ .readingTools.isReading #translateReport,.readingTools.isReading #translateGuide{font-size:0;gap:0;width:39px;padding:0}
+ .readingTools.isReading button span{display:none}
+ #guides .ghead .readingTools{margin-bottom:8px}
+}

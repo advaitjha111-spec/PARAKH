@@ -182,8 +182,8 @@ function refreshTutor(){
  $('tutorContext').textContent=!connected?'Open the local server to ask Gargi.':!provider?'AI replies are offline. You can still enter a test.':!saved?'Run a test first. Gargi will use the saved result.':
  'Step '+(pos+1)+' / '+tasks[task]+' / Expected '+latest.want+' / Returned '+latest.got
 }
-function gargiMode(ask){
- cancelMedia()
+function gargiMode(ask,preserveReading=false){
+ if(!preserveReading)cancelMedia()
  $('tutorForm').hidden=!ask
  $('caseEntry').hidden=ask
  $('askTab').setAttribute('aria-pressed',ask)
@@ -205,7 +205,11 @@ function appendTurn(label,text,replyId){
   translate.type='button'
   translate.className='translateReply'
   translate.textContent='Translate reply'
-  translate.onclick=()=>openTranslation({replyId},text)
+  translate.onclick=()=>{
+   $('conversation').querySelector('[data-current]')?.removeAttribute('data-current')
+   translate.dataset.current='yes'
+   openTranslation({replyId},text)
+  }
   row.append(listen,translate)
  }
  $('conversation').append(row)
@@ -262,9 +266,9 @@ function setupGargi(){
   else panel.querySelector('button').focus({preventScroll:true})
  })
  panel.addEventListener('beforetoggle',event=>{
-  if(event.newState==='closed'){clearSuggestions();cancelMedia();return}
+  if(event.newState==='closed'){clearSuggestions();if(!$('translation').open)cancelMedia();return}
   stop()
-  gargiMode(Boolean(provider&&latest?.receipt&&!$('report').hidden))
+  gargiMode(Boolean(provider&&latest?.receipt&&!$('report').hidden),!!reading?.anchor.classList.contains('translateReply'))
   $('said').placeholder=$('goal').disabled?'Example: minus four, minus two':'2, 5, 5, 8 target 5'
   $('gargiStatus').textContent=provider?'Say “comma” between numbers. Check the array before using it.':'Voice is offline. Type your test case above.'
   $('talk').disabled=$('locale').disabled=!provider
@@ -289,10 +293,16 @@ function mediaButton(button,label,active=false){
  button.setAttribute('aria-pressed',String(active))
 }
 function cancelMedia(){
+ cancelReading()
  mediaEpoch++
  recording?.()
  playing?.pause()
- if(activeSpeaker)mediaButton(activeSpeaker,'Play reply')
+ if(activeSpeaker){
+  mediaButton(activeSpeaker,'Play reply')
+  activeSpeaker.innerHTML=speakerIcon
+  activeSpeaker.parentElement.querySelector('.replyStop')?.remove()
+ }
+ playing=null
  activeSpeaker=null
  if(activeMic&&activeMic.status.textContent===activeMic.note)activeMic.status.textContent=''
  activeMic=null
@@ -356,6 +366,15 @@ async function voice(field){
  }
 }
 async function speakReply(replyId,button){
+ if(activeSpeaker===button&&playing){
+  if(playing.paused){
+   const clip=playing
+   try{await clip.play()}catch{if(playing===clip)cancelMedia();return}
+   if(playing!==clip)return
+  }else playing.pause()
+  paintReply(button)
+  return
+ }
  const stop=activeSpeaker===button
  cancelMedia()
  if(stop)return
@@ -369,13 +388,56 @@ async function speakReply(replyId,button){
   playing=new Audio('data:audio/wav;base64,'+r.audio)
   playing.onended=()=>{if(epoch===mediaEpoch)cancelMedia()}
   await playing.play()
-  if(epoch===mediaEpoch){mediaButton(button,'Stop playback',true);$('wave').classList.add('pulse')}
+  if(epoch===mediaEpoch){
+   const end=document.createElement('button')
+   end.type='button';end.className='replyStop';end.textContent='Stop'
+   end.onclick=cancelMedia
+   button.parentElement.append(end)
+   paintReply(button)
+  }
  }catch{
   if(epoch===mediaEpoch){cancelMedia();$('tutorStatus').textContent='Audio unavailable. Try again.'}
  }
 }
 const speakerIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>'
+const transportIcon=paused=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="'+(paused?'M6 3L21 12L6 21Z':'M5 4h5v16H5zM14 4h5v16h-5z')+'"/></svg>'
+function paintReply(button){
+ mediaButton(button,playing.paused?'Resume reply':'Pause reply')
+ button.innerHTML=transportIcon(playing.paused)
+ $('wave').classList.toggle('pulse',!playing.paused)
+}
+let reading=null
+function cancelReading(){
+ reading?.dispose()
+ reading=null
+}
+function attachReader(button){
+ const group=document.createElement('span')
+ group.className='readingTools'
+ const translate=document.createElement('button')
+ translate.type='button';translate.className='textReader'
+ translate.title='Translate text';translate.setAttribute('aria-label',translate.title)
+ translate.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M2 5h12M8 2v3M5 8c1 4 4 6 7 7M12 5c-1 6-5 10-10 12M12 21l5-13 5 13M14 17h6"/></svg>'
+ const end=document.createElement('button')
+ end.type='button';end.className='endReader';end.hidden=true
+ end.title='Stop audio';end.setAttribute('aria-label',end.title)
+ end.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>'
+ button.before(group)
+ group.append(translate,button,end)
+ const open=button.onclick
+ button.onclick=()=>reading?.anchor===button&&reading.active()?reading.toggle():open()
+ translate.onclick=()=>{
+  if(reading?.anchor===button&&reading.active())reading.show()
+  else open()
+  if($('translation').open){
+   $('translationHeading').textContent='Translate '+$('translation').dataset.section
+   $('translateNow').focus()
+  }
+ }
+ end.onclick=()=>reading?.stop()
+}
 function addHintReader(){
+ if(reading?.anchor.id==='translateHint')cancelReading()
  if(!provider)return
  const button=document.createElement('button')
  button.className='reader'
@@ -383,25 +445,50 @@ function addHintReader(){
  button.innerHTML=speakerIcon+'Listen'
  button.onclick=()=>openLesson('hint',task,second?2:1)
  $('hintBox').append(button)
+ attachReader(button)
 }
 function openLesson(kind,index,round){
  openTranslation({lesson:{kind,index,round}},readLesson(kind,index,round))
 }
 function openTranslation(source,original){
+ const anchor=source.replyId?document.querySelector('#conversation .translateReply[data-current]'):$(source.report?'translateReport':source.lesson?.kind==='guide'?'translateGuide':source.lesson?'translateHint':'translateBrief')
+ const identity=JSON.stringify(source)
+ if(reading?.identity===identity&&reading.anchor===anchor){reading.show();return}
  stop()
  cancelMedia()
  const dialog=$('translation'),select=$('translationLanguage'),output=$('translationResult'),submit=$('translateNow')
  const listen=$('listenReading'),status=$('readingStatus')
  const isReply=!!source.replyId
  const section=isReply?'reply':source.lesson?.kind||('report' in source?'report':'challenge')
- $('translationHeading').textContent='Translate '+section
+ dialog.dataset.section=section
+ $('translationHeading').textContent=(isReply?'Translate ':'Listen to ')+section
  $('translationOriginal').textContent=original
  const cache=new Map()
- let version=0,audio=null
+ const markup=anchor.innerHTML,originalLabel=anchor.getAttribute('aria-label'),originalTitle=anchor.title
+ const end=$('stopReading')
+ const outsideStop=isReply?document.createElement('button'):anchor.parentElement.querySelector('.endReader')
+ if(isReply){
+  outsideStop.type='button';outsideStop.className='replyStop';outsideStop.textContent='Stop'
+  outsideStop.onclick=reset;anchor.after(outsideStop)
+ }
+ let version=0,audio=null,preparing=false
+ function paint(){
+  const active=!!audio||preparing
+  const label=audio?(audio.paused?'Resume':'Pause'):preparing?'Cancel':'Play'
+  const icon=audio?transportIcon(audio.paused):preparing?'…':transportIcon(true)
+  listen.innerHTML=icon+label
+  end.hidden=!audio
+  outsideStop.hidden=!audio
+  if(!isReply)anchor.parentElement?.classList.toggle('isReading',!!audio)
+  anchor.innerHTML=active?icon+'<span>'+label+'</span>':markup
+  anchor.title=active?label+' audio':originalTitle
+  if(active||originalLabel)anchor.setAttribute('aria-label',active?label+' audio':originalLabel)
+  else anchor.removeAttribute('aria-label')
+ }
  function reset(){
   version++
   if(audio){audio.onended=null;audio.pause();audio=null}
-  listen.innerHTML=speakerIcon+'Listen'
+  preparing=false;paint()
   submit.disabled=false
   status.textContent=''
  }
@@ -418,10 +505,19 @@ function openTranslation(source,original){
  }
  async function read(speak){
   const target=select.value
-  if(submit.disabled||audio){reset();return}
+  if(audio&&!speak){output.scrollIntoView({block:'nearest'});return}
+  if(audio){
+   const clip=audio
+   if(clip.paused){
+    try{await clip.play()}catch{if(audio===clip)reset();return}
+   }else clip.pause()
+   if(audio===clip)paint()
+   return
+  }
+  if(submit.disabled){reset();return}
   const pending=++version
   submit.disabled=true
-  listen.textContent='Cancel'
+  preparing=true;paint()
   try{
    let data=cache.get(target)
    if(!data){
@@ -442,18 +538,28 @@ function openTranslation(source,original){
    audio=new Audio('data:audio/wav;base64,'+data.audio)
    audio.onended=reset
    await audio.play()
-   if(version===pending){listen.textContent='Stop';status.textContent=''}
+   if(version===pending){preparing=false;paint();status.textContent='';submit.disabled=false}
   }catch(error){
    if(pending!==version)return
    reset()
    if(error.message==='422')cache.delete(target)
+   if(!dialog.open&&anchor.isConnected)dialog.showModal()
    status.textContent=error.message==='429'?'Usage limit reached. Try again later.':error.message==='422'?'Session expired. Reopen the lesson or run your test again.':'Unavailable right now. The original text is still here.'
   }
  }
  submit.onclick=()=>read(false)
  listen.onclick=()=>read(true)
+ end.onclick=reset
+ const click=anchor.onclick
+ if(isReply)anchor.onclick=()=>audio||preparing?read(true):click()
+ reading={identity,anchor,active:()=>!!audio||preparing,toggle:()=>read(true),stop:reset,
+  show:()=>{
+   $('translationHeading').textContent=(isReply?'Translate ':'Listen to ')+section
+   if(!dialog.open)dialog.showModal()
+  },
+  dispose:()=>{reset();if(isReply){outsideStop.remove();anchor.onclick=click}}
+ }
  dialog.onclose=()=>{
-  reset()
   if(isReply&&!$('desk').hidden&&!$('gargiPanel').matches(':popover-open'))$('gargiPanel').showPopover()
  }
  dialog.showModal()
@@ -474,6 +580,7 @@ function boot(){
    openTranslation({trace:{id:latest.receipt,step:pos+1}},readChallenge(task,pos+1,latest.bug.frames[pos].msg))
   }else openTranslation({task},readChallenge(task))
  }
+ for(const id of ['translateBrief','translateReport','translateGuide'])attachReader($(id))
  $('closeTranslation').onclick=()=>$('translation').close()
  setupGargi()
  ready=true

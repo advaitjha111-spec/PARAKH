@@ -49,12 +49,12 @@ const server=create({dbFile:':memory:'})
       await p.click('#listenReading')
       const audio=await ready
       if(!audio.ok()){failed=true;console.log(kind,target,audio.status());continue}
-      await p.waitForFunction(()=>document.querySelector('#listenReading').textContent==='Stop')
+      await p.waitForFunction(()=>document.querySelector('#listenReading').textContent==='Pause')
       const wav=Buffer.from((await audio.json()).audio,'base64')
       assert.equal(wav.toString('ascii',0,4),'RIFF')
       duration=+(wav.length/wav.readUInt32LE(28)).toFixed(1)
       assert(duration>0.5&&wav.some((x,i)=>i>1000&&x!==0))
-      await p.click('#listenReading')
+      await p.click('#stopReading')
      }
      console.log(kind,target,'OK',data.text.length,duration)
      if(process.env.READING_SHOTS&&target==='hi-IN')await p.screenshot({path:process.env.READING_SHOTS+'/'+kind+'.jpg',quality:92})

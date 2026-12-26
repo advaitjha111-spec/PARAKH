@@ -248,9 +248,9 @@ body:has(#landing:not([hidden]))>header{display:none}
 <p id="translationOriginal"></p>
 <label for="translationLanguage">Read in</label>
 <div class="translationActions"><select id="translationLanguage"></select><button id="translateNow" class="pill" type="button">Translate</button></div>
-<button type="button" class="reader" id="listenReading">Listen</button><small id="readingStatus" role="status"></small>
+<button type="button" class="reader" id="listenReading">Listen</button><button type="button" id="stopReading" class="reader" hidden>Stop</button><small id="readingStatus" role="status"></small>
 <p id="translationResult" dir="auto" role="status"></p>
-<small>Listen sends this explanation to Sarvam for translation and speech. Check the original if a term looks unclear.</small>
+<small>Translate shows text only. Play uses Sarvam speech. Close this window to keep listening while you read.</small>
 </dialog>
 <dialog id="modal"><div class="row"><small id="label"></small><button aria-label="Close" id="close" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
 <script src="engine.js"></script><script src="ux.js"></script><script>
@@ -952,7 +952,7 @@ function togglePhonePanel(button,closed,open){
 }
 function selectGuide(i){
  if($('guideToggle').getAttribute('aria-expanded')==='true')togglePhonePanel($('guideToggle'),'Browse','Close')
- gi=i;gstep=0;glist();drawGuide()
+ cancelReading();gi=i;gstep=0;glist();drawGuide()
  if(innerWidth<=790)document.querySelector('.glesson').scrollIntoView({block:'start'})
 }
 function nextGuide(){

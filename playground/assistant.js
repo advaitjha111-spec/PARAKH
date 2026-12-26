@@ -1,0 +1,151 @@
+// Running a program never invokes a provider. Each shared action is explicit.
+;(async()=>{
+ if(location.pathname==='/')return
+ const dialog=el('helper'),state=el('state'),result=el('result')
+ let session
+ try{
+  const health=await (await fetch('/api/health')).json()
+  if(!health.voice)return
+  session=health.student?.session||'guest'
+ }catch{return}
+ let previous='',epoch=0,cleanup=()=>{},answerLanguage='English'
+ const note=text=>{el(dialog.open?'askStatus':'notice').textContent=text}
+ function stopAll(){
+  epoch++
+  cleanup()
+  cleanup=()=>{}
+  el('send').disabled=false
+  note('')
+ }
+ function reset(){
+  stopAll()
+  previous=''
+  el('answer').textContent=''
+  el('readAnswer').hidden=true
+  el('readResult').disabled=true
+ }
+ window.addEventListener('cppchange',reset)
+ window.addEventListener('pagehide',stopAll)
+ const refresh=()=>{el('readResult').disabled=!!active||state.textContent==='Ready'||!result.textContent}
+ new MutationObserver(refresh).observe(state,{childList:true})
+ refresh()
+ el('readResult').hidden=el('askCpp').hidden=false
+ el('askCpp').onclick=()=>{stopAll();dialog.showModal();el('question').focus()}
+ el('dismiss').onclick=()=>dialog.close()
+ dialog.onclose=()=>{stopAll();el('askStatus').textContent=''}
+ async function api(route,body){
+  const binary=body instanceof Blob
+  const r=await fetch('/api/'+route,{method:'POST',headers:{'X-Parakh-Session':session,'Content-Type':binary?body.type:'application/json'},body:binary?body:JSON.stringify(body)})
+  if(!r.ok)throw Error(r.status===429?'Request limit reached. Try again later.':r.status===409?'Account changed. Reload this page.':'Could not complete the request. Please try again.')
+  return r.json()
+ }
+ el('send').onclick=async()=>{
+  const question=el('question').value.trim(),language=el('lang').value
+  if(!question||!code.value.trim())return note('Enter a program and a question.')
+  if(active)return note('Wait for the run to finish or stop it first.')
+  stopAll()
+  const id=epoch
+  el('send').disabled=true
+  note('Reading your program…')
+  try{
+   const {answer}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
+    result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent,previous})
+   if(id!==epoch)return
+   previous=(question+'\n'+answer).slice(0,2400)
+   answerLanguage=language
+   el('answer').textContent=answer
+   el('answer').scrollTop=0
+   if(el('question').value.trim()===question)el('question').value=''
+   el('readAnswer').hidden=false
+   note('')
+  }catch(e){if(id===epoch)note(e.message)}
+  finally{if(id===epoch)el('send').disabled=false}
+ }
+ function reader(button,halt,getText){
+  let audio
+  halt.onclick=stopAll
+  button.onclick=async()=>{
+   if(audio&&!audio.paused){audio.pause();button.textContent='Resume';return}
+   if(audio){try{await audio.play();if(audio)button.textContent='Pause'}catch{stopAll();note('Playback unavailable.')}return}
+   const text=getText()
+   if(!text||!confirm('Send '+(text.length>400?'the first 400 characters of ':'')+'this text to Sarvam for playback?'))return
+   stopAll()
+   const id=epoch
+   button.disabled=true
+   halt.hidden=false
+   button.textContent='Loading…'
+   cleanup=()=>{
+    if(audio){audio.pause();URL.revokeObjectURL(audio.src);audio=null}
+    halt.hidden=true
+    button.disabled=false
+    button.textContent='Listen'
+   }
+   try{
+    const data=await api('cpp/listen',{text:text.slice(0,400),language:dialog.open?answerLanguage:'English'})
+    if(id!==epoch)return
+    const bytes=Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0))
+    audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})))
+    audio.onended=()=>{if(id===epoch)stopAll()}
+    button.disabled=false
+    button.textContent='Play'
+    await audio.play()
+    if(id===epoch)button.textContent='Pause'
+   }catch(e){if(id===epoch){if(e.name==='NotAllowedError')note('Press Play to listen.');else{stopAll();note(e.message)}}}
+  }
+ }
+ reader(el('readResult'),el('haltOutput'),()=>state.textContent+'. '+result.textContent)
+ reader(el('readAnswer'),el('haltAnswer'),()=>el('answer').textContent)
+ for(const name of ['values','goal','question']){
+  const field=el(name),wrap=document.createElement('div'),mic=document.createElement('button')
+  wrap.className='dictate'
+  field.before(wrap)
+  wrap.append(field,mic)
+  mic.id=name+'Mic'
+  const label='Dictate '+field.labels[0].textContent
+  const paint=on=>{
+   mic.setAttribute('aria-pressed',String(on))
+   mic.setAttribute('aria-label',mic.title=on?'Stop recording':label)
+   mic.innerHTML=on?'■':'<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>'
+  }
+  paint(false)
+  let recorder
+  mic.onclick=async()=>{
+   if(recorder?.state==='recording'){recorder.stop();return}
+   if(!confirm('Send up to 10 seconds of audio to Sarvam? Review the transcript before running or sending.'))return
+   stopAll()
+   const id=epoch,draft=field.value
+   let stream,timer
+   const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop())}
+   cleanup=()=>{release();paint(false);recorder=null}
+   try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true})
+    if(id!==epoch)return release()
+    const m=recorder=new MediaRecorder(stream),parts=[]
+    m.ondataavailable=e=>parts.push(e.data)
+    const done=new Promise((ok,bad)=>{m.onstop=ok;m.onerror=bad})
+    m.start()
+    paint(true)
+    note('Listening…')
+    timer=setTimeout(()=>{if(m.state==='recording')m.stop()},10000)
+    await done
+    release()
+    if(id!==epoch)return
+    paint(false)
+    note('Transcribing…')
+    const lang=dialog.open&&el('lang').value==='Hindi'?'hi-IN':'en-IN'
+    const {transcript}=await api('speech?lang='+lang,new Blob(parts,{type:m.mimeType}))
+    if(id!==epoch)return
+    if(draft!==field.value||!transcript.trim()||transcript.length>field.maxLength)return note('Text unchanged. Try again or type instead.')
+    let value=transcript.trim()
+    if(name!=='question'){
+     const numeric=value.replace(/[−–]/g,'-').replace(/(?:\bminus\b|माइनस)\s*/gi,'-').replace(/\.$/,'').replace(/[,\s]+/g,' ').trim()
+     if(numeric!==value&&/^-?\d+(?:\.\d+)?(?: -?\d+(?:\.\d+)?)*$/.test(numeric)&&confirm('Use space-separated numbers? '+numeric+'\nCancel keeps the original transcript.'))value=numeric
+    }
+    field.value=value
+    field.dispatchEvent(new Event('input'))
+    field.focus()
+    note('Check the transcript and punctuation before continuing.')
+   }catch(e){if(id===epoch){stopAll();note(e.name==='Error'?e.message:'Microphone unavailable. You can still type.')}}
+  }
+ }
+})()

@@ -4,7 +4,7 @@
 <body>
 <header><a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 40 37" aria-hidden="true"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</a>
 <a href="/dashboard" id="back">← Dashboard</a></header>
-<div class="intro"><h1>C++ playground<span>.</span></h1><small>CLANG / C++17</small></div>
+<div class="intro"><h1>C++ playground<span>.</span></h1><button id="askCpp" class="assist" hidden>Ask Gargi ↗</button></div>
 <main>
 <section class="editor">
 <div class="bar"><label for="code"><b>C++</b> &nbsp;solution.cpp</label><button id="reset">New program</button></div>
@@ -16,10 +16,21 @@
 <textarea id="values" placeholder="Enter the data your program reads" spellcheck="false" maxlength="8192"></textarea>
 <label for="goal">Expected output <span>Optional</span></label>
 <textarea id="goal" placeholder="Leave blank to just run the program" spellcheck="false" maxlength="4096"></textarea></section>
-<section class="output"><div class="bar"><h2>Result</h2><output id="state" role="status">Ready</output></div><pre id="result" tabindex="0"></pre></section>
+<section class="output"><div class="bar"><h2>Result</h2><button class="assist" id="readResult" hidden disabled>Listen</button><button id="haltOutput" hidden>Stop</button><output id="state" role="status">Ready</output></div><pre id="result" tabindex="0"></pre></section>
 </div>
 </main>
+<dialog id="helper" aria-labelledby="helperTitle">
+<div class="bar"><h2 id="helperTitle">Ask Gargi</h2><button id="dismiss">Close</button></div>
+<p>Send shares your program, input, prediction, result and last exchange with Sarvam. Remove private information first. Gargi can make mistakes.</p>
+<div id="answer" role="status"></div>
+<div class="actions"><button id="readAnswer" hidden>Listen</button><button id="haltAnswer" hidden>Stop</button></div>
+<label for="question">Question</label>
+<textarea id="question" rows="3" maxlength="400" placeholder="Ask about your code or result"></textarea>
+<div class="actions"><select id="lang" aria-label="Voice and reply language"><option>English</option><option>Hindi</option></select><button id="send">Send ↗</button></div>
+<small id="askStatus" role="status"></small>
+</dialog>
+<div id="notice" role="status"></div>
 <footer>Runs in your browser. First run downloads about 29 MB. Use trusted code. <details><summary>Limits &amp; licenses</summary>
 <p>Use standard C++17 headers and a complete main(). This WebAssembly runtime has no interactive terminal. Compilation and execution share 10 seconds. Output display is limited to 4,096 characters. Comparisons ignore trailing whitespace at the end of the entire output. A match only checks your prediction for this input.</p>
-<p>Code and inputs stay in this page. Running large programs may exhaust browser memory. <a href="license.txt">Clang WASM license</a> · <a href="notices.txt">Third-party notices</a></p></details></footer>
-<script src="app.js"></script></body></html>
+<p>Running code stays local. Optional dictation sends audio to Sarvam. Listen sends the selected text. Only Send in Gargi shares your program. Running large programs may exhaust browser memory. <a href="license.txt">Clang WASM license</a> · <a href="notices.txt">Third-party notices</a></p></details></footer>
+<script src="app.js"></script><script src="assistant.js"></script></body></html>

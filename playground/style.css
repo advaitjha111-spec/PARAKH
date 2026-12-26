@@ -48,3 +48,21 @@ main{grid-template-columns:1fr;height:auto;gap:12px}
 #guide{display:none}#numbers{width:36px;padding-right:7px}#code{padding-left:9px}
 .bar{padding:0 13px}.runbar{justify-content:space-between}textarea,pre{font-size:16px}
 }
+
+[hidden]{display:none!important}
+.assist,#readAnswer{color:#ff9168}
+#askCpp,#send{background:#ff602a;color:#171717;border-radius:30px;padding:12px 18px;white-space:nowrap}
+#readResult{margin-right:auto;color:#903410}
+#helper{background:#212121;border:1px solid #494949;border-radius:20px;color:inherit;width:min(490px,94vw);padding:18px;max-height:92dvh}
+#helper::backdrop{background:#0009}
+#helper .bar{padding:0}
+#helper p,#notice,#askStatus{color:#c8c5bd;font-size:14px}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto}
+.actions{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:10px 0}
+#lang{background:#181818;padding:9px;border-radius:12px;color:inherit}
+.dictate{position:relative;min-height:0}
+.dictate textarea{padding-right:44px;height:100%;width:100%}
+.dictate button{position:absolute;right:4px;top:3px;padding:6px;color:#ff9065;width:34px;height:34px}
+.dictate button[aria-pressed=true]{border-radius:50%;background:#ff602a;color:black}
+.output .bar{gap:8px}
+@media(max-width:520px){.intro h1{font-size:25px}#askCpp{padding:10px 12px;font-size:14px}.output .bar{padding:0 10px;gap:6px}output{font-size:12px}}

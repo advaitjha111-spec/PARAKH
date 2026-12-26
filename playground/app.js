@@ -13,6 +13,7 @@ function finish(status,text='',tone=''){
 }
 function run(){
  if(active)return
+ window.dispatchEvent(new Event('cppchange'))
  const source=code.value,stdin=el('values').value,expected=el('goal').value.trimEnd()
  if(!source.trim())return finish('Source required','Enter a complete C++ program.','error')
  let worker
@@ -50,6 +51,7 @@ function lines(){
  el('numbers').scrollTop=code.scrollTop
 }
 function reset(){
+ window.dispatchEvent(new Event('cppchange'))
  code.value=starter
  el('values').value=el('goal').value=''
  lines()
@@ -63,9 +65,9 @@ el('reset').onclick=()=>{
 }
 el('stop').onclick=()=>finish('Stopped')
 el('run').onclick=run
-for(const field of [code,el('values'),el('goal')])field.oninput=()=>{if(field===code)lines();finish('Ready')}
+for(const field of [code,el('values'),el('goal')])field.oninput=()=>{window.dispatchEvent(new Event('cppchange'));if(field===code)lines();finish('Ready')}
 code.onscroll=()=>{el('numbers').scrollTop=code.scrollTop}
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
+document.addEventListener('keydown',e=>{if(!el('helper').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
 window.addEventListener('pagehide',()=>{if(active)finish('Stopped')})
 if(location.pathname==='/')el('back').hidden=true
 reset()

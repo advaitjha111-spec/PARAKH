@@ -882,7 +882,8 @@ function boot(){
  let url='#/'+name+(name==='results'&&showing?.receipt?'/'+showing.receipt:'')
  if(location.hash!==url){try{history.pushState(null,'',url)}catch{location.hash=url}}
  }
- lab();route();update()
+ route();update()
+ document.querySelector('body>header').hidden=false
  let observer=new MutationObserver(update)
  document.querySelectorAll('main').forEach(m=>observer.observe(m,{attributes:true,attributeFilter:['hidden']}))
  window.onpopstate=route

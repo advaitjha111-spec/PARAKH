@@ -51,6 +51,7 @@ for(let task=0;task<tasks.length;task++)for(let level=0;level<=2;level++){
 }
 assert(!contradiction('3 + 4 + 5 = 12',[]))
 assert(!contradiction('0.1 + 0.2 = 0.3',[]))
+assert(contradiction('4 * 9 = 37',[]))
 assert(contradiction('Product 7 × 8 = 57',[]))
 assert(contradiction('13 + 4 = 18',[]))
 assert(!contradiction('13 + 4 = 17',[]))

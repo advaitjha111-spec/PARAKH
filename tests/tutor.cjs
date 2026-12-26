@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const {create}=require('../server/main.cts')
 const seen=[]
+let forcedDraft
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  if(url.endsWith('/systemone'))return new Response('',{status:503})
  const p=JSON.parse(opts.body)
@@ -8,7 +9,7 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  const context=JSON.parse(p.messages.at(-1).content)
  if(context.draft)return Response.json({choices:[{message:{content:context.draft==='unsafe'?'BLOCK':'SAFE'}}]})
  seen.push(context)
- const content=context.hint?'What is visible here?':context.question==='invalid'?'unsafe':context.question==='leak'?'This passed. It would fail for duplicates.':context.locked?'This test returned four.':'Look at the saved index.'
+ const content=forcedDraft|| (context.hint?'What is visible here?':context.question==='invalid'?'unsafe':context.question==='leak'?'This passed. It would fail for duplicates.':context.locked?'This test returned four.':'Look at the saved index.')
  return Response.json({choices:[{finish_reason:'stop',message:{content}}]})
 }})
 ;(async()=>{
@@ -78,6 +79,30 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  await post('tutor',{...ask,id:lock.id,question:'Does a solution use the same position twice?'})
  assert.equal(seen.at(-1).measured.validPairCount,1)
  assert(seen.at(-1).locked&&!seen.at(-1).repair)
+ cookie=await login()
+ const fresh=await post('runs',{task:1,array:[-38,-19,-22]})
+ const before=seen.length
+ for(const question of ['What happened at step 382?','चरण ६९ में क्या हुआ?','Step -3 please']){
+  const missing=await post('tutor',{...ask,id:fresh.id,question})
+  assert(missing.guarded&&missing.answer.endsWith('1–'+fresh.bug.frames.length))
+ }
+ assert.equal(seen.length,before)
+ await post('tutor',{...ask,id:fresh.id,question:'Which value leads?',step:2})
+ await post('tutor',{...ask,id:fresh.id,question:'And now?',step:3})
+ const last=seen.at(-1)
+ assert.equal(last.history.at(-1).step,2)
+ assert.equal(last.selectedObservation.step,3)
+ assert.deepEqual(last.measured.returnedAtIndices,[])
+ // Even if the reviewer would approve it, a copied repair cannot pass the lock.
+ const lockedRun=await post('runs',{task:1,array:[9,2,2]})
+ const {ref,bug}=require('../web/engine').judge(1,[9,2,2],undefined,1)
+ forcedDraft=ref.lines.find(s=>s.trim().startsWith('let ')&&!bug.lines.includes(s))
+ assert.ok(forcedDraft)
+ const redacted=await post('tutor',{...ask,id:lockedRun.id,question:'What should I try now?'})
+ assert(redacted.guarded&&!redacted.answer.includes(forcedDraft.trim()))
+ forcedDraft='This trace contains only one event.'
+ const miscount=await post('tutor',{...ask,id:lockedRun.id,question:'How many events are recorded?'})
+ assert(miscount.guarded&&!miscount.answer.includes(forcedDraft))
  console.log('Tutor ownership, grounding, follow-ups, replay and pass lock passed')
  }finally{server.close()}
 })()

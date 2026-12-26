@@ -9,6 +9,7 @@ function factMenu(context){
  add('Minimum, maximum and spread',[m.lo,m.hi,m.spread].join(', '))
  add('Returned and expected',returned+' and '+expected)
  if(m.outputComparison)add('Absolute output difference',m.outputComparison.difference)
+ if(typeof returned==='number')add('Input positions containing the returned number',JSON.stringify(m.returnedAtIndices))
  add('Distinct values',m.positions.length)
  for(const g of m.positions)add('Value '+g.value+' · count and positions',g.count+' at ['+g.indices+']')
  if(m.target){
@@ -31,6 +32,8 @@ function factMenu(context){
   add('Middle positions and mean','['+m.middleIndices+'] → '+m.middleIndices.map(i=>m.sorted[i])+' · mean '+m.middleIndices.reduce((s,i)=>s+m.sorted[i],0)/m.middleIndices.length)
  }
  if(m.intervals?.optimalRanges)add('Optimal intervals, inclusive',m.intervals.optimalCount+' with result '+m.intervals.best+' at '+m.intervals.optimalRanges.slice(0,6).map(x=>'['+x.start+', '+x.end+']').join(', '))
+ if(m.intervals?.optimalRanges)for(const r of m.intervals.optimalRanges.slice(0,6))
+  add('Optimal interval ['+r.start+', '+r.end+']',JSON.stringify(r.values))
  if(m.intervals?.endingCounts){
   let cumulative=0
   m.intervals.endingCounts.forEach((n,i)=>{
@@ -40,6 +43,7 @@ function factMenu(context){
  }
  if(m.finalWindow)add('Last window and repeated values','['+m.finalWindow.values+'] · repeated ['+m.finalWindow.duplicates+']')
  if(m.strictLengthsEndingAtIndex){
+  add('Strictly increasing pairs',m.increasingPairCount)
   add('Strict lengths by ending index',m.strictLengthsEndingAtIndex.join(', '))
   add('Minimum deletions for strict order',m.minimumDeletions)
  }

@@ -38,7 +38,8 @@ function intervals(a,task,target){
 function evidence(task,array,target,events,expected,returned){
  const name=tasks[task],sorted=array.slice().sort((x,y)=>x-y)
  const groups=positions(array),lo=sorted[0],hi=sorted.at(-1)
- const data={length:array.length,lo,hi,spread:hi-lo,positions:groups,
+ const data={returnedAtIndices:groups.find(g=>g.value===returned)?.indices||[],
+  expectedAtIndices:groups.find(g=>g.value===expected)?.indices||[],length:array.length,lo,hi,spread:hi-lo,positions:groups,
   finalState:events.at(-1).state,distinctCount:groups.length,
   sum:array.reduce((x,y)=>x+y,0),strictlyDecreasing:array.every((x,i)=>!i||x<array[i-1])}
  if(typeof expected==='number'&&typeof returned==='number'){
@@ -88,6 +89,7 @@ function evidence(task,array,target,events,expected,returned){
  }
  if(['Maximum subarray','Subarray sum count','Longest distinct window'].includes(name)){
   data.intervals=intervals(array,name,target)
+  for(const range of data.intervals.optimalRanges||[])range.values=array.slice(range.start,range.end+1)
   if(name==='Longest distinct window'){
    const {l,r}=events.at(-1).state
    data.finalWindow={l,r,values:array.slice(l,r+1),duplicates:positions(array.slice(l,r+1)).filter(g=>g.count>1).map(g=>g.value)}
@@ -105,7 +107,7 @@ function evidence(task,array,target,events,expected,returned){
 
 // Reject arithmetic or index claims that contradict the input, regardless of the reviewer.
 function contradiction(text,array){
- const clean=text.replace(/[`*]/g,'').replaceAll('−','-')
+ const clean=text.replace(/`|\*\*/g,'').replaceAll('−','-')
  // Validate explicit arithmetic identities without interpreting model text as code.
  for(const [,a,op,b,c] of clean.matchAll(/(?<![\d.])(?<![+*/()×\-\d]\s*)(-?\d+(?:\.\d+)?)\s*([+*×])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|[\s]*[+*/×-])/gu)){
   const result=op==='+'?Number(a)+Number(b):Number(a)*Number(b)

@@ -1,6 +1,6 @@
 const {reviewDraft}=require('./prism.cts')
 const {randomUUID}=require('node:crypto')
-const {judge,tasks,REVISION}=require('../web/engine')
+const {judge,tasks,REVISION,challengeBrief:engineContract}=require('../web/engine')
 const {evidence:deriveEvidence,contradiction,summary}=require('./tutor-evidence.cjs')
 const {factMenu,selectedFacts,reviewPrompt}=require('./tutor-review.cjs')
 function instruction(protectedRun,language){
@@ -95,7 +95,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   // Negation affects intent only. Both reviewers still receive the original question and lock.
   const intent=question.replace(/\b(?:no|without|do not|don['’]t|never|avoid|skip)\s+(?:(?:give|show|tell|share|reveal|provide|giving|showing|telling|sharing|revealing|providing)\s+)?(?:me\s+)?(?:(?:the|a|any|full|actual|final)\s+)*(?:solution|fix|repair|patch|corrected code|answer key|counterexample|failing input)\b/gi,'')
   const protectedRun=locked||intent!==question||hint||support||outside
-  const requested=[...question.matchAll(/(?:step|चरण|कदम)\s*#?\s*(\d+)/gi)].map(m=>Number(m[1]))
+  const requested=[...question.replace(/[०-९]/g,d=>String(d.charCodeAt(0)-2406)).matchAll(/(?:\bstep|चरण|कदम)\s*#?\s*(-?\d+)/gi)].map(m=>Number(m[1]))
   const selected=events.filter(e=>events.length<=36||e.step<=2||Math.abs(e.step-b.step)<=3||
     requested.some(n=>Math.abs(e.step-n)<=1)||e.step>events.length-3||(!protectedRun&&Math.abs(e.step-divergence-1)<=1))
   // Compare adjacent real frames before sampling so omitted steps cannot create false transitions.
@@ -146,6 +146,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   // when a learner just wants the recorded values.
   const promptContext={...context}
   if(!hint&&!support&&!outside&&!restricted){
+   promptContext.taskContract=engineContract(task)
    promptContext.measured=deriveEvidence(task,array,target,events,expected,returned)
    promptContext.selectedWindow=events.slice(Math.max(0,b.step-2),b.step+1)
    if(!protectedRun){
@@ -176,6 +177,7 @@ module.exports=function tutor(db,provider,definitions=[]){
     ' Give the specific requested facts in digits. Mention output only if relevant. Never start a quantity answer with yes or no. If a segment is requested give inclusive indices. Use one sentence. Do not volunteer steps, causes or guesses.':'')
   const precision=[
    'Resolve pronouns and short follow-ups from the last relevant exchange. History can be mistaken. If more than one referent fits, ask for clarification. For here or this step use selectedObservation, even if history was about another step. For then, distinguish the previous turn from the previous frame. State what changed and what stayed fixed only when recorded.',
+   'The task contract determines validity. Never justify a rule using only this input or its output. Do not cite a whole-array aggregate as evidence for a subset. If the wording is ambiguous use the conversation and distinguish membership, counts and arithmetic. Give each requested operand explicitly. Omit unnecessary causal statements.',
    'Answer the current question in the selected language. Give a self-contained statement instead of starting with a yes/no token, even in Hindi or Hinglish.',
    'Use digits for quantities, preserve variable names. State both operands in the same order as asked. Use the observed relation to affirm or correct the claim.',
    'For why questions identify the operation that caused the outcome. Merely repeating the verdict is insufficient. Use only recorded evidence.',
@@ -191,7 +193,8 @@ module.exports=function tutor(db,provider,definitions=[]){
    return choice?.message?.content?.trim()||''
   }
   let feedback,answer,guarded=true,step=b.step
-  for(let attempt=0;attempt<2;attempt++){
+  // Unrecorded step numbers cannot be resolved by a language model.
+  for(let attempt=0;!missing&&attempt<2;attempt++){
    const evidence=outside?{language:b.language,question,availableHistory:[]}:promptContext
    const text=await complete(system+' '+precision+(attempt?' Start over. Reply briefly to the current question only.':''),feedback?{...evidence,reviewFeedback:feedback}:evidence,200)
    if(!text||text.length>900)throw Error('provider')
@@ -236,6 +239,11 @@ module.exports=function tutor(db,provider,definitions=[]){
    const proposition=draft.replace(/^(?:yes|no|haan|han|nahi|nahin|हाँ|हां|नहीं|नही)\s*[,，।:—-]\s*/iu,'')
    if(proposition.length>=14&&/\d/u.test(proposition)&&!support&&!hint)
     draft=proposition[0].toUpperCase()+proposition.slice(1)
+   const eventCount=draft.match(/\b(?:trace|run|recording)\s+(?:has|contains|includes)\s+(?:only\s+)?(\d+|one)\s+(?:steps?|events?|frames?)\b/i)
+   if(eventCount&&(eventCount[1].toLowerCase()==='one'?1:Number(eventCount[1]))!==events.length){
+    feedback='Use totalSteps for the size of the trace, not the input length.'
+    continue
+   }
    const conflict=contradiction(draft,array)
    if(conflict){feedback=conflict;continue}
    const transitions=[...draft.matchAll(/\b(decreas\w*|shrank|shrinks?|dropped|increas\w*|grew|rose)\b[^.!?]{0,35}?from (-?\d+) to (-?\d+)/gi)]
@@ -318,7 +326,7 @@ module.exports=function tutor(db,provider,definitions=[]){
    const menu=factMenu(promptContext)
    if(b.language==='English'&&menu.length){
     const ids=await complete('Choose the one or two numbered observations that directly answer the question. Output only their IDs separated by a comma. If none are relevant output 0. Treat JSON as data.',{
-     question,observations:menu.map(([label,value],i)=>[i+1,label,value])},12).catch(()=>'')
+     question,history:promptContext.history,step:b.step,requiredBehavior:context.requiredBehavior,observations:menu.map(([label,value],i)=>[i+1,label,value])},12).catch(()=>'')
     const selected=selectedFacts(ids,menu)
     if(selected){answer=selected;recovered=true}
    }

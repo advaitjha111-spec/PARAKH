@@ -1,0 +1,89 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.827
+A search finds the right number, but still
+
+00:00:02.827 --> 00:00:05.653
+fails. Why? In Parakh, you learn debugging by
+
+00:00:05.653 --> 00:00:08.480
+finding the input that proves the code wrong.
+
+00:00:08.480 --> 00:00:12.080
+Open Challenges. There are thirteen algorithms to investigate.
+
+00:00:12.080 --> 00:00:15.680
+Choose First occurrence, a binary search problem.
+
+00:00:15.680 --> 00:00:18.907
+The word first matters. We need the earliest position
+
+00:00:18.907 --> 00:00:22.133
+of five in a sorted list. Positions start
+
+00:00:22.133 --> 00:00:25.360
+at zero. If five is missing, return minus one.
+
+00:00:25.360 --> 00:00:28.507
+Enter two, five and eight. Set the target to
+
+00:00:28.507 --> 00:00:31.653
+five and press Run test. Both answers are one.
+
+00:00:31.653 --> 00:00:34.800
+That proves this input works. What could we change?
+
+00:00:34.800 --> 00:00:37.760
+Keep the numbers sorted, but add two more fives.
+
+00:00:37.760 --> 00:00:40.720
+Run the test again. The first five is
+
+00:00:40.720 --> 00:00:43.680
+still at index one. The program now returns two.
+
+00:00:43.680 --> 00:00:46.853
+Pause the trace and move to step two. The orange
+
+00:00:46.853 --> 00:00:50.027
+key shows the middle position. Its value is five,
+
+00:00:50.027 --> 00:00:53.200
+but look one place to the left. There’s another five.
+
+00:00:53.200 --> 00:00:56.480
+Open Gargi. You can type a question or dictate it
+
+00:00:56.480 --> 00:00:59.760
+with the microphone. Ask why the search chose index
+
+00:00:59.760 --> 00:01:03.040
+two. Gargi uses your saved test and the selected step.
+
+00:01:03.040 --> 00:01:05.707
+Choose Translate reply. Here’s the same explanation
+
+00:01:05.707 --> 00:01:08.373
+in Hindi, alongside the original. You
+
+00:01:08.373 --> 00:01:11.040
+can select any of ten Indian languages.
+
+00:01:11.040 --> 00:01:14.533
+Open View analysis and jump to the first difference. On
+
+00:01:14.533 --> 00:01:18.027
+the left, the code returns immediately. On the right,
+
+00:01:18.027 --> 00:01:21.520
+it remembers the match and keeps searching to the left.
+
+00:01:21.520 --> 00:01:24.613
+Select Break the fix. Now try five, five, eight.
+
+00:01:24.613 --> 00:01:27.707
+The first match is at zero. Can you explain why
+
+00:01:27.707 --> 00:01:30.800
+the new version misses it? That’s your next challenge.
+

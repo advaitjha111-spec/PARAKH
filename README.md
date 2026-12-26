@@ -105,7 +105,10 @@ flowchart TD
 
 ### Phase 34 · Spoken follow-ups
 
-After running a test, open **Gargi** and enable **Read replies aloud**. Ask which index the search checked first, then ask what value was there. You can dictate, edit the transcript before sending, and pause or stop playback. Read-aloud starts off.
+1. Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab) as a guest. Run `1, 5, 5, 5, 12` with target **5**.
+2. Open **Gargi** and turn on **Read replies aloud**. It starts off. Use the microphone or type *“Which position did the search check first?”* You can edit a dictated question before sending it.
+3. Ask *“What value was there?”* Gargi should connect **index 2** to the value **5**. Switch to Hindi and ask *“उससे पहले 5 कहाँ है?”* The earlier match is at **index 1**.
+4. Use the speaker to pause or resume. Choose **Stop** to end playback. Turning off read-aloud also stops the current reply.
 
 [Review all 100 questions and the eight misses](evidence/gargi-34/report.md). In a local test using live Sarvam APIs, 92 first replies met the rubric across 13 algorithms. That includes five local guard responses. The separate voice check used synthetic microphone input.
 

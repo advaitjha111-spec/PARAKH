@@ -83,6 +83,7 @@ function create({
   }
   const queue = (require('./queue.cts') as import('./queue.cts').QueueFactory)(),
     limits = new Map<string, number>()
+  const scans = new Set<string>()
   let budget = 30,
     reset = Date.now()
   const server = http.createServer(async (req, res) => {
@@ -156,16 +157,18 @@ function create({
       if (req.method !== 'POST') return json(405, { error: 'POST required' })
       let bytes = 0,
         chunks: Buffer[] = [],
+        worksheet = route === '/api/worksheet',
         mic = route === '/api/speech',
         mime = req.headers['content-type']?.split(';')[0] || ''
       for await (const chunk of req) {
         bytes += chunk.length
-        if (bytes > (mic ? 2000000 : 8192)) return json(413, { error: 'too large' })
+        if (bytes > (mic ? 2000000 : worksheet ? 1200000 : 8192)) return json(413, { error: 'too large' })
         chunks.push(chunk)
       }
-      if (!mic && mime !== 'application/json') return json(415, { error: 'expected JSON' })
+      if (worksheet && mime !== 'image/jpeg') return json(415,{error:'expected JPEG'})
+      if (!worksheet && !mic && mime !== 'application/json') return json(415, { error: 'expected JSON' })
       const buf = Buffer.concat(chunks),
-        raw: unknown = mic ? {} : JSON.parse(buf.toString())
+        raw: unknown = mic || worksheet ? {} : JSON.parse(buf.toString())
       if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         return json(400, { error: 'schema' })
       const b = raw as Input
@@ -215,6 +218,20 @@ function create({
       limits.set(owner, (limits.get(owner) || 0) + 1)
       if ((limits.get(owner) ?? 0) > 10 || --budget < 0)
         return json(429, { error: 'wait a minute' })
+      if (worksheet) {
+        if (buf.length<100 || buf.readUIntBE(0,3)!==0xffd8ff || buf.readUInt16BE(buf.length-2)!==0xffd9)
+          return json(400,{error:'Invalid image'})
+        if (scans.has(owner)||scans.size>=3) return json(429,{error:'busy'})
+        const abort=new AbortController()
+        res.once('close',()=>abort.abort())
+        scans.add(owner)
+        try {
+          if (reserve && !(await reserve())) return json(429,{error:'quota'})
+          const {extract}=require('./worksheet.cts') as {extract:import('./worksheet.cts').Extract}
+          const fields=await extract(buf,key,request,AbortSignal.any([abort.signal,AbortSignal.timeout(32000)]))
+          return fields?json(200,fields):json(422,{error:'No clear input array'})
+        } finally {scans.delete(owner)}
+      }
       if (route === '/api/narrate') {
         const reading = typeof b.ticket === 'string' ? readings.get(b.ticket) : null
         if (!reading || reading.owner !== owner || reading.expires <= Date.now())

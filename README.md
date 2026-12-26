@@ -148,6 +148,14 @@ Speech and translation need the connected app. The offline version still runs th
 
 [Deploy a connected demo on Render](https://render.com/deploy?repo=https://github.com/advaitjha111-spec/PARAKH) · [Free plan limits and setup](docs/HOSTING.md)
 
+## Scan a worksheet · Phase 29 local preview
+
+In the connected Lab, choose **Scan input** and select a screenshot or photo of one test case. Check the preview, then choose **Read image**. Sarvam Document AI extracts the first input array and its target. Correct any mistakes and choose **Use these values**. You still control when to press **Run test**.
+
+Use a tightly cropped JPEG, PNG or WebP up to 8 MB. Keep personal information out of the image. The browser converts the preview to JPEG before sending it to the TypeScript server. The server sends it to Sarvam for processing and does not save the image in the attempt database. Closing the dialog cancels local processing, but a job already sent may still complete and consume credits.
+
+[Live test and limitations](evidence/phase-29.md) · [Extraction adapter](server/worksheet.cts) · [Sarvam Extract API](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract)
+
 ## Run locally
 
 The API, storage layer and verification queue use strict TypeScript. Node 24 runs the .cts files directly. The shared algorithm engine and tutor modules use JavaScript. See the [hosting guide](docs/HOSTING.md) for the separate HTTPS entry point and daily provider cap.
@@ -165,7 +173,7 @@ Open [the connected Lab](http://127.0.0.1:4173/lab). The server creates a local 
 
 **Check the server** · [Readiness](http://127.0.0.1:4173/readyz) checks SQLite access without making a model call. Keep the server on loopback. Publishing the static site does not deploy the API.
 
-**Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
+**Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
 **Try your own C++** · Run `npm run sandbox` in a second terminal and open [the playground](http://127.0.0.1:4174/). Use trusted examples. The beta compares output locally and has no hidden grading tests.
 

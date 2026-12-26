@@ -56,7 +56,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 
 <div id="notice" role="status"></div>
 <section class="report" id="report" aria-live="polite"><div><strong id="verdict"></strong><p id="reason"></p></div><div><small>Expected</small><output id="expected"></output></div><div><small>Returned</small><output id="actual"></output></div><button class="pill outline" id="viewRun" onclick="results()">View analysis ↗</button><button class="pill outline" id="nextAction"></button></section>
-<footer><button onclick="tips()">Voice help</button><button onclick="resetLab()">Reset example ↺</button></footer>
+<footer><button onclick="tips()">Voice help</button><button hidden id="photoInput" type="button">Scan input</button><button onclick="resetLab()">Reset example ↺</button></footer>
 </main>
 <style>
 #catalog{padding:0 0 50px}#catalog .intro{position:relative;padding:42px 0 34px;overflow:hidden}#catalog h1{font-size:clamp(42px,4.6vw,77px);line-height:1.1;margin:10px 0 14px}#catalog p{color:#bdbcb9;line-height:1.5}.art{position:absolute;width:350px;right:2%;top:0;height:100%;pointer-events:none;background:radial-gradient(#ffffff30 .9px,transparent 1px) 0 0/15px 15px}.art img{position:absolute;width:155px;filter:drop-shadow(5px 17px 11px #0008);animation:lift .5s both}.art img:nth-child(1){left:0;top:8%;transform:rotate(-16deg)}.art img:nth-child(2){right:0;top:7%;transform:rotate(12deg)}.art img:last-child{top:18%;left:25%;width:178px;transform:rotate(-9deg)}
@@ -242,6 +242,23 @@ body:has(#landing:not([hidden]))>header{display:none}
 <div class="sfoot"><button class="brand" onclick="storyTop()"><svg width="35" height="34" viewBox="0 0 40 37"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</button><button onclick="storyTop()">↑ &nbsp; Back to top</button></div></section>
 </main>
 
+<dialog id="worksheet" aria-labelledby="scanHeading">
+<form id="scanForm">
+<div class="row"><small>Test case</small><button type="button" id="scanClose" aria-label="Close scanner">×</button></div>
+<h2 id="scanHeading">Scan an input array</h2>
+<p>Choose a photo or screenshot of one test case. Crop out names and private details first.</p>
+<input type="file" id="scanFile" accept="image/jpeg,image/png,image/webp" aria-label="Worksheet photo">
+<canvas id="scanPreview" hidden aria-label="Selected image"></canvas>
+<p id="scanConsent">Only <strong>Read image</strong> sends the preview to Sarvam Document AI. You can check the numbers before using them.</p>
+<button id="scanRead" class="pill" type="button" disabled>Read image</button>
+<div id="scanReview" hidden>
+<label>Input array<input id="scanValues" maxlength="180" autocomplete="off"></label>
+<label id="scanGoalLabel">Target<input id="scanGoal" maxlength="6" autocomplete="off"></label>
+<button class="pill" type="submit">Use these values</button>
+</div>
+<p role="status" id="scanStatus"></p>
+</form>
+</dialog>
 <dialog id="translation" aria-labelledby="translationHeading">
 <div class="row"><small>Sarvam Mayura</small><button id="closeTranslation" aria-label="Close translation" type="button">&#215;</button></div>
 <h2 id="translationHeading">Translate challenge</h2>
@@ -561,11 +578,14 @@ function runFromForm(form){
  if(form.contains(document.activeElement))document.activeElement.blur()
  document.querySelector('#desk .workspace').scrollIntoView({block:'start'})
 }
+function labInputError(parts,a,targetText){
+ const valid=x=>/^[+-]?\d+$/.test(x)&&Math.abs(+x)<=10000
+ return a.length>20||!parts.every(valid)||(!$('goal').disabled&&!valid(targetText))?'Use 1–20 integers from −10000 to 10000. Separate them with commas or spaces.':task===10&&a.length<2?'Use at least two values.':[0,4].includes(task)&&a.some((x,i)=>i&&x<a[i-1])?'Binary search needs a sorted array. Sort the array from smallest to largest.':task===2&&new Set(a).size<2?'Enter at least two distinct values.':''
+}
 function execute(animate=false){ $('inputError').textContent='';
  $('hintBox').hidden=true;
  stop();let parts=$('values').value.trim().replace(/^\[(.*)\]$/,'$1').split(/\s*,\s*|\s+/),a=parts.map(Number),t=Number($('goal').value)
- const valid=x=>/^[+-]?\d+$/.test(x)&&Math.abs(+x)<=10000
- let err=a.length>20||!parts.every(valid)||(!$('goal').disabled&&!valid($('goal').value.trim()))?'Use 1–20 integers from −10000 to 10000. Separate them with commas or spaces.':task===10&&a.length<2?'Use at least two values.':[0,4].includes(task)&&a.some((x,i)=>i&&x<a[i-1])?'Binary search needs a sorted array. Sort the array from smallest to largest.':task===2&&new Set(a).size<2?'Enter at least two distinct values.':''
+ let err=labInputError(parts,a,$('goal').value.trim())
  $('notice').textContent=err;$('report').hidden=!!err;if(err)return
  let fn=task===12&&second?repairNegative:specs[task][4]||[second?patched:first,maximum,runnerUp,pair][task]
  let got=runCase(fn,a,t)

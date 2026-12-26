@@ -557,3 +557,14 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
  .readingTools.isReading button span{display:none}
  #guides .ghead .readingTools{margin-bottom:8px}
 }
+
+#worksheet{max-height:90dvh;overflow:auto;width:min(510px,94vw)}
+#worksheet h2{font-size:26px;margin:8px 0}
+#worksheet p{font-size:15px;line-height:1.45;margin:12px 0}
+#worksheet input{display:block;width:100%;min-width:0;margin:6px 0 12px;font-size:16px}
+#worksheet input::file-selector-button{background:var(--paper);color:var(--ink);border:0;border-radius:16px;padding:7px 12px}
+#scanPreview{width:100%;max-height:24dvh;object-fit:contain;background:#111;border-radius:10px}
+#scanClose{font-size:26px;width:44px;height:44px}
+#worksheet button:disabled{opacity:.5}
+#desk footer #photoInput,#scanStatus{color:var(--warm-label)}
+@media(max-width:480px){#desk footer:has(#photoInput:not([hidden])){flex-wrap:wrap;gap:6px;font-size:13px}}

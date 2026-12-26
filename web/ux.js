@@ -583,8 +583,9 @@ function boot(){
  for(const id of ['translateBrief','translateReport','translateGuide'])attachReader($(id))
  $('closeTranslation').onclick=()=>$('translation').close()
  setupGargi()
+ setupWorksheet()
  ready=true
- if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{})
+ if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;$('photoInput').hidden=!provider;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{})
  let pages={landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
  let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)
@@ -623,4 +624,84 @@ function boot(){
  let observer=new MutationObserver(update)
  document.querySelectorAll('main').forEach(m=>observer.observe(m,{attributes:true,attributeFilter:['hidden']}))
  window.onpopstate=route
+}
+
+function setupWorksheet(){
+ const dialog=$('worksheet'),file=$('scanFile'),canvas=$('scanPreview'),read=$('scanRead')
+ const review=$('scanReview'),msg=$('scanStatus'),form=$('scanForm')
+ let current=0,request,selected
+ function clear(){
+  current++
+  request?.abort()
+  canvas.width=canvas.height=1
+  canvas.hidden=review.hidden=read.disabled=true
+  $('scanConsent').hidden=false
+  read.hidden=false
+  msg.textContent=''
+  $('scanValues').value=$('scanGoal').value=''
+ }
+ $('photoInput').onclick=()=>{
+  stop();cancelMedia();clear();form.reset()
+  selected=task
+  $('scanGoalLabel').hidden=$('goal').disabled
+  dialog.showModal()
+ }
+ $('scanClose').onclick=()=>dialog.close()
+ dialog.onclose=()=>{clear();form.reset()}
+ file.onchange=async()=>{
+  clear()
+  const image=file.files[0],id=current
+  if(!image)return
+  if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>8*1024*1024){
+   msg.textContent='Choose a JPEG, PNG or WebP image up to 8 MB.'
+   return
+  }
+  let bitmap
+  try{
+   bitmap=await createImageBitmap(image)
+   if(current!==id||!dialog.open)return
+   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height))
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale))
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale))
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
+   canvas.hidden=read.disabled=false
+  }catch{if(id===current)msg.textContent='Could not open this image. Try a screenshot.'}
+  finally{bitmap?.close()}
+ }
+ read.onclick=async()=>{
+  const id=current
+  read.disabled=true
+  msg.textContent='Reading your test case…'
+  try{
+   const blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',0.87))
+   if(id!==current||!dialog.open)return
+   if(!blob||blob.size>1200000){msg.textContent='Crop the image to just the input and try again.';return}
+   request=new AbortController()
+   const response=await fetch('/api/worksheet',{method:'POST',body:blob,signal:request.signal})
+   if(!response.ok)throw Error(String(response.status))
+   const data=await response.json()
+   if(id!==current||!dialog.open)return
+   $('scanValues').value=data.array.join(', ')
+   $('scanGoal').value=data.target??''
+   review.hidden=false
+   $('scanConsent').hidden=read.hidden=true
+   msg.textContent=!$('goal').disabled&&data.target===null?'Enter the missing target and check the array.':'Check the order, minus signs and repeated values.'
+   $('scanValues').focus()
+  }catch(e){
+   if(id===current)msg.textContent=e.message==='429'?'Scan limit reached. Try later or type the numbers.':e.message==='422'?'No clear array found. Crop to one test case or type the numbers.':'Scan unavailable. Try again or enter the numbers manually.'
+  }finally{if(id===current)read.disabled=false}
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(review.hidden||task!==selected||$('desk').hidden)return
+  const parts=$('scanValues').value.trim().replace(/^\[(.*)\]$/,'$1').split(/\s*,\s*|\s+/)
+  const values=parts.map(Number),goal=$('scanGoal').value.trim()
+  const error=labInputError(parts,values,goal)
+  if(error){msg.textContent=error;return}
+  $('values').value=values.join(', ')
+  if(!$('goal').disabled)$('goal').value=goal
+  dirty();dialog.close();$('values').focus()
+ }
 }

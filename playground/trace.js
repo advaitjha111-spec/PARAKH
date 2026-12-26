@@ -62,6 +62,11 @@ function instrument(source,tag){
  'template<class T> void put(const char*n,const std::vector<T>&a){if constexpr(std::is_arithmetic_v<T>)seq(n,a,a.size());}}\n#line 1 "main.cpp"\n'+source
 }
 
+window.addEventListener('cppchange',()=>{
+ const replay=document.getElementById('reopen')
+ replay.hidden=true
+ replay.onclick=null
+})
 function showTrace(frames,source){
  const modal=el('timeline'),seek=el('seek'),play=el('play')
  const lines=source.split('\n')
@@ -72,8 +77,9 @@ function showTrace(frames,source){
   index=i
   seek.value=i
   const {line,values}=frames[i],prev=new Map(frames[i-1]?.values)
-  el('position').textContent='Step '+(i+1)+' / '+frames.length+'   ·   Line '+line
+  el('position').textContent='Step '+(i+1)+' / '+frames.length+' · Line '+line
   el('statement').textContent=lines[line-1]?.trim()
+  const changes=[]
   const list=el('watches')
   list.replaceChildren()
   if(!values.length)list.textContent='Use numbers, numeric arrays or vectors here.'
@@ -91,11 +97,18 @@ function showTrace(frames,source){
      sub.textContent='['+k+']'
      cell.append(sub)
     }
-    if(i&&old?.[k]!==x)cell.className='changed'
+    if(i&&old?.[k]!==x){
+     cell.className='changed'
+     if(x!=='...'){
+      const key=name+(val.startsWith('[')?'['+k+']':'')
+      changes.push(key+'  '+(old?.[k]??'new')+' → '+x)
+     }
+    }
     row.append(cell)
    })
    list.append(row)
   }
+  el('difference').textContent=!i?'First snapshot':changes.length?changes.slice(0,4).join('   ·   ')+(changes.length>4?'   +'+(changes.length-4)+' more':''):'No displayed values changed'
   el('before').disabled=i===0
   el('after').disabled=i===frames.length-1
   if(el('after').disabled)pause()
@@ -107,7 +120,9 @@ function showTrace(frames,source){
    selected:snapshot(index),prior:index?snapshot(index-1):null
   }}))
  }
- modal.onclose=()=>{pause();el('askSnapshot').onclick=null}
+ modal.onclose=pause
+ el('reopen').hidden=false
+ el('reopen').onclick=()=>modal.showModal()
  seek.max=frames.length-1
  seek.oninput=()=>{pause();draw(+seek.value)}
  el('before').onclick=()=>{pause();draw(index-1)}

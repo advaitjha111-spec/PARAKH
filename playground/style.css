@@ -89,3 +89,8 @@ main{grid-template-columns:1fr;height:auto;gap:12px}
 #askSnapshot:hover{background:#ffd6bd}
 #stepContext{font-size:14px;color:#eee6da;margin-bottom:12px}
 #stepContext button{display:block;color:#ffa37b;margin-top:8px;text-align:left}
+
+#difference{font:600 14px/1.6 Consolas,monospace;color:#8a310f;border-top:1px solid #c8c2b7;padding:10px 0;overflow-wrap:anywhere}
+#reopen{color:#8a310f;white-space:nowrap}
+.output .bar{flex-wrap:wrap;gap:4px 10px}
+@media(max-width:480px){.output .bar{padding-block:6px}.output .bar output{flex-basis:100%;text-align:left}}

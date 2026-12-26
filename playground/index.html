@@ -16,7 +16,7 @@
 <textarea id="values" placeholder="Enter the data your program reads" spellcheck="false" maxlength="8192"></textarea>
 <label for="goal">Expected output <span>Optional</span></label>
 <textarea id="goal" placeholder="Leave blank to just run the program" spellcheck="false" maxlength="4096"></textarea></section>
-<section class="output"><div class="bar"><h2>Result</h2><button class="assist" id="readResult" hidden disabled>Listen</button><button id="haltOutput" hidden>Stop</button><output id="state" role="status">Ready</output></div><pre id="result" tabindex="0"></pre></section>
+<section class="output"><div class="bar"><h2>Result</h2><button id="reopen" hidden>Replay ↗</button><button class="assist" id="readResult" hidden disabled>Listen</button><button id="haltOutput" hidden>Stop</button><output id="state" role="status">Ready</output></div><pre id="result" tabindex="0"></pre></section>
 </div>
 </main>
 <dialog id="helper" aria-labelledby="helperTitle">
@@ -36,7 +36,7 @@
 <p>Running code stays local. Optional dictation sends audio to Sarvam. Listen sends the selected text. Only Send in Gargi shares your program. Running large programs may exhaust browser memory. <a href="license.txt">Clang WASM license</a> · <a href="notices.txt">Third-party notices</a></p></details></footer>
 <dialog id="timeline" aria-labelledby="traceTitle">
 <div class="bar"><h2 id="traceTitle">Execution trace</h2><button id="closeTrace">Close</button></div>
-<div class="snap"><div class="stepHead"><strong id="position"></strong><button id="askSnapshot" hidden>Ask Gargi about this step ↗</button></div><pre id="statement"></pre><div id="watches"></div></div>
+<div class="snap"><div class="stepHead"><strong id="position"></strong><button id="askSnapshot" hidden>Ask Gargi about this step ↗</button></div><pre id="statement"></pre><div id="difference" role="status"></div><div id="watches"></div></div>
 <div class="transport"><button id="before" aria-label="Previous step">←</button><button id="play">Play</button><button id="after" aria-label="Next step">→</button><input type="range" id="seek" min="0" aria-label="Trace step"></div>
-<p>Orange marks changes. Snapshots cover simple statements in main and braced loops. Up to 100 steps and 16 items per array. Add <code>// watch: i, best</code> after a statement to track only your chosen values. Use initialized variables in scope.</p></dialog>
+<p>Orange marks changes since the previous snapshot. Snapshots cover simple statements in main and braced loops. Up to 100 steps and 16 items per array. Add <code>// watch: i, best</code> after a statement to track only your chosen values. Use initialized variables in scope.</p></dialog>
 <script src="trace.js"></script><script src="app.js"></script><script src="assistant.js"></script></body></html>

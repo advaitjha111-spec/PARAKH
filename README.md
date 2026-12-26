@@ -256,8 +256,19 @@ int main() {
 
 1. Type or dictate **-9 -13 -4**. Enter **-4** as your prediction. Review the transcript before running. For spoken numbers you can choose space-separated input.
 2. Run the test. The program prints **0**. Select **Listen** to hear the mismatch or a compiler error. You can pause, resume and stop.
-3. Choose **Ask Gargi** and type or dictate *“Why did zero survive every comparison?”* Ask a follow-up in English or Hindi. Gargi checks a draft against the supplied source and browser report. She cannot execute the program or guarantee a correct explanation. Test her advice.
+3. Choose **Ask Gargi** and type or dictate *“Why did zero survive every comparison?”* Ask a follow-up in English or Hindi. Gargi uses the supplied source and browser report. She cannot execute the program or guarantee a correct explanation. Test her advice.
 4. Try initializing the maximum from the first successful read and rerun with the same input. Then try a single value.
+
+#### Trace a C++ run locally · Phases 36–38
+
+Use **Trace** with the same input. Step through the loop and watch `n` change while `best` stays at zero. **Replay** returns to the selected step until you edit or run again. **Ask Gargi about this step** opens an editable suggestion. Only **Send** shares the current and preceding snapshots along with the usual program context.
+
+Trace compiles a temporary instrumented copy. Automatic snapshots work best with initialized numeric values and braced loops in main. To choose locations yourself, put a comment like `// watch: n, best` after a completed statement where both variables are initialized. Manual watches replace automatic ones. Complex syntax can defeat the instrumentation. Use **Run test** to verify the original program.
+
+- Up to 100 snapshots, 10 variables and the first 16 elements per numeric array or vector.
+- [C++ regression review](evidence/cpp-36/report.md) · 69 to 93 correct first replies on the same 100 cases. This measures repeat performance on known questions.
+- [Step conversations](evidence/cpp-36/step-review.md) · six live replies across three new programs.
+- Run `npm run test:sandbox` for local compiler, trace, navigation and privacy checks.
 
 **Privacy and limits.** Dictation sends up to ten seconds of audio to Sarvam. Listen sends up to 400 characters of the selected text. Send in Gargi shares your code, input, prediction, browser report, question and last exchange through PARAKH with Sarvam. Remove secrets first. The standalone compiler works without a provider key. Optional speech and tutoring need the integrated server and available quota.
 

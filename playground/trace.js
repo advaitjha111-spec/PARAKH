@@ -72,6 +72,29 @@ function showTrace(frames,source){
  const lines=source.split('\n')
  if(!frames.length)return finish('No snapshots','No watched location ran. Add // watch: x after a statement where x has a value.')
  let index=0,clock
+ const tracked=new Map(),arrays=new Set(),indices=new Set()
+ for(const frame of frames){
+  for(const [key,v=''] of frame.values){
+   if(v.startsWith('['))arrays.add(key)
+   else if(/^-?\d+$/.test(v))indices.add(key)
+  }
+ }
+ const controls=el('trackControls')
+ controls.replaceChildren()
+ for(const array of arrays){
+  if(!indices.size)break
+  const label=document.createElement('label'),select=document.createElement('select')
+  label.textContent='Track on '+array+' '
+  select.add(new Option('Choose an index',''))
+  for(const key of indices)select.add(new Option(key,key))
+  select.onchange=()=>{
+   pause()
+   tracked.set(array,select.value)
+   draw(index)
+  }
+  label.append(select)
+  controls.append(label)
+ }
  function pause(){clearInterval(clock);clock=null;play.textContent='Play'}
  function draw(i){
   index=i
@@ -81,6 +104,7 @@ function showTrace(frames,source){
   el('statement').textContent=lines[line-1]?.trim()
   const changes=[]
   const list=el('watches')
+  const priorPositions=new Map(Array.from(list.querySelectorAll('.movingIndex'),marker=>[marker.dataset.array,marker.getBoundingClientRect()]))
   list.replaceChildren()
   if(!values.length)list.textContent='Use numbers, numeric arrays or vectors here.'
   for(const [name,val=''] of values){
@@ -89,6 +113,10 @@ function showTrace(frames,source){
    row.append(label)
    const split=v=>v?.replace(/^\[|\]$/g,'').split(',')
    const old=split(prev.get(name))
+   const pointer=tracked.get(name)
+   const current=pointer&&new Map(values).get(pointer)
+   const target=pointer&&/^-?\d+$/.test(current)?Number(current):-1
+   if(pointer)row.className='trackedArray'
    split(val).forEach((x,k)=>{
     const cell=document.createElement('span')
     cell.textContent=x||'[]'
@@ -96,9 +124,18 @@ function showTrace(frames,source){
      const sub=document.createElement('small')
      sub.textContent='['+k+']'
      cell.append(sub)
+     if(pointer&&target===k){
+      cell.classList.add('atIndex')
+      const marker=document.createElement('b')
+      marker.className='movingIndex'
+      marker.dataset.array=name
+      marker.textContent=pointer
+      marker.title=pointer+' = '+k
+      cell.append(marker)
+     }
     }
     if(i&&old?.[k]!==x){
-     cell.className='changed'
+     cell.classList.add('changed')
      if(x!=='...'){
       const key=name+(val.startsWith('[')?'['+k+']':'')
       changes.push(key+'  '+(old?.[k]??'new')+' → '+x)
@@ -106,9 +143,23 @@ function showTrace(frames,source){
     }
     row.append(cell)
    })
+   if(pointer&&!row.querySelector('.movingIndex')){
+    const msg=document.createElement('small')
+    msg.textContent=current==null?pointer+' is out of scope':pointer+' = '+current+' is outside the displayed cells'
+    row.append(msg)
+   }
    list.append(row)
   }
   el('difference').textContent=!i?'First snapshot':changes.length?changes.slice(0,4).join('   ·   ')+(changes.length>4?'   +'+(changes.length-4)+' more':''):'No displayed values changed'
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(const marker of list.querySelectorAll('.movingIndex')){
+    const old=priorPositions.get(marker.dataset.array)
+    if(!old)continue
+    const next=marker.getBoundingClientRect()
+    const dx=old.left-next.left,dy=old.top-next.top
+    if(dx||dy)marker.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:310,easing:'cubic-bezier(.2,.8,.2,1)'})
+   }
+  }
   el('before').disabled=i===0
   el('after').disabled=i===frames.length-1
   if(el('after').disabled)pause()

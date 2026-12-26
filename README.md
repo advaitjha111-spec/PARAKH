@@ -20,6 +20,17 @@ PARAKH gives students working code with a hidden mistake. Their job is to invent
 
 **[Open the live app](https://parakh-lab-wkzo.onrender.com/)** · No installation, account or personal API key needed. The free server can take about a minute to wake up. While it starts, [try the browser-only version](https://advaitjha111-spec.github.io/PARAKH/#/lab).
 
+## What to try in this release
+
+| Feature | Try it | What to check |
+| --- | --- | --- |
+| Phase 43 · Input review | Speak a negative number or [scan a worksheet](#scan-a-worksheet--phase-29). | Check signs, repeated values and the target before applying the input. |
+| Phase 44 · Gargi Viva | Find a failing input and explain the mistake. | The follow-up uses your first answer. If a grade is uncertain, revisit the cited step and its values. |
+| Phase 44.1 · [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) | Choose **Try example**, then **Trace**. Advance one step and ask why the sum changed. | Compare Gargi’s explanation with the two snapshots. Ask a follow-up without retyping the program. |
+| Voice and navigation | Choose the speaker to listen, or the microphone to dictate. | Pause, resume or stop audio separately from trace playback. Keyboard focus returns to the playback control after Stop. |
+
+The [browser checks](tests/ui-basics.cjs) cover seven routes at four screen sizes. [Tutor checks](evidence/gargi-44.md) use simulated replies. The C++ sample results below measure program output, not tutoring accuracy.
+
 ## Try it in 60 seconds
 
 Choose **Continue as guest** to try everything immediately. Google sign-in is optional and saves new progress across devices.
@@ -175,7 +186,7 @@ In the [connected Lab](https://parakh-lab-wkzo.onrender.com/lab), find a counter
 
 The server replays the session’s attempt, checks that it failed and supplies its code and trace to Sarvam 105B. Prism independently checks proposed full credit. If the check is inconclusive, compare your answer with the cited step. The step and variable values come directly from the execution engine. Questions and reasoning assessments can be mistaken. They do not change the deterministic verdict or saved progress.
 
-**Phase 44 local build** · Follow-up grading now considers your first answer. If Gargi cannot verify a grade, she points you back to a recorded step and its variable values. [Local checks and limits](evidence/gargi-44.md)
+**Phase 44 · Viva feedback** · Follow-up grading now considers your first answer. If Gargi cannot verify a grade, she points you back to a recorded step and its variable values. [Local checks and limits](evidence/gargi-44.md)
 
 One viva can be active per session. Each question expires after 15 minutes. The service sends your answers and run context to Sarvam. Use sample data and keep private details out of answers.
 
@@ -292,7 +303,7 @@ int main() {
 
 Choose **Trace** with the same input. Use the arrows or drag the slider to compare two snapshots. Step through the loop and watch `n` change while `best` stays at zero. **Replay** returns to the selected step until you edit or run again. **Ask Gargi about this step** opens an editable suggestion. Only **Send** shares the current and preceding snapshots along with the usual program context.
 
-**Local C++ tutor update** · Ask a follow-up on the same step. Gargi receives up to three recent exchanges within a 2,400-character limit. Editing the program or inputs, rerunning, or switching steps clears that context. The server compares the two snapshots and flags some explicit integer claims such as “At step 3, x was 4” when they conflict with the recorded value. After one unsuccessful retry, the tutor points back to the trace. This check cannot verify arbitrary explanations or reconstruct missing execution steps.
+**Phase 44.1 · C++ follow-ups** · Ask a follow-up on the same step. Gargi receives up to three recent exchanges within a 2,400-character limit. Editing the program or inputs, rerunning, or switching steps clears that context. The server compares the two snapshots and flags some explicit integer claims such as “At step 3, x was 4” when they conflict with the recorded value. After one unsuccessful retry, the tutor points back to the trace. This check cannot verify arbitrary explanations or reconstruct missing execution steps.
 
 Identical simultaneous questions within one session share provider work. The [C++ tutor tests](tests/cpp-tutor.cjs) use simulated replies. Running or tracing code alone makes no Sarvam request.
 

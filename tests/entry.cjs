@@ -19,7 +19,20 @@ const app=create({dbFile:':memory:',accounts:{clientId:'fixture',url:'postgresql
     await p.click('.enterlab')
    }
    await p.waitForSelector('#continueGuest')
+   const choice=p.getByRole('dialog',{name:/Welcome to PARAKH/})
+   assert(await choice.isVisible())
+   assert(await choice.evaluate(el=>el.scrollWidth<=el.clientWidth))
    assert(await p.isHidden('#desk'))
+   if(!path){
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('#modal',{state:'hidden'})
+    await p.click('#landingAccount')
+    await p.waitForSelector('#continueGuest')
+    assert(await choice.isVisible())
+    await p.click('#close')
+    await p.click('.enterlab')
+    await p.waitForSelector('#continueGuest')
+   }
    await p.click('#continueGuest')
    await p.waitForFunction(name=>location.hash==='#/'+name,path||'lab')
    assert(await p.isHidden('#modal'))

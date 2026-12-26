@@ -51,7 +51,7 @@ async function profile(before=false){
   b.className='pill outline';b.textContent=label;b.onclick=fn;parent.append(b)
   return b
  }
- button('Toggle higher contrast',()=>document.body.classList.toggle('lite'),$('studentCard'))
+ if(auth||(!before&&$('landing').hidden))button('Toggle higher contrast',()=>document.body.classList.toggle('lite'),$('studentCard'))
  if(auth){
   message.textContent='Signed in · Your progress follows you across devices.'
   const out=button('Sign out',async()=>{
@@ -81,10 +81,30 @@ async function profile(before=false){
  const guest=button('Continue as guest',chooseGuest)
  guest.id='continueGuest'
  if(!googleEnabled){if(accountLoading)message.textContent='Checking sign-in availability. You can continue as a guest.';return}
+ const card=$('studentCard')
+ card.classList.add('signInCard')
+ modal.setAttribute('aria-labelledby','profileName')
+ modal.addEventListener('close',()=>modal.removeAttribute('aria-labelledby'),{once:true})
+ const artwork=document.createElement('div')
+ artwork.className='accountArt'
+ artwork.setAttribute('aria-hidden','true')
+ for(const key of document.querySelectorAll('.feature .keys img'))artwork.append(key.cloneNode())
+ card.prepend(artwork)
+ $('profileName').innerHTML='Welcome to PARAKH<span>.</span>'
+ $('profileName').tabIndex=-1
+ $('profileName').focus({preventScroll:true})
+ $('profileName').insertAdjacentHTML('afterend','<p class="syncNote">Sign in to save your tests and Viva feedback across devices.</p>')
+ const divider=document.createElement('span')
+ divider.className='accountDivider'
+ divider.textContent='or'
+ guest.before(divider)
+ guest.insertAdjacentHTML('afterend','<p class="guestNote">Guest progress stays in this browser.</p>')
+ actions.after(message)
  const launch=button('Sign in with Google',async()=>{
   launch.disabled=true
   message.textContent='Connecting to Google…'
   const slot=document.createElement('div')
+  slot.className='googleSlot'
   const retry=()=>{
    slot.remove();launch.hidden=launch.disabled=false
    message.textContent='Sign-in did not finish. Try again or continue as a guest.'
@@ -106,13 +126,13 @@ async function profile(before=false){
     try{await api('auth/google',{credential,nonce:challenge.nonce});accountChange()}
     catch{retry()}
    }})
-   google.accounts.id.renderButton(slot,{theme:'filled_black',size:'large',shape:'pill'})
+   google.accounts.id.renderButton(slot,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.floor(actions.clientWidth)})
    launch.hidden=true
-   message.textContent='Sign in to sync new runs and Viva ratings. Guest runs stay separate.'
+   message.textContent=''
   }catch{retry()}
  })
  actions.prepend(launch)
- if(before)launch.click()
+ launch.click()
 }
 const sessions=new Map()
 function learning(i){

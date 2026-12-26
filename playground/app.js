@@ -9,9 +9,10 @@ function finish(status,text='',tone=''){
  el('result').textContent=text
  el('result').parentElement.dataset.result=tone
  el('stop').disabled=true
- el('trace').disabled=el('run').disabled=false
+ el('suite').disabled=el('trace').disabled=el('run').disabled=false
 }
 function run(tracing=false){
+ if(el('batch').open)return
  if(active)return
  window.dispatchEvent(new Event('cppchange'))
  const source=code.value,stdin=el('values').value,expected=el('goal').value.trimEnd()
@@ -19,7 +20,7 @@ function run(tracing=false){
  let worker
  try{worker=active=new Worker('worker.js')}
  catch{return finish('Runner unavailable','Use a browser with Web Worker support.','error')}
- el('trace').disabled=el('run').disabled=true
+ el('suite').disabled=el('trace').disabled=el('run').disabled=true
  el('stop').disabled=false
  el('state').textContent=assets?'Starting compiler…':'Loading compiler…'
  el('result').parentElement.dataset.result=''
@@ -61,6 +62,7 @@ function lines(){
  el('numbers').scrollTop=code.scrollTop
 }
 function reset(){
+ window.dispatchEvent(new Event('resetcases'))
  window.dispatchEvent(new Event('cppchange'))
  code.value=starter
  el('values').value=el('goal').value=''
@@ -78,7 +80,7 @@ el('trace').onclick=()=>run(true)
 el('run').onclick=()=>run()
 for(const field of [code,el('values'),el('goal')])field.oninput=()=>{window.dispatchEvent(new Event('cppchange'));if(field===code)lines();finish('Ready')}
 code.onscroll=()=>{el('numbers').scrollTop=code.scrollTop}
-document.addEventListener('keydown',e=>{if(!el('timeline').open&&!el('helper').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
+document.addEventListener('keydown',e=>{if(!el('batch').open&&!el('timeline').open&&!el('helper').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
 window.addEventListener('pagehide',()=>{if(active)finish('Stopped')})
 if(location.pathname==='/')el('back').hidden=true
 reset()

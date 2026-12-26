@@ -270,6 +270,10 @@ Trace compiles a temporary instrumented copy. Automatic snapshots work best with
 - [Step conversations](evidence/cpp-36/step-review.md) · six live replies across three new programs.
 - Run `npm run test:sandbox` for local compiler, trace, navigation and privacy checks.
 
+#### Multiple test cases · Phase 39 local preview
+
+Open **Test cases** to copy the editor input and prediction into the first row. Add up to seven more cases and select **Run all**. Each run gets a fresh worker. A blank prediction leaves a case unchecked. Trailing whitespace is ignored. A mismatch shows the first differing line and column. Select **Trace this case** to investigate it, or **Save report** for a local text file containing your code, inputs, predictions, outputs and diagnostics. Review the file before sharing it.
+
 **Privacy and limits.** Dictation sends up to ten seconds of audio to Sarvam. Listen sends up to 400 characters of the selected text. Send in Gargi shares your code, input, prediction, browser report, question and last exchange through PARAKH with Sarvam. Remove secrets first. The standalone compiler works without a provider key. Optional speech and tutoring need the integrated server and available quota.
 
 **Sample check.** [13 C++ programs](tests/cpp-samples.cjs) produced **130/130 matching outputs** on the public runner, ten distinct inputs per algorithm checked against the JavaScript reference engine. This measures those executions only. It does not score Gargi or establish that arbitrary submissions are correct. Run `node tests/cpp-samples.cjs` against the local server, or set `CHECK_SITE` to the deployed origin. The [voice test](tests/cpp-voice.cjs) uses synthetic audio and live provider credits.

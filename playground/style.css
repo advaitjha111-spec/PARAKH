@@ -83,3 +83,9 @@ main{grid-template-columns:1fr;height:auto;gap:12px}
 #timeline #play{background:#ff682e;color:#191715;width:80px}
 #seek{min-width:55px;flex:1;accent-color:#ff682e}
 @media(max-width:950px){.runbar #guide{display:none}.runbar{gap:8px;flex-wrap:wrap}}
+
+.stepHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+#askSnapshot,#stepContext button{border:1px solid currentColor;border-radius:18px;padding:8px 12px;font-size:14px;color:#942e08}
+#askSnapshot:hover{background:#ffd6bd}
+#stepContext{font-size:14px;color:#eee6da;margin-bottom:12px}
+#stepContext button{display:block;color:#ffa37b;margin-top:8px;text-align:left}

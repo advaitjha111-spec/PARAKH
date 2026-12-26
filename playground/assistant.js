@@ -8,6 +8,7 @@
   if(!health.voice)return
   session=health.student?.session||'guest'
  }catch{return}
+ let snapshot=null
  let previous='',epoch=0,cleanup=()=>{},answerLanguage='English'
  const note=text=>{el(dialog.open?'askStatus':'notice').textContent=text}
  function stopAll(){
@@ -19,6 +20,7 @@
  }
  function reset(){
   stopAll()
+  snapshot=null
   previous=''
   el('answer').textContent=''
   el('readAnswer').hidden=true
@@ -30,7 +32,35 @@
  new MutationObserver(refresh).observe(state,{childList:true})
  refresh()
  el('readResult').hidden=el('askCpp').hidden=false
- el('askCpp').onclick=()=>{stopAll();dialog.showModal();el('question').focus()}
+ el('askSnapshot').hidden=false
+ function openTutor(step){
+  stopAll()
+  if(snapshot?.selected.step!==step?.selected.step){
+   previous=''
+   el('answer').textContent=''
+   el('readAnswer').hidden=true
+  }
+  snapshot=step
+  const preview=el('stepContext')
+  preview.hidden=!step
+  preview.textContent=''
+  if(step){
+   const {selected,prior}=step
+   const changes=Object.entries(selected.values).filter(([k,v])=>prior&&Object.hasOwn(prior.values,k)&&prior.values[k]!==v)
+   const [name]=changes[0]||[]
+   const label='Step '+selected.step+' · Line '+selected.line
+   preview.textContent=label+' — Send also shares the values at this step'+(prior?' and the previous snapshot.':'.')
+   const suggestion=document.createElement('button')
+   suggestion.type='button'
+   suggestion.textContent=name?'Why did '+name+' change at this step?':'What happened on line '+selected.line+' at this step?'
+   suggestion.onclick=()=>{el('question').value=suggestion.textContent;el('question').focus()}
+   preview.append(suggestion)
+  }
+  dialog.showModal()
+  el('question').focus()
+ }
+ el('askCpp').onclick=()=>openTutor(null)
+ window.addEventListener('cppsnapshot',e=>openTutor(e.detail))
  el('dismiss').onclick=()=>dialog.close()
  dialog.onclose=()=>{stopAll();el('askStatus').textContent=''}
  async function api(route,body){
@@ -49,7 +79,8 @@
   note('Reading your program…')
   try{
    const {answer}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
-    result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent,previous})
+    result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent+
+    (snapshot?'\nTrace snapshots (values after the marked statement or on block entry, first 16 array entries): '+JSON.stringify(snapshot).slice(0,4200):''),previous})
    if(id!==epoch)return
    previous=(question+'\n'+answer).slice(0,2400)
    answerLanguage=language

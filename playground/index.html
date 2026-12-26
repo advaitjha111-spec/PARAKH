@@ -22,6 +22,7 @@
 <dialog id="helper" aria-labelledby="helperTitle">
 <div class="bar"><h2 id="helperTitle">Ask Gargi</h2><button id="dismiss">Close</button></div>
 <p>Send shares your program, input, prediction, result and last exchange with Sarvam. Remove private information first. Gargi can make mistakes.</p>
+<div id="stepContext" hidden></div>
 <div id="answer" role="status"></div>
 <div class="actions"><button id="readAnswer" hidden>Listen</button><button id="haltAnswer" hidden>Stop</button></div>
 <label for="question">Question</label>
@@ -35,7 +36,7 @@
 <p>Running code stays local. Optional dictation sends audio to Sarvam. Listen sends the selected text. Only Send in Gargi shares your program. Running large programs may exhaust browser memory. <a href="license.txt">Clang WASM license</a> · <a href="notices.txt">Third-party notices</a></p></details></footer>
 <dialog id="timeline" aria-labelledby="traceTitle">
 <div class="bar"><h2 id="traceTitle">Execution trace</h2><button id="closeTrace">Close</button></div>
-<div class="snap"><strong id="position"></strong><pre id="statement"></pre><div id="watches"></div></div>
+<div class="snap"><div class="stepHead"><strong id="position"></strong><button id="askSnapshot" hidden>Ask Gargi about this step ↗</button></div><pre id="statement"></pre><div id="watches"></div></div>
 <div class="transport"><button id="before" aria-label="Previous step">←</button><button id="play">Play</button><button id="after" aria-label="Next step">→</button><input type="range" id="seek" min="0" aria-label="Trace step"></div>
 <p>Orange marks changes. Snapshots cover simple statements in main and braced loops. Up to 100 steps and 16 items per array. Add <code>// watch: i, best</code> after a statement to track only your chosen values. Use initialized variables in scope.</p></dialog>
 <script src="trace.js"></script><script src="app.js"></script><script src="assistant.js"></script></body></html>

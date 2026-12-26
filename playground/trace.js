@@ -100,6 +100,14 @@ function showTrace(frames,source){
   el('after').disabled=i===frames.length-1
   if(el('after').disabled)pause()
  }
+ el('askSnapshot').onclick=()=>{
+  pause()
+  const snapshot=i=>({step:i+1,line:frames[i].line,values:Object.fromEntries(frames[i].values)})
+  window.dispatchEvent(new CustomEvent('cppsnapshot',{detail:{
+   selected:snapshot(index),prior:index?snapshot(index-1):null
+  }}))
+ }
+ modal.onclose=()=>{pause();el('askSnapshot').onclick=null}
  seek.max=frames.length-1
  seek.oninput=()=>{pause();draw(+seek.value)}
  el('before').onclick=()=>{pause();draw(index-1)}
@@ -112,7 +120,7 @@ function showTrace(frames,source){
   clock=setInterval(()=>draw(index+1),850)
  }
  el('closeTrace').onclick=()=>modal.close()
- modal.onclose=pause
+
  draw(0)
  modal.showModal()
 }

@@ -50,9 +50,9 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 | [Live Lab with Gargi](https://parakh-lab-wkzo.onrender.com/lab) | Run a challenge, then ask a follow-up in English, Hindi or Hinglish. A TypeScript API checks the run and supplies the recorded steps to the tutor. |
 | [Browser-only demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
 | [Local setup](#run-locally) | Use your own Node.js server and SQLite database. Configure a Sarvam key for live tutoring. |
-| [C++ playground](playground/) · local beta | Write a full C++ program, supply input and compare the output with your prediction. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
+| [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Write a full C++ program, supply input and compare the output with your prediction. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
 
-The hosted Lab supports typed tutoring. Speech input and playback have mock test coverage and still need a live end-to-end check. The C++ playground runs separately on your machine.
+The hosted Lab supports typed tutoring. Speech input and playback have mock test coverage and still need a live end-to-end check. The C++ playground runs locally in your browser from the same public site.
 
 ## Verify the project in two minutes
 
@@ -224,7 +224,16 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
-**Try your own C++** · Run `npm run sandbox` in a second terminal and open [the playground](http://127.0.0.1:4174/). Use trusted examples. The beta compares output locally and has no hidden grading tests.
+### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phase 33
+
+Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
+
+The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. Each run uses a fresh browser worker. The server serves an explicit list of files. Source, stdin and output stay in the tab and are not saved to Neon or sent to Sarvam. Copy your work before leaving.
+
+- Standard headers, batch input and WebAssembly are supported. Use trusted programs. This is a practice tool with no hidden grading, interactive terminal or guaranteed memory isolation.
+- Compiler startup has a separate two-minute timeout. Compilation and execution share ten seconds. The editor accepts 16,000 source characters and 8,192 input characters. Output display is capped at 4,096 characters. Expected output ignores trailing whitespace at the end of the whole answer.
+- Run locally with `npm start` at [the integrated playground](http://127.0.0.1:4173/playground), or `npm run sandbox` at [the standalone playground](http://127.0.0.1:4174/). Run `npm run test:sandbox` to test both.
+- [Compiler license](https://parakh-lab-wkzo.onrender.com/playground/license.txt) · [Third-party notices](https://parakh-lab-wkzo.onrender.com/playground/notices.txt) · [Browser tests](tests/public-cpp.cjs)
 
 <details>
 <summary><strong>Verify the build and run regression tests</strong></summary>

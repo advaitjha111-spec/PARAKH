@@ -680,3 +680,12 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 }
 
 #mastery .studyRow{border:0;background:linear-gradient(90deg,#ff672f var(--rounds),var(--l) var(--rounds)) bottom left/100% 2px no-repeat}
+
+body>header{position:relative}
+#openCpp{white-space:nowrap;color:#ff8157}
+@media(min-width:631px) and (max-width:1100px){body>header nav{gap:clamp(10px,1.7vw,18px)}}
+@media(max-width:630px){
+ body>header nav{gap:6px;justify-content:space-between}
+ body>header #openCpp{position:absolute;top:6px;right:54px;height:42px;min-width:54px;border:1px solid var(--l);border-radius:30px;font-size:14px}
+ body:has(#desk:not([hidden]))>header{height:auto}
+}

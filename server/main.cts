@@ -5,6 +5,7 @@ const http: typeof import('node:http') = require('node:http'),
   path: typeof import('node:path') = require('node:path')
 const { DatabaseSync }: typeof import('node:sqlite') = require('node:sqlite')
 const { randomUUID, randomInt }: typeof import('node:crypto') = require('node:crypto')
+const playground: {serve:(route:string,res: import('node:http').ServerResponse)=>void} = require('../playground/server.cjs')
 const engine: Engine = require('../web/engine')
 const { inferTopic, tasks } = engine
 const definitions = [
@@ -132,6 +133,10 @@ function create({
           return json(503, { ready: false })
         }
       }
+      if(route.startsWith('/playground/')) {
+        if(req.method!=='GET')return json(405,{error:'GET only'})
+        return playground.serve(route.slice('/playground'.length),res)
+      }
       const api=route.startsWith('/api/')
       const signed=api&&accounts?.token(req)
       const student=signed&&accounts?await accounts.lookup(req,res):null
@@ -168,7 +173,7 @@ function create({
           })
           return res.end(fs.readFileSync(path.join(__dirname, '..', route)))
         }
-        const file = ['/', '/lab', '/dashboard', '/guides', '/generate', '/challenges'].includes(
+        const file = ['/', '/lab', '/dashboard', '/guides', '/generate', '/challenges', '/playground'].includes(
           route,
         )
           ? '/index.html'

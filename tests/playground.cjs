@@ -14,6 +14,9 @@ const server=require('../playground/server.cjs'),assert=require('node:assert/str
   console.log(value,(await p.innerText('#result')).slice(0,150))
   assert.equal(value,status)
  }
+ await p.fill('#code','#include <iostream>\nint main(){ int n,b=0; while(std::cin>>n) if(n>b)b=n; std::cout<<b; }')
+ await p.fill('#values','-4 -2')
+ await p.fill('#goal','-2')
  await run('Output differs')
  await p.fill('#code','#include <cstdio>\nint main(){int n; scanf("%d",&n);printf("%d",n*n);}')
  for(const n of [7,11]){

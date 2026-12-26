@@ -1,47 +1,70 @@
 const el=id=>document.getElementById(id)
+const code=el('code'),starter='#include <iostream>\n\nint main() {\n    \n    return 0;\n}\n'
 let active,timer
-function finish(status,text=''){
+function finish(status,text='',tone=''){
  clearTimeout(timer)
  active?.terminate()
  active=null
  el('state').textContent=status
  el('result').textContent=text
+ el('result').parentElement.dataset.result=tone
  el('stop').disabled=true
  el('run').disabled=false
 }
 function run(){
- const source=el('code').value,stdin=el('values').value
- if(!source.trim())return finish('Enter a C++ program first')
- const worker=active=new Worker('/worker.js')
+ if(active)return
+ const source=code.value,stdin=el('values').value,expected=el('goal').value.trimEnd()
+ if(!source.trim())return finish('Source required','Enter a complete C++ program.','error')
+ let worker
+ try{worker=active=new Worker('worker.js')}
+ catch{return finish('Runner unavailable','Use a browser with Web Worker support.','error')}
  el('run').disabled=true
  el('stop').disabled=false
  el('state').textContent='Loading compiler…'
- el('result').textContent=''
- timer=setTimeout(()=>finish('Compiler startup timed out'),30000)
- worker.onerror=()=>finish('Runner unavailable')
+ el('result').parentElement.dataset.result=''
+ el('result').textContent='The first run downloads about 29 MB. You can stop at any time.'
+ if(matchMedia('(max-width:760px)').matches)el('stop').scrollIntoView({block:'start'})
+ timer=setTimeout(()=>finish('Compiler startup timed out','Check your connection and retry.','error'),120000)
+ worker.onerror=()=>{if(active===worker)finish('Runner unavailable','Refresh the page and try again.','error')}
  worker.onmessage=({data})=>{
   if(active!==worker)return
   if(data.ready){
    clearTimeout(timer)
    el('state').textContent='Compiling and running…'
-   timer=setTimeout(()=>finish('Time limit exceeded','Compilation and execution share a 10 second limit.'),10000)
+   el('result').textContent=''
+   timer=setTimeout(()=>finish('Time limit exceeded','Compilation and execution share a 10 second limit.','error'),10000)
    return
   }
-  if(data.status!=='Done')return finish(data.status,data.text)
-  const expected=el('goal').value.trimEnd()
+  if(data.status!=='Done')return finish(data.status,data.text,'error')
   const actual=data.text.trimEnd()
-  finish(expected?(actual===expected?'Matches your expectation':'Output differs'):'Program finished',
-    (expected?'Expected\n'+expected+'\n\n':'')+'Output\n'+(actual||'(empty)'))
+  const match=expected===actual
+  finish(expected?(match?'Matches your expectation':'Output differs'):'Program finished',
+    (expected&&!match?'Expected\n'+expected+'\n\nOutput\n':'')+(data.text||'(empty)')+(data.stderr?'\n\nStandard error\n'+data.stderr:''),
+    expected?(match?'match':'error'):'')
  }
  worker.postMessage({source,stdin})
 }
+function lines(){
+ el('numbers').textContent=code.value.split('\n').map((_,i)=>i+1).join('\n')
+ el('numbers').scrollTop=code.scrollTop
+}
+function reset(){
+ code.value=starter
+ el('values').value=el('goal').value=''
+ lines()
+ finish('Ready','Write your program, add input if needed, then run the test.')
+}
 el('reset').onclick=()=>{
- el('code').value='#include <iostream>\nusing namespace std;\n\nint main() {\n  int x, best = 0;\n  while (cin >> x) {\n    if (x > best) best = x;\n  }\n  cout << best;\n}'
- el('values').value='-4 -2'
- el('goal').value='-2'
- finish('Ready')
+ if((code.value!==starter||el('values').value||el('goal').value)&&!confirm('Clear this program, input and expected output?'))return
+ reset()
+ code.focus()
+ code.setSelectionRange(starter.indexOf('    \n')+4,starter.indexOf('    \n')+4)
 }
 el('stop').onclick=()=>finish('Stopped')
 el('run').onclick=run
-for(const id of ['values','goal','code'])el(id).oninput=()=>finish('Ready')
-el('reset').click()
+for(const field of [code,el('values'),el('goal')])field.oninput=()=>{if(field===code)lines();finish('Ready')}
+code.onscroll=()=>{el('numbers').scrollTop=code.scrollTop}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
+window.addEventListener('pagehide',()=>{if(active)finish('Stopped')})
+if(location.pathname==='/')el('back').hidden=true
+reset()

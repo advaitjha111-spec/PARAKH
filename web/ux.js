@@ -815,7 +815,7 @@ function boot(){
   if(r.student)loadStudent(r.student)
   $('landingAccount').hidden=!googleEnabled
   $('landingAccount').textContent=student?'Profile':'Sign in'
-  connected=r.version===2;provider=connected&&!!r.voice
+  connected=r.version===2;$('openCpp').hidden=!connected;provider=connected&&!!r.voice
   $('photoInput').hidden=!provider
   for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider
   refreshTutor()
@@ -835,9 +835,10 @@ function boot(){
  modal.addEventListener('close',()=>{
   if(resumeFeature&&!guestChosen){resumeFeature=null;openExtra('landing')}
  })
- let pages={landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
+ let pages={playground:()=>location.replace('/playground/'),landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
  let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)
+ if(path==='playground'&&!accountLoading&&!needsChoice()){pages.playground();return}
  if(path&&path!=='landing'&&accountLoading){
   restoring=true
   openExtra('landing')

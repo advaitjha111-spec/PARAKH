@@ -78,6 +78,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
+| **Sarvam Dictate** · spoken questions and Viva answers | Speak in English or Hindi, review the editable draft and send it when ready. Numeric inputs stay on Saaras. | [Speech routing](server/main.cts) · [Dictate and replay checks](evidence/dictate-40.md) |
 | **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L216-L225) · [Mock API tests](tests/api.cjs) |
 | **Sarvam 105B and 105B Conversations** · language models | Describe a topic or ask about a run. The C++ tutor uses 105B to explain compiler output and selected snapshots. | [Topic selection](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L241-L249) · [Tutor](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/tutor.cjs#L170-L177) · [Live text results](evidence/phase-14-4.md) |
 | **Sarvam Prism** · structured decisions | Check a draft against this run for factual errors, omissions and spoilers before displaying it. | [Prism request](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/prism.cts#L28-L36) · [Live evaluation](evidence/gargi-18/report.md) |
@@ -90,7 +91,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 ```mermaid
 flowchart TD
     A[Typed input] --> C[Student reviews input]
-    B[Optional speech via Saaras] --> C
+    B[Optional speech via Saaras or Dictate] --> C
     L[Worksheet via Document AI] --> C
     C --> D[Run candidate and independent reference]
     D --> E[Verdict and step replay]
@@ -169,7 +170,7 @@ GitHub Actions runs `npm run review` on pull requests and pushes to main. To ena
 In the [connected Lab](https://parakh-lab-wkzo.onrender.com/lab), find a counterexample on any of the 13 algorithms and choose **Gargi Viva** below the verdict. For example, try First occurrence with `5, 5, 5` and target `5`. Why does the search return index 1 when the first match is at 0?
 
 1. Open **Review input and trace** to inspect the saved case. Choose English, Hindi or Hinglish.
-2. Start the viva. Type your reasoning or dictate up to ten seconds with Saaras. Review the transcript before sending.
+2. Start the viva. Type your reasoning or dictate up to ten seconds with Sarvam Dictate. Review the transcript before sending.
 3. Answer a follow-up generated from your explanation. Expand either question to review your own answer.
 
 The server replays the session’s attempt, checks that it failed and supplies its code and trace to Sarvam 105B. Prism independently checks proposed full credit. If the check is inconclusive, compare your answer with the cited step. The step and variable values come directly from the execution engine. Questions and reasoning assessments can be mistaken. They do not change the deterministic verdict or saved progress.
@@ -233,11 +234,20 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
-### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–39
+### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–40
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
 The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. The tab keeps those compiler files for repeat runs. Each program uses a fresh browser worker. The server serves an explicit list of files. **Run test** keeps the source, input and output in the tab. Copy your work before leaving. Optional assistance shares data as described below.
+
+#### Try a visual trace · Phase 40
+
+1. Choose **Try example** beside **Ask Gargi**. It loads a running sum with input `3 -2 5 4` and expected output `10`. **Restore draft** brings back your code and inputs in the same tab.
+2. Click **Run test**, then **Trace**. Under **Track on a**, select **i** and press **Play**. Follow the marker from index 0 to 3 as the sum changes from 3 to 1 to 6 to 10.
+3. Close the replay and change the last number to 5. Run again. The program returns **11** and the comparison shows why the old prediction fails.
+4. Open **Ask Gargi** and use the microphone to ask “Why does the total drop at index one?” Sarvam Dictate prepares a draft. Edit it before sending. If the wording changes, **Use original transcript** restores the raw text.
+
+For your own loop, add `// watch: a, i, sum` after the update, using your variable names. The marker follows an index you select from recorded values. Use it with arrays and integer indices in scope.
 
 #### Debug your own C++ program
 

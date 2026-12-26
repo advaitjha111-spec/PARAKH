@@ -62,7 +62,42 @@ function lines(){
  el('numbers').textContent=code.value.split('\n').map((_,i)=>i+1).join('\n')
  el('numbers').scrollTop=code.scrollTop
 }
+const example = [`#include <iostream>
+
+// Read four numbers from Standard input.
+int main() {
+    int a[4];
+    for (int &x : a) {
+        if (!(std::cin >> x)) return 1;
+    }
+
+    // Use Trace to watch the total change.
+    int sum = 0;
+    for (int i = 0; i < 4; ++i) {
+        sum += a[i]; // watch: a, i, sum
+    }
+    std::cout << sum;
+    return 0;
+}
+`, '3 -2 5 4', '10']
+const fields = [code, el('values'), el('goal')]
+let draft
+el('tryExample').onclick = () => {
+ const restoring = !!draft
+ if (restoring && fields.some((field,i)=>field.value!==example[i]) &&
+     !confirm('Discard your example edits and restore your previous program and inputs?')) return
+ const next = draft || example
+ draft = restoring ? null : fields.map(field=>field.value)
+ fields.forEach((field,i)=>{ field.value = next[i] })
+ code.scrollTop = code.scrollLeft = 0
+ code.dispatchEvent(new Event('input'))
+ el('tryExample').textContent = restoring ? 'Try example' : 'Restore draft'
+ finish('Ready', restoring ? 'Your program and inputs are back.' :
+   'Run test to check the sum. For a replay, click Trace, choose i under Track on a and press Play.')
+}
 function reset(){
+ draft = null
+ el('tryExample').textContent = 'Try example'
  window.dispatchEvent(new Event('resetcases'))
  window.dispatchEvent(new Event('cppchange'))
  code.value=starter
@@ -71,7 +106,7 @@ function reset(){
  finish('Ready','Write your program, add input if needed, then run the test.')
 }
 el('reset').onclick=()=>{
- if((code.value!==starter||el('values').value||el('goal').value)&&!confirm('Clear this program, input and expected output?'))return
+ if((draft||code.value!==starter||el('values').value||el('goal').value)&&!confirm(draft ? 'Clear the example and your saved draft?' : 'Clear this program, input and expected output?'))return
  reset()
  code.focus()
  code.setSelectionRange(starter.indexOf('    \n')+4,starter.indexOf('    \n')+4)
@@ -79,7 +114,7 @@ el('reset').onclick=()=>{
 el('stop').onclick=()=>finish('Stopped')
 el('trace').onclick=()=>run(true)
 el('run').onclick=()=>run()
-for(const field of [code,el('values'),el('goal')])field.oninput=()=>{window.dispatchEvent(new Event('cppchange'));if(field===code)lines();finish('Ready')}
+for(const field of fields)field.oninput=()=>{window.dispatchEvent(new Event('cppchange'));if(field===code)lines();finish('Ready')}
 code.onscroll=()=>{el('numbers').scrollTop=code.scrollTop}
 document.addEventListener('keydown',e=>{if(!el('batch').open&&!el('timeline').open&&!el('helper').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
 window.addEventListener('pagehide',()=>{if(active)finish('Stopped')})

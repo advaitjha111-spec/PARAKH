@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright-core')
-const live = process.argv.includes('--live')
-if (live) assert(process.env.SARVAM_API_KEY && process.env.VIVA_WAV)
+const hosted = process.argv.includes('--hosted')
+const live = hosted || process.argv.includes('--live')
+if (live) assert((hosted || process.env.SARVAM_API_KEY) && process.env.VIVA_WAV)
 let calls = 0
-const server = require('../server/main.cts').create({
+const server = hosted ? null : require('../server/main.cts').create({
   dbFile: ':memory:',
   ...(live
     ? {}
@@ -36,14 +37,14 @@ const server = require('../server/main.cts').create({
     ],
   })
   try {
-    await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+    if (server) await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
     const p = await browser.newPage({ viewport: { width: 1020, height: 615 }, reducedMotion: 'reduce' })
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('dialog', (d) => d.accept())
     p.setDefaultTimeout(live ? 44000 : 4500)
-    const root = 'http://127.0.0.1:' + server.address().port
-    const missing = await p.goto(root + '/unknown-page')
+    const root = hosted ? 'https://parakh-lab-wkzo.onrender.com' : 'http://127.0.0.1:' + server.address().port
+    const missing = await p.goto(root + '/unknown-page', {timeout:90000})
     assert.equal(missing.status(), 404)
     assert.equal(await p.innerText('h1'), 'Page not found')
     const bad = await p.request.get(root + '/api/unknown', { headers: { Accept: 'text/html' } })
@@ -58,7 +59,7 @@ const server = require('../server/main.cts').create({
     await p.waitForSelector('#photoInput')
     const pass = await run()
     assert(await p.isHidden('#openViva'))
-    const post = (data) => p.request.post(root + '/api/viva', { data })
+    const post = (data) => p.request.post(root + '/api/viva', { data, headers: { Origin: root } })
     assert.equal((await post({ id: pass.id, language: 'English' })).status(), 409)
     await p.fill('#values', '5,5,5')
     const { id } = await run()
@@ -130,6 +131,6 @@ const server = require('../server/main.cts').create({
     console.log('Viva browser passed')
   } finally {
     await browser.close()
-    server.close()
+    server?.close()
   }
 })()

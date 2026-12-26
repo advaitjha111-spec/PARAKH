@@ -30,4 +30,4 @@ A separate live Chrome test sent synthetic English speech through Saaras, review
 - `node --env-file=.env tests/viva-live.cjs --live` sends billable requests across the 13 topics. The script reports a failure for any negative control without an explicit retry.
 - Set `VIVA_WAV` to an absolute path to a short English WAV, then run `node --env-file=.env tests/viva.cjs --live` for the live speech check. This uses a simulated microphone.
 
-These checks used local servers and real provider credentials. They do not establish a public deployment.
+The 13-case evaluation used a local server with real provider credentials. To check the deployed Lab separately, set `VIVA_WAV` as above and run `node tests/viva.cjs --hosted`. This uses hosted credits for a single voice and text session.

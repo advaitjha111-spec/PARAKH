@@ -6,7 +6,7 @@
 
 Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
 
-[**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Try Gargi Viva**](#gargi-viva--phase-30) &nbsp; · &nbsp; [**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
@@ -28,6 +28,7 @@ Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab). Set the targe
 | --- | --- |
 | Run `2, 5, 8` | The code returns index **1**. This case passes. |
 | Run `2, 5, 5, 5, 8` | The code returns **2**. The first 5 is at **1**. |
+| Choose **Gargi Viva** below the verdict | Explain why the search stopped. Type or dictate your answer, review the follow-up, then return to the Lab. |
 | Select **View analysis** and jump to the first difference | At step 4, one search returns immediately. The other saves the match and keeps looking left. |
 | Choose **Break the fix** | Can you expose a different mistake using just two numbers? |
 
@@ -154,7 +155,7 @@ GitHub Actions runs `npm run review` on pull requests and pushes to main. To ena
 
 ## Gargi Viva · Phase 30
 
-In a connected Lab, find a counterexample and choose **Gargi Viva** below the verdict. For example, try First occurrence with `5, 5, 5` and target `5`. Why does the search return index 1 when the first match is at 0?
+In the [connected Lab](https://parakh-lab-wkzo.onrender.com/lab), find a counterexample on any of the 13 algorithms and choose **Gargi Viva** below the verdict. For example, try First occurrence with `5, 5, 5` and target `5`. Why does the search return index 1 when the first match is at 0?
 
 1. Open **Review input and trace** to inspect the saved case. Choose English, Hindi or Hinglish.
 2. Start the viva. Type your reasoning or dictate up to ten seconds with Saaras. Review the transcript before sending.

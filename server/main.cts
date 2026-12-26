@@ -39,7 +39,8 @@ function create({
   )
   const logJob = db.prepare('INSERT INTO verification VALUES(?,?,?,?,?,?)')
   const store = (require('./store.cts') as import('./store.cts').StoreFactory)(db)
-  async function provider(endpoint: string, body: FormData | Input): Promise<ProviderReply> {
+  async function provider(endpoint: string, body: FormData | Input, cancel?:AbortSignal): Promise<ProviderReply> {
+    cancel?.throwIfAborted()
     if (!key) throw Error('offline')
     if (reserve && !(await reserve())) throw Error('quota')
     const multipart = body instanceof FormData
@@ -50,7 +51,7 @@ function create({
         ...(multipart ? {} : { 'Content-Type': 'application/json' }),
       },
       body: multipart ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(18000),
+      signal: cancel ? AbortSignal.any([cancel,AbortSignal.timeout(18000)]) : AbortSignal.timeout(18000),
     })
     if (!r.ok) throw Error(r.status === 429 ? 'quota' : 'provider')
     const data: unknown = await r.json().catch(() => null)
@@ -276,7 +277,8 @@ function create({
       if ((limits.get(owner) ?? 0) > 10 || --budget < 0)
         return json(429, { error: 'wait a minute' })
       if (worksheet) {
-        if (buf.length<100 || buf.readUIntBE(0,3)!==0xffd8ff || buf.readUInt16BE(buf.length-2)!==0xffd9)
+        const end=buf.lastIndexOf(Buffer.from([0xff,0xd9]))
+        if (end<98 || buf.readUIntBE(0,3)!==0xffd8ff || buf.length-end>1026)
           return json(400,{error:'Invalid image'})
         if (scans.has(owner)||scans.size>=3) return json(429,{error:'busy'})
         const abort=new AbortController()
@@ -285,7 +287,7 @@ function create({
         try {
           if (reserve && !(await reserve())) return json(429,{error:'quota'})
           const {extract}=require('./worksheet.cts') as {extract:import('./worksheet.cts').Extract}
-          const fields=await extract(buf,key,request,AbortSignal.any([abort.signal,AbortSignal.timeout(32000)]))
+          const fields=await extract(buf.subarray(0,end+2),key,request,AbortSignal.any([abort.signal,AbortSignal.timeout(32000)]))
           return fields?json(200,fields):json(422,{error:'No clear input array'})
         } finally {scans.delete(owner)}
       }
@@ -365,6 +367,8 @@ function create({
       if (mic) {
         if (!['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'].includes(mime) || !bytes)
           return json(415, { error: 'audio required' })
+        const speech=new AbortController()
+        res.once('close',()=>speech.abort())
         const f = new FormData()
         f.append('file', new Blob([buf], { type: mime }), 'input.' + mime.split('/')[1])
         f.append('mode', 'codemix')
@@ -376,13 +380,13 @@ function create({
             preset: 'light',
             rules: 'Keep the speaker’s wording and language. Preserve technical terms, signs, indices and repeated values. Do not answer questions or correct reasoning.'
           }))
-          const data = await provider('v2/dictate', f)
+          const data = await provider('v2/dictate', f, speech.signal)
           const raw = data.transcript?.trim() || ''
           const degraded = data.degraded != null || !data.text?.trim()
           return json(200, { transcript: degraded ? raw : data.text!.trim(), raw, degraded })
         }
         f.append('model', 'saaras:v4')
-        const data = await provider('speech-to-text', f)
+        const data = await provider('speech-to-text', f, speech.signal)
         if (typeof data.transcript !== 'string') throw Error('provider')
         return json(200, { transcript: data.transcript })
       }

@@ -1,5 +1,6 @@
 const {setTimeout:delay}:typeof import('node:timers/promises')=require('node:timers/promises')
 import type {Input} from './contracts.cjs'
+const {integerParts,normalizeDigits}: {integerParts:(text:string)=>string[],normalizeDigits:(text:string)=>string}=require('../web/engine')
 const schema = {
   type:'object',
   properties:{
@@ -14,9 +15,9 @@ function parseFields(result: unknown){
   if(!result||typeof result!=='object')return null
   const {values,target}=result as Input
   if(typeof values!=='string'||values.length>200)return null
-  const tokens=values.trim().replace(/^\[(.*)\]$/,'$1').replaceAll('−','-').split(/\s*,\s*/)
+  const tokens=integerParts(values)
   if(tokens.length>20||!tokens.every(integer))return null
-  const t=String(target??'').trim().replaceAll('−','-')
+  const t=normalizeDigits(String(target??'')).trim().replace(/^([+-])\s+(?=\d)/,'$1')
   return {array:tokens.map(Number),target:integer(t)?Number(t):null}
 }
 async function extract(image:Buffer,key:string,request:typeof fetch,signal:AbortSignal){

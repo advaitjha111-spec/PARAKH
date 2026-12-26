@@ -252,7 +252,7 @@ function gradePrediction(){
  const state=learning(gi),pre=state.stage===0
  if(![0,2].includes(state.stage)||!$('reasoning').value.trim())return
  const expected=oracleGen(gi,pre?state.before:state.transfer,state.t)
- const ok=$('prediction').value.trim().toLowerCase()===String(expected)
+ const ok=normalizeDigits($('prediction').value).trim().toLowerCase()===String(expected)
  if(ok)state.correct++
  if(!pre){state.attempts++;state.independent=ok&&!state.help&&state.attempts===1}
  state.note=ok?(pre?'Correct. Try the worked example.':'Correct prediction. Explain the rule to a peer.'):'Expected '+expected+'. Revisit '+book[gi][2]+' and try the Lab.'
@@ -415,7 +415,8 @@ function previewGargi(){
   const {array,target:t}=parseUtterance($('said').value)
   if(!$('goal').disabled&&t===null)throw Error('Include the target, for example “target 5”.')
   if($('goal').disabled&&t!==null)throw Error('This exercise only needs the array.')
-  if(!validGen(task,array,t??0))throw Error([0,4].includes(task)?'Sort the array from smallest to largest.':task===2?'Include two different values.':'Enter at least two numbers.')
+  const error=labInputError(array.map(String),array,String(t??0))
+  if(error)throw Error(error)
   $('parsed').textContent='['+array.join(', ')+']'+(t===null?'':' / Target '+t)
   $('applyCase').disabled=false
  }catch(e){$('parsed').textContent=e.message}
@@ -598,7 +599,7 @@ function parseDraft(){
  $('values').value=array.join(', ');if(t!==null)$('goal').value=t
  $('parsed').textContent='['+array.join(', ')+']'+($('goal').disabled?'':' · target '+$('goal').value)
  $('notice').textContent='Review the values before running.'
- }catch(e){$('parsed').textContent='';$('values').value='';$('notice').textContent=e.message}
+ }catch(e){$('parsed').textContent='';$('notice').textContent=e.message}
 }
 let mediaEpoch=0,busyMic=false,activeSpeaker,activeMic
 function mediaButton(button,label,active=false){
@@ -606,7 +607,9 @@ function mediaButton(button,label,active=false){
  button.setAttribute('aria-label',label)
  button.setAttribute('aria-pressed',String(active))
 }
+let speechUpload
 function cancelMedia(){
+ speechUpload?.abort()
  cancelReading()
  mediaEpoch++
  recording?.()
@@ -624,8 +627,8 @@ function cancelMedia(){
 }
 document.getElementById('locale').addEventListener('change',cancelMedia)
 let connected=false,provider=false,playing,recording
-async function api(path,body,type='application/json'){
- const r=await labRequest('/api/'+path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
+async function api(path,body,type='application/json',signal){
+ const r=await labRequest('/api/'+path,{signal,method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
  if(!r.ok){
   const error=Error('Service unavailable. Type your input or try again.')
   error.permanent=[400,404,413,422].includes(r.status)
@@ -665,7 +668,8 @@ async function voice(field){
  if(epoch!==mediaEpoch)return
  mediaButton(button,'Transcribing')
  progress('Transcribing...')
- const r=await api('speech?lang='+lang+(viva?'&purpose=viva':ask?'&purpose=question':''),new Blob(parts),m.mimeType)
+ speechUpload=new AbortController()
+ const r=await api('speech?lang='+lang+(viva?'&purpose=viva':ask?'&purpose=question':''),new Blob(parts),m.mimeType||parts[0]?.type||'audio/webm',speechUpload.signal)
  if(epoch!==mediaEpoch)return
  if(topic?!$('gen').hidden:!$('desk').hidden&&session===task&&round===second){
   if(input.value!==draft){msg.textContent='Your edits were kept. Tap the microphone to try again.';return}
@@ -1080,8 +1084,8 @@ function setupWorksheet(){
  form.onsubmit=e=>{
   e.preventDefault()
   if(review.hidden||task!==selected||$('desk').hidden)return
-  const parts=$('scanValues').value.trim().replace(/^\[(.*)\]$/,'$1').split(/\s*,\s*|\s+/)
-  const values=parts.map(Number),goal=$('scanGoal').value.trim()
+  const parts=integerParts($('scanValues').value)
+  const values=parts.map(Number),goal=normalizeDigits($('scanGoal').value).trim()
   const error=labInputError(parts,values,goal)
   if(error){msg.textContent=error;return}
   $('values').value=values.join(', ')

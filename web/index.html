@@ -602,8 +602,8 @@ function labInputError(parts,a,targetText){
 }
 function execute(animate=false){ $('inputError').textContent='';
  $('hintBox').hidden=true;
- stop();let parts=$('values').value.trim().replace(/^\[(.*)\]$/,'$1').split(/\s*,\s*|\s+/),a=parts.map(Number),t=Number($('goal').value)
- let err=labInputError(parts,a,$('goal').value.trim())
+ stop();const parts=integerParts($('values').value),a=parts.map(Number),targetText=normalizeDigits($('goal').value).trim(),t=Number(targetText)
+ let err=labInputError(parts,a,targetText)
  $('notice').textContent=err;$('report').hidden=!!err;if(err)return
  let fn=task===12&&second?repairNegative:specs[task][4]||[second?patched:first,maximum,runnerUp,pair][task]
  let got=runCase(fn,a,t)

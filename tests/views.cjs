@@ -35,7 +35,7 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  assert.equal(state[0],'#/'+name)
  if(name==='lab'){assert.equal(await p.evaluate(()=>document.activeElement.id),'nameLab');await p.keyboard.press('Tab');assert(await p.evaluate(()=>document.activeElement!==document.body));await p.evaluate(()=>{lab(1,false,Array(20).fill(-10000));if(!document.querySelector('#src .now')||$('values').value.split(',').length!==20)throw Error('trace')})}
  if(name==='lab')await p.evaluate(()=>{
- lab(12,false,[0,-1]);results();lab(12,true,[-1,0]);results();lab(0);$('said').value='two, three';parseDraft();if($('values').value)throw Error('missing target');for(let [s,x] of [['Teen 5 dalo, target 5','5, 5, 5'],['two, five, eight target five','2, 5, 8']]){
+ lab(12,false,[0,-1]);results();lab(12,true,[-1,0]);results();lab(0);const previous=[$('values').value,$('goal').value];$('said').value='two, three';parseDraft();if($('values').value!==previous[0]||$('goal').value!==previous[1]||!$('notice').textContent.includes('target'))throw Error('missing target should retain input and display an error');for(let [s,x] of [['Teen 5 dalo, target 5','5, 5, 5'],['two, five, eight target five','2, 5, 8']]){
  $('said').value=s;parseDraft();if($('values').value!==x||$('goal').value!='5')throw Error(s)}
  lab(1);results();if(!document.querySelector('.learn').hidden)throw Error('locked');if($('insight').textContent)throw Error('spoiler');$('reference').querySelector('button').click();if(!openDiff)throw Error('reveal')
  lab(1,false,[-4,-2]);results();if(splitAt!==0)throw Error('split')

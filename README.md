@@ -187,6 +187,12 @@ The sample contains `[-12, -2, -2, 8, 19]` with target `-2`. The code returns in
 
 Use a tightly cropped JPEG, PNG or WebP up to 8 MB. Keep personal information out of the image. The browser converts the preview to JPEG before sending it to the TypeScript server. The server sends it to Sarvam for processing and does not save the image in the attempt database. Closing the dialog cancels local processing, but a job already sent may still complete and consume credits.
 
+### Reviewing spoken and scanned numbers · Phase 43
+
+Use commas or spaces between integers. The Lab accepts Indian-script digits and the minus sign **−**. For speech, try **minus fourteen, zero, twenty one, target zero**. Both **5 do baar** and **two five dalo** produce two copies of 5. Separate adjacent numbers with “comma” when a phrase could also be a compound number. Check the editable preview before applying it. A failed transcription leaves the current test intact.
+
+Translations check the sequence of signed numbers and preserve marked code and arrays. These checks cannot guarantee correct wording. Compare the original if a result seems unexpected. [Local test coverage and limitations](evidence/inputs-43.md)
+
 With Chrome and project dependencies installed, run `node tests/worksheet.cjs` offline or `node tests/worksheet.cjs --hosted` for one billable scan on the public site.
 
 [Live test and limitations](evidence/phase-29.md) · [Extraction adapter](server/worksheet.cts) · [Sarvam Extract API](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract)

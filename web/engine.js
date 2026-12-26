@@ -413,9 +413,50 @@ function verify(i,d,seed){
  if(!again.fail||again.returned!==proof.witness.actual)throw Error('Replay mismatch')
  return {revision:REVISION,task:i,mode:d,seed,target:usesTarget.includes(i)?set.t:null,...proof}
 }
-function parseSpeech(s){
- const words={'zero':0,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'शून्य':0,'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,'दस':10}
- return s.toLowerCase().replace(/[०-९]/g,x=>'०१२३४५६७८९'.indexOf(x)).replace(/comma|कॉमा|[।,.]/g,' ').replace(/minus |माइनस /g,'-').trim().split(/\s+/).map(v=>{let w=v.replace(/^-/,'');return (v.startsWith('-')?'-':'')+(words[w]??w)}).join(', ')
+function normalizeDigits(text){
+ return String(text).normalize('NFC').replace(/[−–﹣]/g,'-')
+  .replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g,c=>(c.charCodeAt(0)-0x966)%128)
+}
+const numberWords=new Map()
+for(const row of [
+ 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen',
+ 'shunya ek do teen chaar paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnis',
+ 'शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस'
+])row.split(' ').forEach((word,n)=>numberWords.set(word,n))
+for(const [word,value] of Object.entries({char:4,panch:5,'पांच':5,'छः':6,'छे':6,'पन्द्रह':15,bees:20,'बीस':20}))numberWords.set(word,value)
+const spokenTens='twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+function integerParts(text){
+ return normalizeDigits(text).trim().replace(/^\[([\s\S]*)\]$/,'$1').trim()
+  .replace(/(^|[\s,])([+-])\s+(?=\d)/g,'$1$2').split(/\s*,\s*|\s+/)
+}
+function parseSpeech(text){
+ const tokens=text.trim().split(/\s+/),numbers=[]
+ const invalid=()=>{throw Error('Check the numbers and signs. Separate values with spaces or commas.')}
+ if(!text.trim())invalid()
+ for(let j=0;j<tokens.length;){
+  let word=tokens[j++]
+  if(word===','){if(!numbers.length||tokens[j]===',')invalid();continue}
+  let sign=1
+  if(['minus','negative','माइनस','ऋण','ऋणात्मक','-','plus','+','प्लस'].includes(word)){
+   if(!['plus','प्लस','+'].includes(word))sign=-1
+   word=tokens[j++]
+  }else if(/^[+-]/.test(word)){
+   sign=word[0]==='-'?-1:1
+   word=word.slice(1)
+  }
+  if(!word)invalid()
+  let value=/^\d+$/.test(word)?Number(word):numberWords.get(word)
+  const tens=spokenTens.indexOf(word)
+  if(tens>=0){
+   value=(tens+2)*10
+   const units=numberWords.get(tokens[j])
+   if(units>0&&units<10){value+=units;j++}
+  }
+  if(value===undefined)invalid()
+  if(!Number.isSafeInteger(value)||value>10000)throw Error('Use whole numbers from −10000 to 10000.')
+  numbers.push(value===0?0:sign*value)
+ }
+ return numbers
 }
 function divergence(bug,ref){
  const state=(d,k)=>{
@@ -435,14 +476,26 @@ function judge(i,a,t,round=1){
  return {expected,returned:bug.value,fail:bug.value!==expected,bug,ref,divergence:divergence(bug,ref)}
 }
 function parseUtterance(s){
- if(/[0-9०-९]\.[0-9०-९]/.test(s))throw Error('Use whole numbers.')
- let x=s.toLowerCase().replace(/teen/g,'three').replace(/paanch|panch/g,'five').replace(/do baar/g,'two times').replace(/target|टारगेट|लक्ष्य/g,'@').replace(/[,।]/g,' ').trim().split('@')
- let m=x[0].trim().match(/^(\S+)\s+(\S+)\s+(?:dalo|daalo|डालो|times)$/)
- let a=m?parseSpeech(m[2]):parseSpeech(x[0]),n=m?+parseSpeech(m[1]):1,t=x.length===2?parseSpeech(x[1]):undefined
- if(!Number.isInteger(n)||n<1||n>20||x.length>2||!/^[-+]?\d+(, [-+]?\d+)*$/.test(a)||t!==undefined&&!/^[+-]?\d+$/.test(t))throw Error('Try “2, 5, 5, 8 target 5” or type numbers.')
- let array=Array(n).fill(a).join(', ').split(', ').map(Number)
- if(array.length>20||array.some(v=>Math.abs(v)>10000)||Math.abs(+t)>10000)throw Error('Check length and number range.')
- return {array,target:t===undefined?null:+t}
+ const text=normalizeDigits(s).toLowerCase()
+ if(text.length>600||/\.\s*\d/.test(text))throw Error('Use whole numbers.')
+ const parts=text.replace(/\b(?:comma)\b|कॉमा/g,',').replace(/[।.]/g,' ')
+  .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?=[a-z])/g,'$1 ')
+  .replace(/(^|[\s,])(?:target|टारगेट|लक्ष्य)(?=$|[\s:+\d-])\s*:?/g,'$1@')
+  .replace(/,/g,' , ').split('@')
+ if(parts.length>2)throw Error('Include only one target.')
+ const target=parts.length===2?parseSpeech(parts[1]):null
+ if(target&&target.length!==1)throw Error('Include one number after target.')
+ const phrase=parts[0].trim().replace(/,\s*$/,'').trim()
+ const repeat=phrase.match(/^(.+?)\s+(dalo|daalo|डालो|times|baar|bar|बार)(?:\s+(?:dalo|daalo|डालो))?$/)
+ let array=parseSpeech(repeat?repeat[1]:phrase)
+ if(repeat){
+  const countFirst=['dalo','daalo','डालो'].includes(repeat[2])
+  const [count,value]=countFirst?array:[array[1],array[0]]
+  if(array.length!==2||count<1||count>20)throw Error('Give one value and a repeat count from 1 to 20.')
+  array=Array(count).fill(value)
+ }
+ if(!array.length||array.length>20)throw Error('Use 1 to 20 numbers.')
+ return {array,target:target?target[0]:null}
 }
 const book=[
 [[2,5,5,5,8],5,'Find the first 5','Return the first index of 5. Array indices start at zero.',[[[2],'Binary search checks the middle key. It holds 5, but an earlier match may still exist.'],[[0,1],'Keep index 2 as a candidate. Search the two positions to its left.'],[[0],'Index 0 holds 2. Move right because 2 is smaller than 5.'],[[1],'The second key holds 5. Nothing to its left matches, so this is the first occurrence.']], [2,1,3],'What index should the code return?','A match tells you where one copy is. Keep checking left to find the first copy.'],
@@ -493,4 +546,4 @@ function readReport(i,round,expected,returned,unlocked){
  const outcome=expected===returned?'The outputs match for this input. A different case may still expose a bug.':'The outputs differ.'
  return challengeBrief(i)+' The expected result was '+expected+'. The program returned '+returned+'. '+outcome+(unlocked?' '+lesson:'')
 }
-if(typeof module!=='undefined')module.exports={readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}
+if(typeof module!=='undefined')module.exports={integerParts,normalizeDigits,readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}

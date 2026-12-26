@@ -237,13 +237,13 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
-### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–40
+### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–41
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
 The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. The tab keeps those compiler files for repeat runs. Each program uses a fresh browser worker. The server serves an explicit list of files. **Run test** keeps the source, input and output in the tab. Copy your work before leaving. Optional assistance shares data as described below.
 
-#### Try a visual trace · Phase 40
+#### Try a visual trace · Phases 40–41
 
 1. Choose **Try example** beside **Ask Gargi**. It loads a running sum with input `3 -2 5 4` and expected output `10`. **Restore draft** brings back your code and inputs in the same tab.
 2. Click **Run test**, then **Trace**. Under **Track on a**, select **i** and press **Play**. Follow the marker from index 0 to 3 as the sum changes from 3 to 1 to 6 to 10.
@@ -251,6 +251,14 @@ The first run loads about 29 MB of Clang, linker and standard library assets fro
 4. Open **Ask Gargi** and use the microphone to ask “Why does the total drop at index one?” Sarvam Dictate prepares a draft. Edit it before sending. If the wording changes, **Use original transcript** restores the raw text.
 
 For your own loop, add `// watch: a, i, sum` after the update, using your variable names. The marker follows an index you select from recorded values. Use it with arrays and integer indices in scope.
+
+#### Listen to a step · Phase 41
+
+On the second snapshot, choose a language and press **Listen to step**. The index has moved to 1, where adding −2 brings the total down from 3 to 1. Compare the caption with the highlighted cell. Pause or resume the voice, or move to another step to stop it.
+
+PARAKH builds a summary from the watched values. Mayura translates it and Bulbul reads it aloud in Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. Listening shares the summary, including variable names and values, with Sarvam. The full program stays in the browser unless you send it to Gargi.
+
+**Auto** follows simple array accesses and can label both ends of a midpoint calculation when the recorded values agree. For other expressions choose the index yourself. [See the playback tests and limits](evidence/trace-41.md).
 
 #### Debug your own C++ program
 

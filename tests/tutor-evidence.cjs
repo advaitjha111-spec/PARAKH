@@ -8,6 +8,10 @@ for(let task=0;task<tasks.length;task++)for(let level=0;level<=2;level++){
  for(const a of pool){
   const {bug,expected,returned}=judge(task,a,target)
   const events=bug.frames.map((f,i)=>({step:i+1,state:f.v,note:f.msg}))
+  assert.equal(bug.frames.at(-1).op,'return')
+  assert(!contradiction('The function returned at step '+bug.frames.length,a,bug.frames))
+  assert(contradiction('Step '+(bug.frames.length-1)+': the code returns.',a,bug.frames))
+  assert(contradiction('It returns the matched position at step '+(bug.frames.length-1),a,bug.frames))
   const d=evidence(task,a,target,events,expected,returned)
   assert.equal(d.positions.reduce((sum,g)=>sum+g.count,0),a.length)
   for(const group of d.positions)for(const i of group.indices)assert.equal(a[i],group.value)

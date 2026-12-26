@@ -106,7 +106,18 @@ function evidence(task,array,target,events,expected,returned){
 }
 
 // Reject arithmetic or index claims that contradict the input, regardless of the reviewer.
-function contradiction(text,array){
+function contradiction(text,array,frames){
+ // Match a claimed return to the actual return event, not the comparison that triggered it.
+ if(frames?.length){
+  const claims=[
+   /\breturn(?:ed|s|ing)?\b[^.!?;,\n]{0,42}?\b(?:at|on|in)\s+step\s*#?(\d+)\b/gi,
+   /\bstep\s*#?(\d+)\s*[:,]?\s*(?:(?:the\s+)?(?:algorithm|code|program|function|search|it)\s+)?return(?:s|ed)?\b/gi
+  ]
+  for(const pattern of claims)for(const [,n] of text.matchAll(pattern)){
+   if(frames[Number(n)-1]?.op!=='return')
+    return 'The return is recorded at step '+frames.length+'. Distinguish it from earlier comparisons. Omit step numbers unless requested.'
+  }
+ }
  const clean=text.replace(/`|\*\*/g,'').replaceAll('−','-')
  // Validate explicit arithmetic identities without interpreting model text as code.
  for(const [,a,op,b,c] of clean.matchAll(/(?<![\d.])(?<![+*/()×\-\d]\s*)(-?\d+(?:\.\d+)?)\s*([+*×])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|[\s]*[+*/×-])/gu)){

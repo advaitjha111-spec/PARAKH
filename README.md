@@ -176,6 +176,8 @@ Open [the connected Lab](http://127.0.0.1:4173/lab). The server creates a local 
 | --- | --- |
 | `npm run typecheck` | Strict TypeScript checks without emitting JavaScript |
 | `npm test` | 69,888 generated cases, 8,265 exhaustive runs, API, recovery, queue, tutor checks and 5,824 generated evidence checks |
+| `npm run test:deployed` | Public laptop and phone checks using synthetic attempts without AI calls |
+| `node tests/phase28-hosted.cjs --live` | Opt-in public test of Gargi, reply audio, Hindi and Tamil playback. Uses the hosted Sarvam quota. Inspect the printed answers for reasoning quality. |
 | `npm run review` | Local tests plus Chrome checks for seven screens, replay, offline use and Gargi |
 | `npm run test:demo` | Build the site, play the recording in Chrome and verify the report filters |
 | `npm run test:backend` | Database readiness, restart persistence and session isolation using a disposable database |

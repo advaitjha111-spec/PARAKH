@@ -55,7 +55,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   const {bug,ref,expected,returned,fail,divergence}=judge(task,array,target,round)
   if(b.step<1||b.step>bug.frames.length)return json(400,{error:'Invalid step'})
   const locked=!fail&&!saved.revealed
-  const events=bug.frames.map((f,i)=>({step:i+1,line:f.line+1,state:f.v,note:f.msg}))
+  const events=bug.frames.map((f,i)=>({step:i+1,line:f.line+1,state:f.v,note:f.msg,operation:f.op}))
   clean()
   const history=[...replies.values()].filter(r=>r.owner===owner&&r.id===b.id).slice(-5).map(({question,answer,step})=>({question,answer,step}))
   if(suggest){
@@ -177,7 +177,7 @@ module.exports=function tutor(db,provider,definitions=[]){
     ' Give the specific requested facts in digits. Mention output only if relevant. Never start a quantity answer with yes or no. If a segment is requested give inclusive indices. Use one sentence. Do not volunteer steps, causes or guesses.':'')
   const precision=[
    'Resolve pronouns and short follow-ups from the last relevant exchange. History can be mistaken. If more than one referent fits, ask for clarification. For here or this step use selectedObservation, even if history was about another step. For then, distinguish the previous turn from the previous frame. State what changed and what stayed fixed only when recorded.',
-   'The task contract determines validity. Never justify a rule using only this input or its output. Do not cite a whole-array aggregate as evidence for a subset. If the wording is ambiguous use the conversation and distinguish membership, counts and arithmetic. Give each requested operand explicitly. Omit unnecessary causal statements.',
+   'The return event is the final frame. Earlier comparisons are separate observations. Omit step numbers unless requested. The task contract determines validity. Never justify a rule using only this input or its output. Do not cite a whole-array aggregate as evidence for a subset. If the wording is ambiguous use the conversation and distinguish membership, counts and arithmetic. Give each requested operand explicitly. Omit unnecessary causal statements.',
    'Answer the current question in the selected language. Give a self-contained statement instead of starting with a yes/no token, even in Hindi or Hinglish.',
    'Use digits for quantities, preserve variable names. State both operands in the same order as asked. Use the observed relation to affirm or correct the claim.',
    'For why questions identify the operation that caused the outcome. Merely repeating the verdict is insufficient. Use only recorded evidence.',
@@ -244,7 +244,7 @@ module.exports=function tutor(db,provider,definitions=[]){
     feedback='Use totalSteps for the size of the trace, not the input length.'
     continue
    }
-   const conflict=contradiction(draft,array)
+   const conflict=contradiction(draft,array,bug.frames)
    if(conflict){feedback=conflict;continue}
    const transitions=[...draft.matchAll(/\b(decreas\w*|shrank|shrinks?|dropped|increas\w*|grew|rose)\b[^.!?]{0,35}?from (-?\d+) to (-?\d+)/gi)]
    if(transitions.some(([,verb,x,y])=>/^(decr|shr|dro)/i.test(verb)?Number(x)<=Number(y):Number(x)>=Number(y))){

@@ -30,6 +30,7 @@ function create({
   request = fetch,
   hosting = null,
   accounts: accountOptions,
+  voiceEnv=process.env,voiceStart,
 }: ServerOptions = {}) {
   const db = new DatabaseSync(dbFile)
   const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
@@ -159,7 +160,7 @@ function create({
             const profile = student && accounts
               ? view === 'session' ? {session:student.cache_id} : await accounts.restore(student,view==='profile')
               : null
-            return json(200, {voice:!!key,version:2,traceLanguages:engine.translationLanguages,
+            return json(200, {voice:!!key,...(liveViva?{liveViva:true}:{}),version:2,traceLanguages:engine.translationLanguages,
               ...(accounts ? {google:true,student:profile} : {})})
           }
           catch { return json(503,{error:'Could not load saved progress',accountUnavailable:true}) }
@@ -228,7 +229,7 @@ function create({
       }
       if(student&&accounts){
         const id=route==='/api/translate' ? ((b.trace as Input)?.id??b.report) :
-          ['/api/reveal','/api/tutor','/api/viva','/api/suggestions'].includes(route)?b.id:undefined
+          ['/api/reveal','/api/tutor','/api/viva','/api/viva/live','/api/suggestions'].includes(route)?b.id:undefined
         if(typeof id==='string'&&!await accounts.hydrate(student,id))return json(404,{error:'Unavailable'})
       }
       if (route === '/api/runs' || route === '/api/reveal') {
@@ -278,6 +279,10 @@ function create({
       limits.set(owner, (limits.get(owner) || 0) + 1)
       if ((limits.get(owner) ?? 0) > 10 || --budget < 0)
         return json(429, { error: 'wait a minute' })
+      if(route==='/api/viva/live'){
+        if(!liveViva)return json(503,{error:'Voice agent unavailable'})
+        return liveViva(owner,req.headers.cookie,b,json)
+      }
       if (worksheet) {
         const end=buf.lastIndexOf(Buffer.from([0xff,0xd9]))
         if (end<98 || buf.readUIntBE(0,3)!==0xffd8ff || buf.length-end>1026)
@@ -455,6 +460,7 @@ function create({
     }
   })
 
+  const liveViva=key?(require('./live-viva.cts') as {install:import('./live-viva.cts').Install}).install(server,db,voiceEnv,!!hosting,reserve,voiceStart):null
   server.on('close', () => {db.close();void accounts?.close()})
   return Object.assign(server, { queue })
 }

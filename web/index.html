@@ -253,6 +253,14 @@ body:has(#landing:not([hidden]))>header{display:none}
 <div id="vivaIntro"><p>Explain the mismatch in your own words. Gargi will ask one follow-up and give feedback on each answer.</p>
 <label>Language <select id="vivaLang"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
 <p class="vFine">Your run and answers go to Sarvam. You can edit a recording’s transcript before sending it. Feedback is for practice and can be wrong.</p></div>
+<section id="voicePractice" hidden aria-label="Live voice practice">
+<p class="vFine">Live practice streams your microphone and this run to Sarvam for up to two minutes. It doesn’t save a grade. For graded feedback, use Start viva.</p>
+<div id="liveCaptions" role="log" aria-label="Live conversation" tabindex="0" hidden></div>
+<div class="callActions">
+<button type="button" class="pill outline" id="startCall">Talk to Gargi</button>
+<button type="button" class="pill outline" id="muteCall" aria-pressed="false" hidden>Mute mic</button>
+<button type="button" class="pill" id="endCall" hidden>End call</button>
+</div></section>
 <div id="vivaHistory"></div>
 <form id="vivaForm">
 <div id="vivaEntry" hidden><label for="vivaAnswer" id="vivaPrompt"></label>

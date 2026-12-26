@@ -452,7 +452,7 @@ async function suggestQuestions(){
   if(!questions){
    const response=await labRequest('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:latest.receipt,step,language})})
-   if(!response.ok)throw Error(response.status===429?'Please wait a minute before retrying.':'')
+   if(!response.ok)throw Error(response.status===429?(result.error==='quota'?'Voice and AI quota reached. You can still review the trace.':'Please wait a minute before retrying.'):'')
    questions=(await response.json()).questions
   }
   if(version!==suggestionVersion||step!==pos+1)return
@@ -945,6 +945,7 @@ function boot(){
   $('landingAccount').hidden=!googleEnabled
   $('landingAccount').textContent=student?'Profile':'Sign in'
   connected=r.version===2;$('openCpp').hidden=!connected;provider=connected&&!!r.voice
+  liveVoiceEnabled=provider&&r.liveViva===true
   $('photoInput').hidden=!provider
   for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider
   refreshTutor()
@@ -1098,6 +1099,7 @@ function setupWorksheet(){
  }
 }
 
+let liveVoiceEnabled=false
 function setupViva(){
  const dialog=$('viva'),status=$('vivaStatus'),send=$('vivaSend'),answer=$('vivaAnswer')
  const history=$('vivaHistory'),entry=$('vivaEntry'),lang=$('vivaLang'),mic=$('vivaMic')
@@ -1105,7 +1107,8 @@ function setupViva(){
  mic.innerHTML=$('questionMic').innerHTML
  mic.onclick=()=>voice('vivaAnswer')
  $('exitViva').onclick=()=>dialog.close()
- dialog.onclose=()=>{session=null;cancelMedia();history.replaceChildren();answer.value=''}
+ const call=setupVoicePractice(()=>session)
+ dialog.onclose=()=>{call.stop();session=null;cancelMedia();history.replaceChildren();answer.value=''}
  function line(tag,text){
   const el=document.createElement(tag)
   el.textContent=text
@@ -1115,6 +1118,7 @@ function setupViva(){
   if(!latest?.receipt||!latest.fail||$('report').hidden)return
   stop();closeVoice()
   session={id:latest.receipt}
+  call.reset()
   $('vivaTitle').textContent=tasks[task]
   $('vivaRun').textContent='Expected '+latest.want+'   /   Returned '+latest.got
   $('vivaEvidence').open=false
@@ -1167,6 +1171,7 @@ function setupViva(){
     line('small','Step '+a.step+' · '+a.note+(values?'\n'+values:''))
    }
    $('vivaEvidence').open=false
+   $('voicePractice').hidden=true
    $('vivaIntro').hidden=true
    s.ticket=result.ticket
    s.done=!!result.done
@@ -1189,4 +1194,147 @@ function setupViva(){
   }catch{if(s===session)status.textContent='Connection interrupted. Try again.'}
   finally{if(s===session)send.disabled=lang.disabled=mic.disabled=answer.disabled=false}
  }
+}
+
+function setupVoicePractice(current){
+ const panel=$('voicePractice'),start=$('startCall'),end=$('endCall'),mute=$('muteCall')
+ const log=$('liveCaptions'),status=$('vivaStatus'),send=$('vivaSend'),lang=$('vivaLang')
+ let live
+ start.insertAdjacentHTML('afterbegin',$('questionMic').innerHTML)
+ function clearAudio(s){
+  for(const node of s.sources)node.stop()
+  s.sources.clear()
+  s.next=0
+ }
+ function stop(message=''){
+  const s=live
+  if(!s)return
+  live=null
+  clearTimeout(s.timeout)
+  s.abort.abort()
+  s.stream?.getTracks().forEach(t=>t.stop())
+  s.node?.disconnect()
+  s.input?.disconnect()
+  clearAudio(s)
+  s.ctx?.close().catch(()=>{})
+  s.ws?.close()
+  start.hidden=send.disabled=lang.disabled=false
+  end.hidden=mute.hidden=true
+  mute.textContent='Mute mic'
+  mute.setAttribute('aria-pressed','false')
+  status.textContent=message
+  if($('viva').open)start.focus({preventScroll:true})
+ }
+ function reset(){
+  stop()
+  panel.hidden=!liveVoiceEnabled
+  log.hidden=true
+  log.replaceChildren()
+ }
+ end.onclick=()=>stop('Call ended. You can start a graded viva now.')
+ mute.onclick=()=>{
+  if(!live?.stream)return
+  const muted=mute.getAttribute('aria-pressed')!=='true'
+  live.stream.getAudioTracks().forEach(t=>t.enabled=!muted)
+  mute.textContent=muted?'Unmute mic':'Mute mic'
+  mute.setAttribute('aria-pressed',String(muted))
+  status.textContent=muted?'Microphone muted.':'Microphone on. Speak when ready.'
+ }
+ window.addEventListener('pagehide',()=>stop())
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('Call ended when you left the tab.')})
+ start.onclick=async()=>{
+  const run=current()
+  if(!run||run.ticket||live||send.disabled||!liveVoiceEnabled)return
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode){
+   status.textContent='Live audio requires a supported browser on HTTPS or localhost. Use Start viva instead.'
+   return
+  }
+  cancelMedia()
+  const s=live={sources:new Set(),next:0,abort:new AbortController()}
+  const fail=msg=>{if(live===s)stop(msg)}
+  const fallback='Call unavailable. Use Start viva to type or dictate an answer.'
+  start.hidden=send.disabled=lang.disabled=true
+  end.hidden=false
+  end.focus()
+  log.replaceChildren()
+  log.hidden=true
+  status.textContent='Allow microphone access to start the conversation.'
+  s.timeout=setTimeout(()=>fail('Connection timed out. Try again or use Start viva.'),45000)
+  try{
+   const ctx=s.ctx=new AudioContext({sampleRate:16000})
+   await ctx.resume()
+   if(live!==s)return
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})
+   if(live!==s){stream.getTracks().forEach(t=>t.stop());return}
+   s.stream=stream
+   stream.getAudioTracks()[0].onended=()=>fail('Microphone disconnected.')
+   status.textContent='Connecting to Gargi…'
+   const processor=new Blob([`class Capture extends AudioWorkletProcessor {
+    constructor(){super();this.pcm=new Int16Array(640);this.i=0}
+    process(inputs){
+     const samples=inputs[0]?.[0]
+     if(samples)for(const sample of samples){
+      this.pcm[this.i++]=Math.round(Math.max(-1,Math.min(1,sample))*32767)
+      if(this.i===this.pcm.length){this.port.postMessage(this.pcm.buffer);this.i=0}
+     }
+     return true
+    }
+   }
+   registerProcessor('capture',Capture)`],{type:'text/javascript'})
+   const url=URL.createObjectURL(processor)
+   try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+   if(live!==s)return
+   const response=await labRequest('/api/viva/live',{method:'POST',signal:s.abort.signal,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:run.id,language:lang.value})})
+   if(!response.ok)return fail(response.status===429?'Call limit reached. Try later.':fallback)
+   const {ticket}=await response.json()
+   if(live!==s)return
+   const ws=s.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/viva/stream')
+   ws.binaryType='arraybuffer'
+   ws.onopen=()=>{if(live===s)ws.send(ticket)}
+   ws.onerror=()=>fail(fallback)
+   ws.onclose=e=>fail(({end:'Gargi ended the call.',limit:'Two minutes complete. Review your trace or start a graded viva.',
+    busy:'Another call is in progress. Try later.',quota:'Voice quota reached. Review your trace or try later.'})[e.reason]||fallback)
+   ws.onmessage=e=>{
+    if(live!==s)return
+    try{
+     if(typeof e.data==='string'){
+      const msg=JSON.parse(e.data)
+      if(msg.event==='ready'){
+       clearTimeout(s.timeout)
+       s.timeout=setTimeout(()=>fail('Practice time finished.'),122000)
+       s.input=ctx.createMediaStreamSource(stream)
+       s.node=new AudioWorkletNode(ctx,'capture')
+       s.node.port.onmessage=frame=>{if(live===s&&ws.readyState===1&&ws.bufferedAmount<32000)ws.send(frame.data)}
+       s.input.connect(s.node).connect(ctx.destination)
+       mute.hidden=false
+       status.textContent='Microphone on. Speak naturally or interrupt Gargi to ask a question.'
+      }else if(msg.event==='interrupt')clearAudio(s)
+      else if(msg.event==='caption'){
+       const p=document.createElement('p')
+       p.textContent=msg.who+' — '+msg.text
+       log.hidden=false
+       log.append(p)
+       if(log.childElementCount>24)log.firstChild.remove()
+       log.scrollTop=log.scrollHeight
+      }
+      return
+     }
+     const samples=new Int16Array(e.data)
+     if(!samples.length)return
+     const buffer=ctx.createBuffer(1,samples.length,16000)
+     buffer.copyToChannel(Float32Array.from(samples,x=>x/32768),0)
+     const source=ctx.createBufferSource()
+     source.buffer=buffer
+     source.connect(ctx.destination)
+     s.sources.add(source)
+     source.onended=()=>s.sources.delete(source)
+     s.next=Math.max(ctx.currentTime,s.next)
+     source.start(s.next)
+     s.next+=buffer.duration
+    }catch{fail(fallback)}
+   }
+  }catch(e){fail(e.name==='NotAllowedError'?'Microphone access blocked. You can type your answer using Start viva.':fallback)}
+ }
+ return {stop,reset}
 }

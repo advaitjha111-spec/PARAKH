@@ -8,6 +8,8 @@ export type Hosting = {
   quota(db: DatabaseSync): () => boolean | Promise<boolean>
 }
 export type ServerOptions = {
+  voiceStart?: import('./live-viva.cts').Start
+  voiceEnv?: NodeJS.ProcessEnv
   accounts?: import('./accounts.cts').AccountOptions
   key?: string
   dbFile?: string

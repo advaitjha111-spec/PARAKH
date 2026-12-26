@@ -178,6 +178,8 @@ GitHub Actions runs `npm run review` on pull requests and pushes to main. To ena
 
 ## Gargi Viva · Phase 30
 
+**Optional live practice · Phase 45** — [Set up Sarvam Voice Agents](docs/VOICE-AGENTS.md) for a two-minute conversation about a failed run. Live practice is ungraded. The button appears only on configured servers. Local tests use simulated provider responses.
+
 In the [connected Lab](https://parakh-lab-wkzo.onrender.com/lab), find a counterexample on any of the 13 algorithms and choose **Gargi Viva** below the verdict. For example, try First occurrence with `5, 5, 5` and target `5`. Why does the search return index 1 when the first match is at 0?
 
 1. Open **Review input and trace** to inspect the saved case. Choose English, Hindi or Hinglish.

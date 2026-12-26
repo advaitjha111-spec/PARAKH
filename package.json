@@ -16,7 +16,7 @@
     "start": "node --env-file-if-exists=.env server/main.cts",
     "sandbox": "node playground/server.cjs",
     "test:sandbox": "node tests/cpp-tutor.cjs && node tests/playground.cjs && node tests/public-cpp.cjs && node tests/cpp-trace.cjs && node tests/cpp-step.cjs && node tests/cases39.cjs && node tests/playground-example.cjs && node tests/trace41.cjs",
-    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs && node tests/layout.cjs && node tests/mobile.cjs && node tests/accessibility.cjs && node tests/ui-basics.cjs && node tests/voice-controls.cjs && node tests/mayura.cjs && node tests/worksheet.cjs && node tests/viva.cjs && npm run test:sandbox && npm run test:demo",
+    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs && node tests/layout.cjs && node tests/mobile.cjs && node tests/accessibility.cjs && node tests/ui-basics.cjs && node tests/voice-controls.cjs && node tests/mayura.cjs && node tests/worksheet.cjs && node tests/viva.cjs && node tests/voice45.cjs && npm run test:sandbox && npm run test:demo",
     "test:backend": "node tests/backend.cjs && node tests/hosted.cjs",
     "test:demo": "npm run build && node tests/demo.cjs",
     "start:hosted": "node server/hosted.cts",
@@ -25,12 +25,16 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
     "playwright-core": "1.66.1",
     "typescript": "5.9"
   },
   "dependencies": {
     "@live-codes/clang-wasm": "0.3.0",
+    "@sarvam/voice-agents-sdk": "^0.0.42",
+    "esbuild-wasm": "^0.28.2",
     "google-auth-library": "^11.4.1",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
   }
 }

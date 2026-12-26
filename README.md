@@ -292,6 +292,10 @@ int main() {
 
 Choose **Trace** with the same input. Use the arrows or drag the slider to compare two snapshots. Step through the loop and watch `n` change while `best` stays at zero. **Replay** returns to the selected step until you edit or run again. **Ask Gargi about this step** opens an editable suggestion. Only **Send** shares the current and preceding snapshots along with the usual program context.
 
+**Local C++ tutor update** · Ask a follow-up on the same step. Gargi receives up to three recent exchanges within a 2,400-character limit. Editing the program or inputs, rerunning, or switching steps clears that context. The server compares the two snapshots and flags some explicit integer claims such as “At step 3, x was 4” when they conflict with the recorded value. After one unsuccessful retry, the tutor points back to the trace. This check cannot verify arbitrary explanations or reconstruct missing execution steps.
+
+Identical simultaneous questions within one session share provider work. The [C++ tutor tests](tests/cpp-tutor.cjs) use simulated replies. Running or tracing code alone makes no Sarvam request.
+
 Trace compiles a temporary instrumented copy. Automatic snapshots work best with initialized numeric values and braced loops in main. To choose locations yourself, put a comment like `// watch: n, best` after a completed statement where both variables are initialized. Manual watches replace automatic ones. Complex syntax can defeat the instrumentation. Use **Run test** to verify the original program.
 
 - Up to 100 snapshots, 10 variables and the first 16 elements per numeric array or vector.
@@ -305,7 +309,7 @@ Try this with the maximum program above. For the first case use `1 8 3` and pred
 
 Open **Test cases** to copy the editor input and prediction into the first row. Add up to seven more cases and select **Run all**. Each run gets a fresh worker. A blank prediction leaves a case unchecked. Trailing whitespace is ignored. A mismatch shows the first differing line and column. Select **Trace this case** to investigate it, or **Save report** for a local text file containing your code, inputs, predictions, outputs and diagnostics. Review the file before sharing it.
 
-**Privacy and limits.** Dictation sends up to ten seconds of audio to Sarvam. Listen sends up to 400 characters of the selected text. Send in Gargi shares your code, input, prediction, browser report, question and last exchange through PARAKH with Sarvam. Remove secrets first. The standalone compiler works without a provider key. Optional speech and tutoring need the integrated server and available quota.
+**Privacy and limits.** Dictation sends up to ten seconds of audio to Sarvam. Listen sends up to 400 characters of the selected text. Send in Gargi shares your code, input, prediction, browser report, question and up to three recent exchanges through PARAKH with Sarvam. Remove secrets first. The standalone compiler works without a provider key. Optional speech and tutoring need the integrated server and available quota.
 
 **Sample check.** [13 C++ programs](tests/cpp-samples.cjs) produced **130/130 matching outputs** on the public runner, ten distinct inputs per algorithm checked against the JavaScript reference engine. This measures those executions only. It does not score Gargi or establish that arbitrary submissions are correct. Run `node tests/cpp-samples.cjs` against the local server, or set `CHECK_SITE` to the deployed origin. The [voice test](tests/cpp-voice.cjs) uses synthetic audio and live provider credits.
 

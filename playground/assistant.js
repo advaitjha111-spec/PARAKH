@@ -10,7 +10,7 @@
   if(health.traceLanguages)setupStepVoice(health.traceLanguages,api)
  }catch{return}
  let snapshot=null
- let previous='',epoch=0,cleanup=()=>{},answerLanguage='English'
+ let history=[],epoch=0,cleanup=()=>{},answerLanguage='English'
  const note=text=>{el(dialog.open?'askStatus':'notice').textContent=text}
  function stopAll(){
   epoch++
@@ -22,7 +22,7 @@
  function reset(){
   stopAll()
   snapshot=null
-  previous=''
+  history=[]
   el('answer').textContent=''
   el('readAnswer').hidden=true
   el('readResult').disabled=true
@@ -37,7 +37,7 @@
  function openTutor(step){
   stopAll()
   if(snapshot?.selected.step!==step?.selected.step){
-   previous=''
+   history=[]
    el('answer').textContent=''
    el('readAnswer').hidden=true
   }
@@ -79,11 +79,14 @@
   el('send').disabled=true
   note('Reading your program…')
   try{
-   const {answer}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
-    result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent+
-    (snapshot?'\nTrace snapshots (values after the marked statement or on block entry, first 16 array entries): '+JSON.stringify(snapshot).slice(0,4200):''),previous})
+   const previous=history.length?JSON.stringify(history):''
+   const {answer,guarded}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
+    result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent,snapshot,previous})
    if(id!==epoch)return
-   previous=(question+'\n'+answer).slice(0,2400)
+   if(!guarded){
+    history.push({question,answer})
+    while(history.length>3||JSON.stringify(history).length>2400)history.shift()
+   }
    answerLanguage=language
    el('answer').textContent=answer
    el('answer').scrollTop=0

@@ -37,11 +37,17 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:live?proce
    assert((await p.inputValue('#question')).includes(' '+key+' '))
    await ask()
    assert.equal(bodies.at(-1).previous,'')
-   const snap=JSON.parse(bodies.at(-1).result.split('entries): ')[1])
+   const snap=bodies.at(-1).snapshot
    assert.equal(snap.selected.step,step)
    assert.notEqual(snap.selected.values[key],snap.prior.values[key])
    await ask(follow)
-   assert(bodies.at(-1).previous)
+   const prior=JSON.parse(bodies.at(-1).previous)
+   assert.equal(prior[0].question,bodies.at(-2).question)
+   assert.ok(prior[0].answer)
+   if(!live){
+    await ask('Can you explain the earlier change again?')
+    assert.equal(JSON.parse(bodies.at(-1).previous).length,2)
+   }
    await p.click('#dismiss')
    assert(await p.isVisible('#timeline'))
    await p.click('#closeTrace')

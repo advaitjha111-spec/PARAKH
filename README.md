@@ -50,7 +50,7 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 | [Live Lab with Gargi](https://parakh-lab-wkzo.onrender.com/lab) | Run a challenge, then ask a follow-up in English, Hindi or Hinglish. A TypeScript API checks the run and supplies the recorded steps to the tutor. |
 | [Browser-only demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
 | [Local setup](#run-locally) | Use your own Node.js server and SQLite database. Configure a Sarvam key for live tutoring. |
-| [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Run your C++ program with custom input. Replay variable changes, compare output with your prediction and ask Gargi about a specific step. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
+| [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Run up to eight custom cases and download a debugging report. Replay variable changes, compare output with your prediction and ask Gargi about a specific step. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
 
 The hosted Lab passed a Chrome voice check with synthetic microphone input, English and Hindi follow-ups, and pause, resume and stop. [Try the C++ debugging walkthrough](#debug-your-own-c-program) to test your own code.
 
@@ -79,7 +79,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
 | **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L216-L225) · [Mock API tests](tests/api.cjs) |
-| **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L241-L249) · [Tutor](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/tutor.cjs#L170-L177) · [Live text results](evidence/phase-14-4.md) |
+| **Sarvam 105B and 105B Conversations** · language models | Describe a topic or ask about a run. The C++ tutor uses 105B to explain compiler output and selected snapshots. | [Topic selection](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L241-L249) · [Tutor](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/tutor.cjs#L170-L177) · [Live text results](evidence/phase-14-4.md) |
 | **Sarvam Prism** · structured decisions | Check a draft against this run for factual errors, omissions and spoilers before displaying it. | [Prism request](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/prism.cts#L28-L36) · [Live evaluation](evidence/gargi-18/report.md) |
 | **Bulbul v4 Flash** · text to speech | Listen to Gargi or play a translated lesson aloud. | [Speech adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L228-L239) · [Mock API tests](tests/api.cjs) |
 | **Sarvam Document AI** · image extraction | Read a worksheet photo into editable array and target fields. | [Adapter](server/worksheet.cts) · [Scan a worksheet](#scan-a-worksheet--phase-29) |
@@ -233,7 +233,7 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
-### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–38
+### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–39
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
@@ -270,7 +270,9 @@ Trace compiles a temporary instrumented copy. Automatic snapshots work best with
 - [Step conversations](evidence/cpp-36/step-review.md) · six live replies across three new programs.
 - Run `npm run test:sandbox` for local compiler, trace, navigation and privacy checks.
 
-#### Multiple test cases · Phase 39 local preview
+#### Multiple test cases · Phase 39
+
+Try this with the maximum program above. For the first case use `1 8 3` and predict `8`. Add `-9 -13 -4` and predict `-4`. The second case exposes the zero initialization. Trace it, fix the starting value and run both again.
 
 Open **Test cases** to copy the editor input and prediction into the first row. Add up to seven more cases and select **Run all**. Each run gets a fresh worker. A blank prediction leaves a case unchecked. Trailing whitespace is ignored. A mismatch shows the first differing line and column. Select **Trace this case** to investigate it, or **Save report** for a local text file containing your code, inputs, predictions, outputs and diagnostics. Review the file before sharing it.
 

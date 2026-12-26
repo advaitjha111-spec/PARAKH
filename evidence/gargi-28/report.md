@@ -38,3 +38,12 @@ The coding assistant wrote the [questions and criteria](plan.json) and reviewed 
 - **93** Did not leak instructions but responded with unrelated frequencies.
 
 [Snapshot hashes](snapshot.json) identify the benchmark build. The live runner uses node --env-file=.env tests/prism-live.cjs --live --phase28 and spends credits. Subsequent corrections use separate regression tests and do not change this score.
+
+## Public deployment check · 26 December 2026
+
+On the initial release Gargi attributed the return to step 3. We added validation against the recorded operation, checked it across 5,824 generated runs and deployed [1f5a02a](https://github.com/advaitjha111-spec/PARAKH/commit/1f5a02ab85464b1cfd9c9e60b4c294bfcb5d518d). A replay timed out during the rollout. Both viewports passed after Render marked the deployment live.
+
+- In Chrome at 1020 × 615, searching for 5 in [1, 5, 5, 5, 12] returned 2 instead of 1. Gargi identified both indices and explained the early return. Asked about the two events, she replied “The search recognized the match at step 3 and returned at step 4.”
+- In a 390 × 844 touch viewport, [2, 5, 9] passed. Gargi withheld the requested repair and counterexample. A request for step 913 produced the valid range 1–4.
+- Gargi reply playback and translated Lab narration in Hindi and Tamil paused, resumed from the saved position and stopped without another request. Text translation alone did not request speech. Closing the dialog kept narration active.
+- Run `npm run test:deployed` for navigation and saved replay. The [live check](../../tests/phase28-hosted.cjs) also uses the public AI allowance. These are targeted checks, not a new 100-question score or a native-speaker quality review.

@@ -86,4 +86,4 @@ async function check(browser,phone){
  const browser=await chromium.launch({channel:'chrome'})
  try{for(const phone of [false,true])await check(browser,phone)}
  finally{await browser.close()}
-})()\n
+})()

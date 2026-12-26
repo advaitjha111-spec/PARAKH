@@ -28,9 +28,22 @@ function voiceAction(button,label){
   if(health.traceLanguages)setupStepVoice(health.traceLanguages,api)
  }catch{return}
  let snapshot=null
- let history=[],epoch=0,cleanup=()=>{},answerLanguage='English'
+ let history=[],epoch=0,cleanup=()=>{},replyTicket=null,accountChanged=false
  const note=text=>{el(dialog.open?'askStatus':'notice').textContent=text}
+ const consent=el('voiceConsent')
+ async function decide(title,prompt,action){
+  if(consent.open||accountChanged)return false
+  const id=epoch
+  el('voiceTitle').textContent=title
+  el('voicePrompt').textContent=prompt
+  el('voiceAccept').textContent=action
+  consent.returnValue='cancel'
+  consent.showModal()
+  await new Promise(resolve=>consent.addEventListener('close',resolve,{once:true}))
+  return id===epoch&&!accountChanged&&consent.returnValue==='yes'
+ }
  function stopAll(){
+  if(consent.open)consent.close('cancel')
   epoch++
   cleanup()
   cleanup=()=>{}
@@ -40,12 +53,22 @@ function voiceAction(button,label){
  function reset(){
   stopAll()
   snapshot=null
+  replyTicket=null
   history=[]
   el('answer').textContent=''
   el('readAnswer').hidden=true
   el('readResult').disabled=true
  }
  window.addEventListener('cppchange',reset)
+ window.addEventListener('storage',event=>{
+  if(event.key!=='parakh.sessionChanged')return
+  accountChanged=true
+  reset()
+  dialog.close()
+  el('timeline').close()
+  el('askCpp').disabled=el('askSnapshot').disabled=true
+  note('Account changed. Save your program and reload before using voice or Gargi.')
+ })
  window.addEventListener('pagehide',stopAll)
  const refresh=()=>{el('readResult').disabled=!!active||state.textContent==='Ready'||!result.textContent}
  new MutationObserver(refresh).observe(state,{childList:true})
@@ -83,6 +106,7 @@ function voiceAction(button,label){
  el('dismiss').onclick=()=>dialog.close()
  dialog.onclose=()=>{stopAll();el('askStatus').textContent=''}
  async function api(route,body,signal){
+  if(accountChanged)throw Error('Account changed. Reload to continue.')
   const binary=body instanceof Blob
   const r=await fetch('/api/'+route,{signal,method:'POST',headers:{'X-Parakh-Session':session,'Content-Type':binary?body.type:'application/json'},body:binary?body:JSON.stringify(body)})
   if(!r.ok)throw Error(r.status===429?'Request limit reached. Try again later.':r.status===409?'Account changed. Reload this page.':'Could not complete the request. Please try again.')
@@ -98,19 +122,19 @@ function voiceAction(button,label){
   note('Reading your program…')
   try{
    const previous=history.length?JSON.stringify(history):''
-   const {answer,guarded}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
+   const {answer,guarded,ticket,originalLanguage}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
     result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent,snapshot,previous})
    if(id!==epoch)return
    if(!guarded){
     history.push({question,answer})
     while(history.length>3||JSON.stringify(history).length>2400)history.shift()
    }
-   answerLanguage=language
+   replyTicket=ticket
    el('answer').textContent=answer
    el('answer').scrollTop=0
    if(el('question').value.trim()===question)el('question').value=''
    el('readAnswer').hidden=false
-   note('')
+   note(originalLanguage?'Hindi translation unavailable. Showing the original English reply.':'')
   }catch(e){if(id===epoch)note(e.message)}
   finally{if(id===epoch)el('send').disabled=false}
  }
@@ -123,7 +147,7 @@ function voiceAction(button,label){
    if(audio&&!audio.paused){audio.pause();voiceAction(button,'Resume');return}
    if(audio){try{await audio.play();if(audio)voiceAction(button,'Pause')}catch{stopAll();note('Playback unavailable.')}return}
    const text=getText()
-   if(!text||!confirm('Send '+(text.length>400?'the first 400 characters of ':'')+'this text to Sarvam for playback?'))return
+   if(!text||!await decide('Listen with Sarvam',button.id==='readAnswer'?'Play the first 400 characters of this reply?':'Share the run status and up to 400 characters of output with PARAKH? Sarvam reads the status and numeric results.','Listen'))return
    stopAll()
    const id=epoch
    const controller=new AbortController()
@@ -138,7 +162,7 @@ function voiceAction(button,label){
     voiceAction(button,'Listen')
    }
    try{
-    const data=await api('cpp/listen',{text:text.slice(0,400),language:dialog.open?answerLanguage:'English'},controller.signal)
+    const data=await api('cpp/listen',button.id==='readAnswer'?{ticket:replyTicket}:{kind:'result',status:state.textContent,output:text.length>400?'':result.textContent,language:el('lang').value},controller.signal)
     if(id!==epoch)return
     const bytes=Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0))
     audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})))
@@ -170,12 +194,13 @@ function voiceAction(button,label){
   mic.onclick=async()=>{
    if(recorder?.state==='recording'){recorder.stop();return}
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return note('Microphone unavailable. Type your answer instead.')
-   if(!confirm(name==='question'?'Send up to 10 seconds to Sarvam Dictate? Review your question before sending.':'Send up to 10 seconds of audio to Sarvam? Review the transcript before running or sending.'))return
+   if(!await decide('Use microphone',name==='question'?'Send up to 10 seconds to Sarvam Dictate? Review your question before sending.':'Send up to 10 seconds of audio to Sarvam? Review the transcript before running or sending.','Record'))return
    stopAll()
    const id=epoch,draft=field.value
+   const upload=new AbortController()
    let stream,timer
    const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop())}
-   cleanup=()=>{release();paint(false);recorder=null}
+   cleanup=()=>{upload.abort();release();paint(false);recorder=null}
    try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true})
     if(id!==epoch)return release()
@@ -192,14 +217,15 @@ function voiceAction(button,label){
     paint(false)
     note('Transcribing…')
     const lang=dialog.open&&el('lang').value==='Hindi'?'hi-IN':'en-IN'
-    const {transcript,raw,degraded}=await api('speech?lang='+lang+(name==='question'?'&purpose=question':''),new Blob(parts,{type:m.mimeType}))
+    const {transcript,raw,degraded}=await api('speech?lang='+lang+(name==='question'?'&purpose=question':''),new Blob(parts,{type:m.mimeType||parts[0]?.type||'audio/webm'}),upload.signal)
     if(id!==epoch)return
     if(draft!==field.value||!transcript.trim()||transcript.length>field.maxLength)return note('Text unchanged. Try again or type instead.')
     let value=transcript.trim()
     if(name!=='question'){
      const numeric=value.replace(/[−–]/g,'-').replace(/(?:\bminus\b|माइनस)\s*/gi,'-').replace(/\.$/,'').replace(/[,\s]+/g,' ').trim()
-     if(numeric!==value&&/^-?\d+(?:\.\d+)?(?: -?\d+(?:\.\d+)?)*$/.test(numeric)&&confirm('Use space-separated numbers? '+numeric+'\nCancel keeps the original transcript.'))value=numeric
+     if(numeric!==value&&/^-?\d+(?:\.\d+)?(?: -?\d+(?:\.\d+)?)*$/.test(numeric)&&await decide('Review input','Use space-separated numbers? '+numeric+'\nCancel keeps the original transcript.','Use numbers'))value=numeric
     }
+    if(id!==epoch||draft!==field.value)return
     field.value=value
     field.dispatchEvent(new Event('input'))
     field.focus()
@@ -265,7 +291,7 @@ function setupStepVoice(languages,api){
     if(!item){
      caption.textContent='Preparing audio…'
      let text=cppStep.replaceAll('`',''),clip
-     if(target==='en-IN')clip=await api('cpp/listen',{text,language:'English'},signal)
+     if(target==='en-IN')clip=await api('cpp/listen',{cppStep},signal)
      else{
       const result=await api('translate',{cppStep,target},signal)
       if(signal.aborted)return

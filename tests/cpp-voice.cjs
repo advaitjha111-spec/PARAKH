@@ -12,7 +12,7 @@ const app=!hosted&&require('../server/main.cts').create({dbFile:':memory:'})
   p.setDefaultTimeout(35000)
   const posts=[],errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  p.on('dialog',d=>d.accept())
+
   p.on('request',r=>{if(r.method()==='POST')posts.push(new URL(r.url()).pathname)})
   p.on('response',r=>{if(r.url().includes('/api/'))console.log(new URL(r.url()).pathname,r.status())})
   await p.addInitScript(()=>{window.clips=[];window.Audio=class extends Audio{constructor(...a){super(...a);clips.push(this)}}})
@@ -20,6 +20,7 @@ const app=!hosted&&require('../server/main.cts').create({dbFile:':memory:'})
   await p.waitForSelector('#askCpp:visible')
   async function mic(id){
    await p.click(id+'Mic')
+   await p.click('#voiceAccept')
    await p.waitForSelector(id+'Mic[aria-pressed=true]')
    await p.waitForTimeout(3500)
    await p.click(id+'Mic')
@@ -27,7 +28,7 @@ const app=!hosted&&require('../server/main.cts').create({dbFile:':memory:'})
    console.log(id,await p.inputValue(id))
   }
   async function listen(btn,stop){
-   const [response]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/cpp/listen')),p.click(btn)])
+   const [response]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/cpp/listen')),p.click(btn).then(()=>p.click('#voiceAccept'))])
    assert.equal(response.status(),200)
    await p.waitForFunction(btn=>document.querySelector(btn).textContent==='Pause'&&clips.at(-1).currentTime>0.1,btn)
    await p.click(btn)

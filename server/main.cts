@@ -35,14 +35,29 @@ function create({
   const db = new DatabaseSync(dbFile)
   const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
   const reserve = hosting?.quota(db)
+  const {AsyncLocalStorage}:typeof import('node:async_hooks')=require('node:async_hooks')
+  const metering=new AsyncLocalStorage<{owner?:string;calls:number}>()
+  function admit(owner:string){
+    if(Date.now()-reset>=60000){reset=Date.now();budget=30;limits.clear()}
+    const count=limits.get(owner)||0
+    if(count>=10||budget<=0)return false
+    limits.set(owner,count+1)
+    budget--
+    return true
+  }
   db.exec(
     'CREATE TABLE IF NOT EXISTS verification(task INTEGER,mode INTEGER,seed INTEGER,revision TEXT,state TEXT,receipt TEXT)',
   )
+  db.exec(`CREATE TRIGGER IF NOT EXISTS trim_verification AFTER INSERT ON verification
+    BEGIN DELETE FROM verification WHERE rowid <= NEW.rowid - 1000; END`)
   const logJob = db.prepare('INSERT INTO verification VALUES(?,?,?,?,?,?)')
   const store = (require('./store.cts') as import('./store.cts').StoreFactory)(db)
   async function provider(endpoint: string, body: FormData | Input, cancel?:AbortSignal): Promise<ProviderReply> {
     cancel?.throwIfAborted()
     if (!key) throw Error('offline')
+    // Admission covers the first call. Charge follow-ups to the same request owner.
+    const usage=metering.getStore()
+    if(hosting&&usage?.owner&&usage.calls++>0&&!admit(usage.owner))throw Error('quota')
     if (reserve && !(await reserve())) throw Error('quota')
     const multipart = body instanceof FormData
     const r = await request('https://api.sarvam.ai/' + endpoint, {
@@ -77,11 +92,20 @@ function create({
   const { translate } = require('./mayura.cts') as {translate: import('./mayura.cts').Translate}
   const askCpp: (owner:string,b:Input)=>Promise<{status:number;body:unknown}> =
     require('./cpp-tutor.cjs').create(provider,translate)
+  const {validStep,resultSpeech}=require('./cpp-reading.cts')
+  function issueReading(owner:string,text:string,target:string){
+    const ticket=randomUUID()
+    for (const [id,item] of readings) if (item.expires <= Date.now()) readings.delete(id)
+    if (readings.size >= 256) readings.delete(readings.keys().next().value!)
+    readings.set(ticket,{owner,text,target,expires:Date.now()+900000})
+    return ticket
+  }
   const readings = new Map<string,{ owner: string; text: string; target: string; expires: number }>()
   const viva=(require('./viva.cts') as {createViva:import('./viva.cts').VivaFactory}).createViva(db,provider)
   const tutor: Tutor = require('./tutor.cjs')(db, provider, definitions)
   const files: Record<string, string> = {
     '/engine.js': 'text/javascript',
+    '/capture.js': 'text/javascript',
     '/ux.js': 'text/javascript',
     '/polish.css': 'text/css',
     '/index.html': 'text/html',
@@ -93,8 +117,12 @@ function create({
   const scans = new Set<string>()
   let budget = 30,
     reset = Date.now()
-  const server = http.createServer(async (req, res) => {
+  const server = http.createServer((req,res)=>metering.run({calls:0},async()=>{
     res.setHeader('X-Request-ID', randomUUID())
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
+    res.setHeader('Permissions-Policy','microphone=(self), camera=(self), geolocation=()')
+    res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com blob:; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:")
     function json(code: number, data: unknown) {
       if(req.method==='GET' && req.headers.accept?.includes('text/html') &&
          !req.url?.startsWith('/api/') && req.url?.split('?')[0]!=='/readyz' &&
@@ -136,6 +164,7 @@ function create({
           return json(503, { ready: false })
         }
       }
+      if(!accounts&&route==='/playground'&&req.method==='GET'){res.writeHead(302,{Location:'/playground/'});return res.end()}
       if(route.startsWith('/playground/')) {
         if(req.method!=='GET')return json(405,{error:'GET only'})
         return playground.serve(route.slice('/playground'.length),res)
@@ -259,7 +288,7 @@ function create({
             return json(200, dto)
           } catch (err) {
             if (!(err instanceof Error)) throw err
-            if (err.message === 'busy') return json(503, { error: 'busy' })
+            if (['busy','closed','worker unavailable'].includes(err.message)) return json(503, { error: 'busy' })
             logJob.run(i, mode, attempt, engine.REVISION, 'rejected', err.message)
           }
         }
@@ -270,15 +299,9 @@ function create({
         if (choices.length) return json(422, { error: 'Choose one topic', choices })
       }
       if (!key) return json(503, { error: 'No Sarvam credentials' })
-      if (Date.now() - reset > 60000) {
-        reset = Date.now()
-        budget = 30
-        limits.clear()
-      }
       if (!owner) return json(401, { error: 'session' })
-      limits.set(owner, (limits.get(owner) || 0) + 1)
-      if ((limits.get(owner) ?? 0) > 10 || --budget < 0)
-        return json(429, { error: 'wait a minute' })
+      if(!admit(owner))return json(429, { error: 'wait a minute' })
+      metering.getStore()!.owner=owner
       if(route==='/api/viva/live'){
         if(!liveViva)return json(503,{error:'Voice agent unavailable'})
         return liveViva(owner,req.headers.cookie,b,json)
@@ -317,7 +340,7 @@ function create({
         let source: string | null = null
         const selection = trace && typeof trace === 'object' ? trace as Input : null
         const runId = selection ? selection.id : report
-        if (typeof b.cppStep === 'string' && b.cppStep.trim() && b.cppStep.length <= 400) {
+        if (typeof b.cppStep === 'string' && validStep(b.cppStep)) {
           source = b.cppStep
         } else if (typeof runId === 'string') {
           const row = db.prepare('SELECT body, revealed FROM attempt WHERE id=? AND owner=? AND revision=?')
@@ -354,10 +377,7 @@ function create({
           })
           if (next !== tokens.length) throw Error('translation')
         } else text = await translate(source, target, provider, typeof replyId !== 'string')
-        const ticket = randomUUID()
-        for (const [id,item] of readings) if (item.expires <= Date.now()) readings.delete(id)
-        if (readings.size >= 256) readings.delete(readings.keys().next().value!)
-        readings.set(ticket,{owner,text,target,expires:Date.now()+900000})
+        const ticket = issueReading(owner,text,target)
         return json(200, { target, text, ticket, original: source })
       }
       if (route === '/api/suggestions') return await tutor.ask(owner, b, json, true)
@@ -389,7 +409,7 @@ function create({
           }))
           const data = await provider('v2/dictate', f, speech.signal)
           const raw = data.transcript?.trim() || ''
-          const degraded = data.degraded != null || !data.text?.trim()
+          const degraded = Boolean(data.degraded) || !data.text?.trim()
           return json(200, { transcript: degraded ? raw : data.text!.trim(), raw, degraded })
         }
         f.append('model', 'saaras:v4')
@@ -419,11 +439,20 @@ function create({
             typeof result !== 'string' || result.length > 13000 || typeof previous !== 'string' || previous.length > 2400 ||
             (language !== 'English' && language !== 'Hindi')) return json(422,{error:'Invalid program or question'})
         const reply=await askCpp(owner,b)
+        const data=reply.body as Input
+        if(reply.status===200&&typeof data.answer==='string'){
+          const ticket=issueReading(owner,data.answer.slice(0,400),language==='Hindi'&&!data.originalLanguage?'hi-IN':'en-IN')
+          return json(200,{...data,ticket})
+        }
         return json(reply.status,reply.body)
       }
       if (route === '/api/cpp/listen') {
-        if(typeof b.text!=='string'||!b.text.trim()||b.text.length>400)return json(422,{error:'Invalid reading'})
-        const speech=await provider('text-to-speech',{model:'bulbul:v4-flash',speaker:process.env.SARVAM_SPEAKER||'shubh_enhi_ads',language_code:b.language==='Hindi'?'hi-IN':'en-IN',text:b.text})
+        const saved=typeof b.ticket==='string'?readings.get(b.ticket):null
+        const step=validStep(b.cppStep)
+        if(typeof b.ticket==='string'&&(!saved||saved.owner!==owner||saved.expires<=Date.now()))return json(422,{error:'Reply expired'})
+        const text=saved?.text||(step?String(b.cppStep).replaceAll('`',''):resultSpeech(b))
+        if(!text)return json(422,{error:'Invalid reading'})
+        const speech=await provider('text-to-speech',{model:'bulbul:v4-flash',speaker:process.env.SARVAM_SPEAKER||'shubh_enhi_ads',language_code:saved?.target||(!step&&b.language==='Hindi'?'hi-IN':'en-IN'),text})
         return json(200,{audio:speech.audios?.[0]})
       }
       if (route === '/api/topic') {
@@ -458,10 +487,10 @@ function create({
         { error: 'Request rejected or service unavailable' },
       )
     }
-  })
+  }))
 
   const liveViva=key?(require('./live-viva.cts') as {install:import('./live-viva.cts').Install}).install(server,db,voiceEnv,!!hosting,reserve,voiceStart):null
-  server.on('close', () => {db.close();void accounts?.close()})
+  server.on('close', () => {queue.close();db.close();void accounts?.close()})
   return Object.assign(server, { queue })
 }
 if (require.main === module) {

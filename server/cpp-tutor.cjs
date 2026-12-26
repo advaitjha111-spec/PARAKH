@@ -57,7 +57,7 @@ function create(provider,translate){
   let text=''
   for(let i=0;i<2;i++){
    const response=await provider('v2/chat/completions',{
-    ...(i?{model:'sarvam-105b-conversations',max_tokens:256}:{model:'sarvam-105b',reasoning_effort:'low',max_tokens:4096}),
+    ...(i?{model:'sarvam-105b-conversations',max_tokens:256}:{model:'sarvam-105b',reasoning_effort:'low',max_tokens:2048}),
     temperature:0,messages:[{role:'system',content:instructions+(i?' Retry briefly. Verify every reported value against the supplied snapshots.':'')},
      {role:'user',content:JSON.stringify(data)}]
    })
@@ -73,7 +73,14 @@ function create(provider,translate){
    if(change&&change.name.length<60&&[change.before,change.after].every(v=>/^-?\d{1,20}$/.test(v)))
     text+=' The trace shows '+change.name+' changing from '+change.before+' to '+change.after+'.'
   }
-  return {answer:language==='Hindi'?await translate(text,'hi-IN',provider,false):text,guarded}
+  if(language==='Hindi'){
+   try{return {answer:await translate(text,'hi-IN',provider,true),guarded}}
+   catch(error){
+    if(!['translation','source','quota','provider'].includes(error.message))throw error
+    return {answer:text,guarded,originalLanguage:'English'}
+   }
+  }
+  return {answer:text,guarded}
  }
  return async function ask(owner,b){
   const trace=observations(b.snapshot,b.source)

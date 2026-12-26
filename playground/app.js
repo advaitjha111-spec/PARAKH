@@ -53,7 +53,9 @@ function run(tracing=false){
  }
  if(tracing){
   const tag='PK'+crypto.getRandomValues(new Uint32Array(2)).join('')
-  const instrumented=instrument(source,tag)
+  let instrumented
+  try{instrumented=instrument(source,tag)}
+  catch(error){return finish('Check trace settings',error.message,'error')}
   if(!instrumented)return finish('No snapshots','Add // watch: x after a statement where x has a value, then trace again.')
   worker.postMessage({source:instrumented,stdin,assets,tag})
  }else worker.postMessage({source,stdin,assets})

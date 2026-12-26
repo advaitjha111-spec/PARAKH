@@ -24,21 +24,24 @@ function queue() {
   const pending = new Map<string, Promise<Proof>>(),
     waiting: Job[] = []
   let worker: import('node:worker_threads').Worker | null = null
+  let closed=false
   function pump() {
-    if (worker || !waiting.length) return
+    if (closed || worker || !waiting.length) return
     const job = waiting.shift()!
     worker = new Worker(__filename, { workerData: { verify: job.args } })
-    const lease = setTimeout(() => worker?.terminate(), 5000)
+    let timedOut=false
+    const lease = setTimeout(() => {timedOut=true;void worker?.terminate()}, 5000)
     let result: { proof?: Proof; invalid?: boolean } | undefined
     worker.on('message', (data) => (result = data))
     worker.on('error', () => {})
     worker.once('exit', () => {
       clearTimeout(lease)
       worker = null
-      if (!result && !job.retried) {
+      if (!result && !job.retried && !closed && !timedOut) {
         job.retried = true
         setTimeout(
           () => {
+            if(closed){pending.delete(job.id);job.reject(Error('closed'));return}
             waiting.push(job)
             pump()
           },
@@ -53,8 +56,14 @@ function queue() {
     })
   }
   return {
+    close(){
+      closed=true
+      for(const job of waiting.splice(0)){pending.delete(job.id);job.reject(Error('closed'))}
+      void worker?.terminate()
+    },
     kill: () => worker?.terminate(),
     run(args: Proposal) {
+      if(closed)return Promise.reject(Error('closed'))
       const id = JSON.stringify(args)
       if (pending.has(id)) return pending.get(id)!
       if (pending.size >= 8) return Promise.reject(Error('busy'))

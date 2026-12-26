@@ -9,7 +9,7 @@ const app=require('../server/main.cts').create({key:'mock',dbFile:':memory:',req
   const p=await browser.newPage({reducedMotion:'reduce'})
   p.setDefaultTimeout(4500)
   p.on('dialog',d=>d.accept())
-  await p.route('**/api/cpp/ask',r=>r.fulfill({json:{answer:'Check the loop condition.'}}))
+  await p.route('**/api/cpp/ask',r=>r.fulfill({json:{answer:'Check the loop condition.',ticket:'local'}}))
   await p.route('**/api/cpp/listen',r=>r.fulfill({json:{audio:'AA=='}}))
   await p.addInitScript(()=>{
    window.Audio=class{
@@ -50,6 +50,10 @@ const app=require('../server/main.cts').create({key:'mock',dbFile:':memory:',req
      await p.fill('#question','Why does this loop stop?')
      await p.click('#send')
      await p.click('#readAnswer')
+     await p.keyboard.press('Escape')
+     await p.waitForSelector('#voiceConsent',{state:'hidden'})
+     await p.click('#readAnswer')
+     await p.click('#voiceAccept')
      await p.waitForSelector('#readAnswer[aria-label="Pause Gargi reply"]')
      await p.click('#readAnswer')
      await p.waitForSelector('#readAnswer[aria-label="Resume Gargi reply"]')

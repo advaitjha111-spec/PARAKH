@@ -334,7 +334,7 @@ function dashboard(){
  panel.querySelector('p').textContent=weak?'Revisit step '+weak.viva.step+' from your Viva and explain what changed.':
    unfinished.length?'You started this challenge. '+(suggested.next?'Test the revised code.':'Try another input to expose the bug.'):
    fresh.length?(current&&specs[suggested.i][2]===specs[last][2]?'Use the same technique in a new challenge.':'Try a new '+specs[suggested.i][2].toLowerCase()+' problem.'):'Review the algorithm you practised least recently.'
- panel.querySelector('button').onclick=()=>weak?reviewViva(weak):resume(suggested)
+ panel.querySelector('button').onclick=()=>weak?reviewViva(weak.viva):resume(suggested)
  const row=(parent,title,detail,fn)=>{
   const b=document.createElement('button'),name=document.createElement('strong'),sub=document.createElement('span')
   b.className='studyRow';name.textContent=title;sub.textContent=detail
@@ -355,7 +355,7 @@ function dashboard(){
  }
  function reviewViva(v){
   const r=logbook.find(r=>r.id&&r.id===v.runId&&r.a)
-  if(!r){pick(v.task);$('notice').textContent='This older trace is unavailable. Try the challenge again.';return}
+  if(!r){if(!Number.isInteger(v.task))return;pick(v.task);$('notice').textContent='This older trace is unavailable. Try the challenge again.';return}
   lab(r.i,!!r.second,r.a,r.t)
   if(student){latest.receipt=r.id;refreshTutor()}
   seek(v.step-1)
@@ -1269,20 +1269,7 @@ function setupVoicePractice(current){
    s.stream=stream
    stream.getAudioTracks()[0].onended=()=>fail('Microphone disconnected.')
    status.textContent='Connecting to Gargi…'
-   const processor=new Blob([`class Capture extends AudioWorkletProcessor {
-    constructor(){super();this.pcm=new Int16Array(640);this.i=0}
-    process(inputs){
-     const samples=inputs[0]?.[0]
-     if(samples)for(const sample of samples){
-      this.pcm[this.i++]=Math.round(Math.max(-1,Math.min(1,sample))*32767)
-      if(this.i===this.pcm.length){this.port.postMessage(this.pcm.buffer);this.i=0}
-     }
-     return true
-    }
-   }
-   registerProcessor('capture',Capture)`],{type:'text/javascript'})
-   const url=URL.createObjectURL(processor)
-   try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+   await ctx.audioWorklet.addModule('/capture.js')
    if(live!==s)return
    const response=await labRequest('/api/viva/live',{method:'POST',signal:s.abort.signal,headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:run.id,language:lang.value})})

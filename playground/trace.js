@@ -2,17 +2,40 @@
 function instrument(source,tag){
  const edits=[],manual=[],scopes=[]
  const masked=source.replace(/^\s*#.*$|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gm,(s,pos)=>{
-  const watch=s.match(/^\/\/\s*watch:\s*(\w+(?:\s*,\s*\w+)*)\s*$/)
-  if(watch)manual.push([pos,watch[1].split(/\s*,\s*/)])
+  const watch=s.match(/^\/\/\s*watch:\s*(.*)$/)
+  if(watch){
+   const names=new Set()
+   for(const item of watch[1].split(',')){
+    const m=item.trim().match(/^([A-Za-z_]\w*)(?:\[\s*([A-Za-z_]\w*|\d+)\s*\])?$/)
+    if(!m)throw Error('Use a variable or a simple index, such as // watch: a[i], sum.')
+    names.add(m[1])
+    if(m[2]&&!/^\d+$/.test(m[2]))names.add(m[2])
+   }
+   if(names.size>10)throw Error('Watch up to ten variables at each statement.')
+   manual.push([pos,[...names]])
+  }
   return s.replace(/[^\n]/g,' ')
  })
- function mark(pos,names){
-  if(!names.length||edits.length>=240)return
+ let sites=0
+ function mark(pos,names,condition=''){
+  if(!names.length)return
+  if(++sites>240)throw Error('More than 240 trace sites. Use fewer // watch: comments to select the steps you need.')
   const line=source.slice(0,pos).split('\n').length
   const writes=names.slice(-10).map(n=>'pk_trace::put("'+n+'",'+n+');').join('')
-  edits.push([pos,' if(pk_trace::count<100){++pk_trace::count;std::fprintf(stderr,"'+tag+line+'");'+writes+'std::fprintf(stderr,"|end\\n");} '])
+  edits.push([pos,' if('+condition+'pk_trace::count<100){++pk_trace::count;std::fprintf(stderr,"'+tag+line+'");'+writes+'std::fprintf(stderr,"|end\\n");} '])
  }
- if(manual.length)for(const [pos,names] of manual)mark(pos,names)
+ if(manual.length)for(const [pos,names] of manual){
+  const prefix=masked.slice(0,pos)
+  const branch=prefix.match(/\b(?:if\s*\((?:[^(){};]|\([^(){};]*\))*\)|else\b(?!\s*if\b))\s*([^\s;{}][^;{}]*;)\s*$/)
+  if(branch&&!/^\s*if\b/.test(branch[1])){
+   const left=prefix.lastIndexOf(branch[1])
+   edits.push([left,'{ '])
+   mark(pos,names)
+   edits.push([pos,' } '])
+  }else if(/^\s*else\b/.test(masked.slice(pos))&&!/\}\s*$/.test(prefix)){
+   throw Error('Put braces around the watched if branch so the else stays attached.')
+  }else mark(pos,names)
+ }
  else{
   let start=0,depth=0,init=0
   const vars=()=>[...new Map(scopes.flatMap(s=>[...s]))].filter(([,ready])=>ready).map(([name])=>name)
@@ -45,6 +68,14 @@ function instrument(source,tag){
      const name=item.trim().match(/^\w+/)?.[0]
      if(name)scopes.at(-1).set(name,!!m)
     }
+   }
+   const assigned=s.match(/^([A-Za-z_]\w*)\s*=(?!=)/)
+   if(assigned&&scopes.at(-1).has(assigned[1]))scopes.at(-1).set(assigned[1],true)
+   const input=s.match(/^((?:std::)?cin)(?:\s*>>\s*[A-Za-z_]\w*)+$/)
+   if(input){
+    const names=s.split('>>').slice(1).map(x=>x.trim())
+    mark(i+1,[...new Set([...vars(),...names])],input[1]+' && ')
+    continue
    }
    // Do not split an unbraced if/else or inject into a loop header.
    if(/^(?:if|else)\b/.test(s)&&/^\s*else\b/.test(masked.slice(i+1)))continue
@@ -83,12 +114,18 @@ function showTrace(frames,source){
  const controls=el('trackControls')
  controls.replaceChildren()
  for(const array of arrays){
-  if(!indices.size)break
+  const used=new Set()
+  for(const expr of expressions){
+   for(const m of expr.matchAll(/\b(\w+)\s*\[\s*([^\]]+)\]/g)){
+    if(m[1]===array)for(const name of m[2].match(/[a-zA-Z_]\w*/g)||[])if(indices.has(name))used.add(name)
+   }
+  }
+  if(!used.size)continue
   const label=document.createElement('label'),select=document.createElement('select')
   label.textContent='Track on '+array+' '
   select.add(new Option('Auto','auto'))
   select.add(new Option('Off',''))
-  for(const key of indices)select.add(new Option(key,key))
+  for(const key of used)select.add(new Option(key,key))
   select.onchange=()=>{
    pause()
    if(select.value==='auto')tracked.delete(array)

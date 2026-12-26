@@ -193,3 +193,8 @@ main{grid-template-columns:1fr;height:auto;gap:12px}
 #timeline #play{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding-inline:6px}
 #play::before{content:"";width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 #play[data-running=true]::before{clip-path:none;background:linear-gradient(to right,currentColor 36%,transparent 36% 64%,currentColor 64%)}
+
+#voiceConsent[open]{width:min(390px,92vw);height:auto;max-height:85dvh;padding:22px;overflow:auto}
+#voiceConsent p{overflow-wrap:anywhere;line-height:1.5}
+#voiceConsent .actions{justify-content:flex-end;flex-wrap:wrap}
+#voiceAccept{background:#ff5927;color:#141414}

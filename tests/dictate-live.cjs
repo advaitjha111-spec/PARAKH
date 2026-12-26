@@ -14,9 +14,9 @@ const app=require('../server/main.cts').create({dbFile:':memory:',request:async(
  for(const [purpose,lang,language,text] of [['question','en-IN','English','Why is my array index still zero?'],['viva','hi-IN','Hindi','मैंने पहला मान लिया क्योंकि सभी नंबर नेगेटिव हैं।']]){
   const file=require('node:path').join(require('node:os').tmpdir(),'parakh40-'+purpose+'.wav')
   if(!fs.existsSync(file)){
-   const voice=await post('cpp/listen',JSON.stringify({text,language}),'application/json')
+   const voice=await fetch('https://api.sarvam.ai/text-to-speech',{method:'POST',headers:{'api-subscription-key':process.env.SARVAM_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({text,model:'bulbul:v4-flash',speaker:process.env.SARVAM_SPEAKER||'shubh_enhi_ads',language_code:lang})})
    assert.equal(voice.status,200)
-   fs.writeFileSync(file,Buffer.from((await voice.json()).audio,'base64'))
+   fs.writeFileSync(file,Buffer.from((await voice.json()).audios[0],'base64'))
   }
   const r=await post('speech?purpose='+purpose+'&lang='+lang,fs.readFileSync(file),'audio/wav')
   assert.equal(r.status,200)
@@ -29,12 +29,13 @@ const app=require('../server/main.cts').create({dbFile:':memory:',request:async(
  const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+clip]})
  try{
   const page=await browser.newPage()
-  page.on('dialog',d=>d.accept())
+
   const sent=[]
   page.on('request',r=>{if(r.method()==='POST')sent.push(r.url())})
   await page.goto(new URL('/playground/',base).href)
   await page.click('#askCpp')
   await page.click('#questionMic')
+  await page.click('#voiceAccept')
   await page.waitForSelector('#questionMic[aria-pressed=true]')
   await page.waitForTimeout(2900)
   await page.click('#questionMic')

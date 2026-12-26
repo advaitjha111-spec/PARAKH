@@ -918,13 +918,19 @@ async function verifyForm(e){
  try{
  stage(0,'Checking','busy')
  let seed=crypto.getRandomValues(new Uint32Array(1))[0]
- const set=generateSet(i,d,seed)
+ let set=generateSet(i,d,seed)
  await pauseGen();if(token!==serial)return
  stage(0,set.pool.length+' valid');stage(idx=1,'Testing','busy')
  let result=verify(i,d,seed)
  if(connected){
  const remote=await api('generate',{topic:tasks[i],mode:d,seed})
  if(serial!==token)return
+ if(remote.seed===((seed+1)>>>0)){
+  seed=remote.seed
+  set=generateSet(i,d,seed)
+  result=verify(i,d,seed)
+  stage(0,set.pool.length+' valid')
+ }
  if(remote.task!==i||remote.checked!==result.checked||remote.revision!==REVISION||remote.seed!==seed||JSON.stringify(remote.samples)!==JSON.stringify(result.samples))throw Error('The two checks disagree. Try generating another challenge.')
  }
  await pauseGen();if(token!==serial)return

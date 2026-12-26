@@ -19,6 +19,12 @@
 <section class="output"><div class="bar"><h2>Result</h2><button id="reopen" hidden>Replay ↗</button><button class="assist" id="readResult" hidden disabled>Listen</button><button id="haltOutput" hidden>Stop</button><output id="state" role="status">Ready</output></div><pre id="result" tabindex="0"></pre></section>
 </div>
 </main>
+<dialog id="voiceConsent" aria-labelledby="voiceTitle" aria-describedby="voicePrompt">
+ <form method="dialog">
+  <h2 id="voiceTitle">Voice controls</h2><p id="voicePrompt"></p>
+  <div class="actions"><button value="cancel" autofocus>Cancel</button><button id="voiceAccept" value="yes">Continue</button></div>
+ </form>
+</dialog>
 <dialog id="helper" aria-labelledby="helperTitle">
 <div class="bar"><h2 id="helperTitle">Ask Gargi</h2><button id="dismiss">Close</button></div>
 <p>Send shares your program, input, prediction, result and up to three recent exchanges with Sarvam. Remove private information first. Gargi can make mistakes.</p>

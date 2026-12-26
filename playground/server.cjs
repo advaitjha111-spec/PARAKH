@@ -24,7 +24,7 @@ function serve(route,res){
 }
 const server=http.createServer((req,res)=>{
  if(req.method!=='GET'||req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(404);res.end();return}
- serve(req.url,res)
+ serve(req.url.split('?')[0],res)
 })
 if(require.main===module)server.listen(4174,'127.0.0.1',()=>console.log('Open http://127.0.0.1:4174/'))
 module.exports=server

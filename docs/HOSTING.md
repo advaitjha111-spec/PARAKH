@@ -36,3 +36,11 @@ Render reserves provider calls in the quota database. Local hosting can use SQLi
 ## Verification
 
 Run `npm run test:backend`. The hosted tests simulate proxy headers over local HTTP, use disposable SQLite files and a mock provider, and verify that a one-call quota remains exhausted after restarting the server. No production TLS endpoint has been tested.
+
+## Voice practice and request limits
+
+[Voice Agents setup](VOICE-AGENTS.md) is optional. It needs a server that supports WebSocket upgrades. Microphone capture runs in a same-origin AudioWorklet. Serve /capture.js as JavaScript. The static demo cannot issue voice tickets.
+
+The hosted server admits up to ten Sarvam actions per session and thirty per process in a one-minute window. Retries, verification and translation calls made within an action also consume slots. Invalid requests may use an admission slot before the provider is called. The shared daily allowance is separate. One worksheet extraction counts as one job, including up to fourteen status checks and a result fetch. A live audio call counts once when started. Check the provider dashboard for actual charges.
+
+Render installs development dependencies for the TypeScript check and prunes them before startup. The optional sign-in and voice settings stay private in the service dashboard. The manual deployment workflow depends on the Windows review and a Linux API check.

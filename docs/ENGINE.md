@@ -63,3 +63,11 @@ For a targeted run add "target":5 to the JSON. GET health to obtain a 30-day Htt
 - outbox(id, event_type, aggregate_id, created_at, delivered_at)
 
 Use foreign keys, tenant ownership checks, an index on learner and descending creation time and optimistic concurrency on progress. Archive algorithm versions for replay. Test migration and rollback against a disposable copy.
+
+## Browser C++ and live Viva
+
+The thirteen guided challenges supply server-verifiable traces. [Voice practice](VOICE-AGENTS.md) derives its questions from a saved failed run. It does not award a grade or alter the solved count.
+
+C++ runs separately in the browser. Its snapshots and output are student-provided observations, never evidence for an official score. A manual `// watch: a[i], best` records the array, index and best at a statement. Initialize the whole array first. The tracer does not evaluate arbitrary index expressions or prove that memory was initialized. Wrap complex branches in braces. Each trace supports up to 240 instrumentation sites, 100 recorded steps, ten variables per site and the first sixteen elements of an array.
+
+C++ playback accepts a server-issued reply ticket, a trace description in the engine's numeric grammar, or a known run status with numeric output. Free-form program text is not read aloud. Tickets expire after fifteen minutes or earlier if the shared 256-entry cache fills or the process restarts. A failed Hindi translation leaves the English reply available.

@@ -4,10 +4,14 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci --include=dev --ignore-scripts && npm run typecheck
+    buildCommand: npm ci --include=dev --ignore-scripts && npm run typecheck && npm prune --omit=dev --ignore-scripts
     startCommand: npm run start:hosted
     healthCheckPath: /readyz
     autoDeployTrigger: "off"
+    # Optional private settings in the Render dashboard:
+    # GOOGLE_CLIENT_ID + DATABASE_URL enable accounts. Guests need neither.
+    # SARVAM_VOICE_API_KEY, SARVAM_VOICE_ORG_ID, SARVAM_VOICE_WORKSPACE_ID,
+    # SARVAM_VOICE_APP_ID enable conversational practice. See docs/VOICE-AGENTS.md.
     envVars:
       - key: NODE_VERSION
         value: "24.24.0"

@@ -150,7 +150,7 @@ function create({
       if (hosting && req.method === 'POST' && !owner)
         return json(401, { error: 'Reload to start a session' })
       if (req.method === 'GET') {
-        if (route === '/api/health') return json(200, { voice: !!key, version: 2,...(accounts?{google:true,student:student?await accounts.restore(student):null}:{}) })
+        if (route === '/api/health') return json(200, { voice: !!key, version: 2, traceLanguages: engine.translationLanguages,...(accounts?{google:true,student:student?await accounts.restore(student):null}:{}) })
         if(route==='/api/auth/challenge'&&accounts&&owner&&!student)return json(200,accounts.challenge(owner))
         if (route.startsWith('/api/history/')) {
           const row = db
@@ -299,7 +299,9 @@ function create({
         let source: string | null = null
         const selection = trace && typeof trace === 'object' ? trace as Input : null
         const runId = selection ? selection.id : report
-        if (typeof runId === 'string') {
+        if (typeof b.cppStep === 'string' && b.cppStep.trim() && b.cppStep.length <= 400) {
+          source = b.cppStep
+        } else if (typeof runId === 'string') {
           const row = db.prepare('SELECT body, revealed FROM attempt WHERE id=? AND owner=? AND revision=?')
             .get(runId, owner, engine.REVISION)
           if (row && typeof row.body === 'string') {
@@ -320,7 +322,20 @@ function create({
           source = engine.readChallenge(task)
         else if (typeof replyId === 'string') source = tutor.replay(owner, replyId)
         if (!source) return json(422, { error: 'Choose a valid lesson or recent run' })
-        const text = await translate(source, target, provider, typeof replyId !== 'string')
+        let text: string
+        if (typeof b.cppStep === 'string') {
+          // Keep variable names and signed values intact through translation.
+          const tokens: string[] = []
+          const sentence = source.replace(/\x60[A-Za-z_]\w*\x60|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, value =>
+            String(9000 + tokens.push(value.replaceAll('`',''))))
+          const translated = await translate(sentence, target, provider, true)
+          let next = 0
+          text = translated.replace(/\d+/g, id => {
+            if (Number(id) !== 9001 + next) throw Error('translation')
+            return tokens[next++]
+          })
+          if (next !== tokens.length) throw Error('translation')
+        } else text = await translate(source, target, provider, typeof replyId !== 'string')
         const ticket = randomUUID()
         for (const [id,item] of readings) if (item.expires <= Date.now()) readings.delete(id)
         if (readings.size >= 256) readings.delete(readings.keys().next().value!)

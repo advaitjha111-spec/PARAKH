@@ -72,6 +72,7 @@ function showTrace(frames,source){
  const lines=source.split('\n')
  if(!frames.length)return finish('No snapshots','No watched location ran. Add // watch: x after a statement where x has a value.')
  let index=0,clock
+ const expressions=source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"/g,s=>s.replace(/[^\n]/g,' ')).split('\n')
  const tracked=new Map(),arrays=new Set(),indices=new Set()
  for(const frame of frames){
   for(const [key,v=''] of frame.values){
@@ -85,11 +86,13 @@ function showTrace(frames,source){
   if(!indices.size)break
   const label=document.createElement('label'),select=document.createElement('select')
   label.textContent='Track on '+array+' '
-  select.add(new Option('Choose an index',''))
+  select.add(new Option('Auto','auto'))
+  select.add(new Option('Off',''))
   for(const key of indices)select.add(new Option(key,key))
   select.onchange=()=>{
    pause()
-   tracked.set(array,select.value)
+   if(select.value==='auto')tracked.delete(array)
+   else tracked.set(array,select.value)
    draw(index)
   }
   label.append(select)
@@ -104,6 +107,17 @@ function showTrace(frames,source){
   el('statement').textContent=lines[line-1]?.trim()
   const changes=[]
   const list=el('watches')
+  const focus=[]
+  const scalars=new Map(values)
+  const statement=expressions[line-1]||''
+  const accesses=Array.from(statement.matchAll(/\b(\w+)\s*\[\s*(\w+)\s*\]/g))
+  // Show the operands of a simple midpoint expression only if the recorded values agree.
+  const bounds=new Map()
+  for(const match of expressions.slice(0,line).join('\n').matchAll(/\b(\w+)\s*=\s*\(\s*(\w+)\s*\+\s*(\w+)\s*\)\s*(?:\/\s*2|>>\s*1)\s*;/g)){
+   const [,middle,left,right]=match
+   const [lo,mid,hi]=[left,middle,right].map(key=>Number(scalars.get(key)))
+   if([lo,mid,hi].every(Number.isSafeInteger)&&lo<=mid&&mid<=hi&&Math.floor((lo+hi)/2)===mid)bounds.set(middle,[left,right])
+  }
   const priorPositions=new Map(Array.from(list.querySelectorAll('.movingIndex'),marker=>[marker.dataset.array,marker.getBoundingClientRect()]))
   list.replaceChildren()
   if(!values.length)list.textContent='Use numbers, numeric arrays or vectors here.'
@@ -113,9 +127,10 @@ function showTrace(frames,source){
    row.append(label)
    const split=v=>v?.replace(/^\[|\]$/g,'').split(',')
    const old=split(prev.get(name))
-   const pointer=tracked.get(name)
-   const current=pointer&&new Map(values).get(pointer)
-   const target=pointer&&/^-?\d+$/.test(current)?Number(current):-1
+   const inferred=accesses.filter(m=>m[1]===name&&indices.has(m[2])).map(m=>m[2])
+   const pointer=tracked.has(name)?tracked.get(name):inferred[0]
+   const keys=tracked.has(name)?[pointer]:[...new Set([...inferred,...(bounds.get(pointer)||[])])]
+   const current=pointer&&scalars.get(pointer)
    if(pointer)row.className='trackedArray'
    split(val).forEach((x,k)=>{
     const cell=document.createElement('span')
@@ -124,13 +139,19 @@ function showTrace(frames,source){
      const sub=document.createElement('small')
      sub.textContent='['+k+']'
      cell.append(sub)
-     if(pointer&&target===k){
-      cell.classList.add('atIndex')
+     const here=keys.filter(key=>key&&scalars.get(key)===String(k))
+     if(here.length){
+      cell.classList.add(here.includes(pointer)?'atIndex':'boundIndex')
       const marker=document.createElement('b')
       marker.className='movingIndex'
-      marker.dataset.array=name
-      marker.textContent=pointer
-      marker.title=pointer+' = '+k
+      marker.dataset.array=name+':'+here[0]
+      if(here.includes(pointer)){
+       const ends=bounds.get(pointer)
+       if(ends)focus.push('The midpoint of indices '+scalars.get(ends[0])+' and '+scalars.get(ends[1])+' is '+k+'.')
+       focus.push('At index '+k+', the value is '+x+'.')
+      }
+      marker.textContent=here.join(' · ')
+      marker.title=here.join(' = ')+' = '+k
       cell.append(marker)
      }
     }
@@ -143,7 +164,7 @@ function showTrace(frames,source){
     }
     row.append(cell)
    })
-   if(pointer&&!row.querySelector('.movingIndex')){
+   if(pointer&&!row.querySelector('.atIndex')){
     const msg=document.createElement('small')
     msg.textContent=current==null?pointer+' is out of scope':pointer+' = '+current+' is outside the displayed cells'
     row.append(msg)
@@ -160,6 +181,10 @@ function showTrace(frames,source){
     if(dx||dy)marker.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:310,easing:'cubic-bezier(.2,.8,.2,1)'})
    }
   }
+  const summary=describeStep(values,prev,focus)
+  el('stepSummary').textContent=summary.replaceAll('`','')
+  modal.dataset.summary=summary
+  modal.dispatchEvent(new Event('stepchange'))
   el('before').disabled=i===0
   el('after').disabled=i===frames.length-1
   if(el('after').disabled)pause()
@@ -172,6 +197,7 @@ function showTrace(frames,source){
   }}))
  }
  modal.onclose=pause
+ modal.onpauseTrace=pause
  el('reopen').hidden=false
  el('reopen').onclick=()=>modal.showModal()
  seek.max=frames.length-1
@@ -181,6 +207,7 @@ function showTrace(frames,source){
  play.disabled=frames.length<2
  play.onclick=()=>{
   if(clock)return pause()
+  modal.dispatchEvent(new Event('stepchange'))
   if(index===frames.length-1)draw(0)
   play.textContent='Pause'
   clock=setInterval(()=>draw(index+1),850)
@@ -189,4 +216,30 @@ function showTrace(frames,source){
 
  draw(0)
  modal.showModal()
+}
+
+function describeStep(values,previous,focus){
+ const changed=[],present=[]
+ for(const [key,value=''] of values){
+  const name='`'+key+'`'
+  const old=previous.get(key)
+  if(value.startsWith('[')){
+   const before=old?.slice(1,-1).split(',')
+   const cells=value.slice(1,-1).split(',').filter(x=>x&&x!=='...')
+   cells.forEach((x,k)=>{
+    if(before && before[k]!==x)changed.push('At index '+k+', '+name+' now holds '+x+'.')
+   })
+   present.push(name+' shows '+cells.length+' values.')
+  }else if(old!==undefined && old!==value){
+   changed.push(name+' changed from '+old+' to '+value+'.')
+  }else if(old===undefined)present.unshift(name+' is '+value+'.')
+ }
+ const facts=focus.length>=2 ? focus : [...focus,...changed,...present]
+ if(!facts.length)return values.length?'The displayed values stayed the same.':'No numeric values were recorded here.'
+ const parts=[]
+ for(const fact of facts.slice(0,4)){
+  if(parts.join(' ').length+fact.length>=398)break
+  parts.push(fact)
+ }
+ return parts.join(' ')||'Inspect the recorded values for this step.'
 }

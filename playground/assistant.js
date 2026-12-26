@@ -7,6 +7,7 @@
   const health=await (await fetch('/api/health')).json()
   if(!health.voice)return
   session=health.student?.session||'guest'
+  if(health.traceLanguages)setupStepVoice(health.traceLanguages,api)
  }catch{return}
  let snapshot=null
  let previous='',epoch=0,cleanup=()=>{},answerLanguage='English'
@@ -63,9 +64,9 @@
  window.addEventListener('cppsnapshot',e=>openTutor(e.detail))
  el('dismiss').onclick=()=>dialog.close()
  dialog.onclose=()=>{stopAll();el('askStatus').textContent=''}
- async function api(route,body){
+ async function api(route,body,signal){
   const binary=body instanceof Blob
-  const r=await fetch('/api/'+route,{method:'POST',headers:{'X-Parakh-Session':session,'Content-Type':binary?body.type:'application/json'},body:binary?body:JSON.stringify(body)})
+  const r=await fetch('/api/'+route,{signal,method:'POST',headers:{'X-Parakh-Session':session,'Content-Type':binary?body.type:'application/json'},body:binary?body:JSON.stringify(body)})
   if(!r.ok)throw Error(r.status===429?'Request limit reached. Try again later.':r.status===409?'Account changed. Reload this page.':'Could not complete the request. Please try again.')
   return r.json()
  }
@@ -192,3 +193,77 @@
   }
  }
 })()
+
+function setupStepVoice(languages,api){
+ const modal=el('timeline'),language=el('stepLanguage'),button=el('stepListen')
+ const stop=el('stepStop'),caption=el('stepCaption'),cache=new Map()
+ for(const [id,name] of Object.entries(languages))language.add(new Option(name,id))
+ el('stepSpeech').hidden=false
+ let player,request
+ function cancel(){
+  request?.abort()
+  request=null
+  if(player){player.onended=null;player.onerror=null;player.pause();URL.revokeObjectURL(player.src);player=null}
+  caption.textContent=''
+  button.disabled=false
+  button.textContent='Listen to step'
+  stop.hidden=true
+ }
+ modal.addEventListener('stepchange',cancel)
+ modal.addEventListener('close',cancel)
+ window.addEventListener('cppchange',()=>{cancel();cache.clear()})
+ window.addEventListener('pagehide',cancel)
+ el('askSnapshot').addEventListener('click',cancel)
+ language.onchange=cancel
+ stop.onclick=cancel
+ button.onclick=async()=>{
+  modal.onpauseTrace()
+  if(player&&!player.paused){
+   player.pause()
+   button.textContent='Resume'
+   return
+  }
+  const target=language.value,cppStep=modal.dataset.summary
+  const key=JSON.stringify([target,cppStep])
+  const controller=request=new AbortController()
+  const {signal}=controller
+  stop.hidden=false
+  button.disabled=true
+  try{
+   if(!player){
+    let item=cache.get(key)
+    if(!item){
+     caption.textContent='Preparing audio…'
+     let text=cppStep.replaceAll('`',''),clip
+     if(target==='en-IN')clip=await api('cpp/listen',{text,language:'English'},signal)
+     else{
+      const result=await api('translate',{cppStep,target},signal)
+      if(signal.aborted)return
+      text=result.text
+      caption.textContent=text
+      clip=await api('narrate',{ticket:result.ticket},signal)
+     }
+     if(signal.aborted)return
+     item={text,audio:clip.audio}
+     if(cache.size>=8)cache.delete(cache.keys().next().value)
+     cache.set(key,item)
+    }
+    caption.lang=target
+    caption.textContent=item.text
+    const bytes=Uint8Array.from(atob(item.audio),c=>c.charCodeAt(0))
+    player=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})))
+    player.onended=()=>{URL.revokeObjectURL(player.src);player=null;button.textContent='Replay voice';stop.hidden=true}
+    player.onerror=()=>{cancel();caption.textContent='Audio unavailable. Try again.'}
+   }
+   await player.play()
+   if(!signal.aborted){button.disabled=false;button.textContent='Pause voice'}
+  }catch(e){
+   if(signal.aborted)return
+   const ready=player
+   if(!ready)cancel()
+   button.disabled=false
+   button.textContent=ready?'Play voice':'Listen to step'
+   caption.textContent=ready?'Select Play voice to start audio.':e.message
+  }
+ }
+}

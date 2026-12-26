@@ -567,8 +567,11 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 #scanClose{font-size:26px;width:44px;height:44px}
 #worksheet button:disabled{opacity:.5}
 #scanStatus{color:var(--warm-label)}
-#desk .runActions{display:flex;gap:9px;flex-shrink:0;align-items:stretch}
-#desk #photoInput:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #77675d;border-radius:40px;padding:0 13px;color:var(--paper);font-size:14px;font-weight:600;white-space:nowrap}
+#desk .runActions{display:flex;gap:10px;flex-shrink:0;align-items:center}
+#desk .runActions button{height:40px;line-height:1;margin:0;box-sizing:border-box}
+#desk .runActions button.pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px;white-space:nowrap;padding:0 16px;min-width:116px;border-radius:12px}
+#desk .runActions svg{display:block;flex-shrink:0}
+#desk #photoInput:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #645f59;border-radius:12px;padding:0 13px;color:var(--paper);font-size:14px;font-weight:600;white-space:nowrap}
 #desk #photoInput svg{color:var(--warm-label)}
 #desk #photoInput:hover{border-color:var(--warm-label);background:#35251f}
 @media(max-width:900px){
@@ -577,3 +580,26 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
  #desk .runActions button{min-height:44px}
 }
 @media(max-width:360px){#desk #photoInput:not([hidden]){padding:0 9px;font-size:13px}}
+
+#desk #openViva{color:#ff895f;font-weight:700}
+#viva{width:min(540px,94vw);max-height:90dvh;overflow:auto;overflow-wrap:anywhere;background:#1b1b1b;color:#f5f1e8;padding:clamp(16px,4vw,28px);border:1px solid #494641;border-radius:22px}
+#viva::backdrop{background:#000a}
+#viva small{white-space:pre-wrap;text-transform:none}
+#vivaTrace{white-space:pre-wrap;max-height:25dvh;overflow:auto;font:14px/1.5 monospace;color:#e8e4dc}
+#viva summary{cursor:pointer;margin:12px 0;font-weight:650;line-height:1.4}
+#viva details+ b{display:block;margin-top:12px}
+#viva header{position:sticky;top:0;z-index:2;background:#1b1b1b;display:flex;align-items:center;justify-content:space-between;color:#ff885b}
+#viva #exitViva{font-size:26px;width:40px;height:40px}
+#viva h2{font-size:28px;margin:6px 0}
+#viva p,#viva label,#vivaHistory strong{font-size:16px;line-height:1.45;margin:10px 0;white-space:pre-wrap}
+#viva #vivaRun,#viva small{display:block;background:#292826;color:#efe6d8;padding:10px 12px;border-radius:10px;font:14px/1.5 monospace}
+#viva .vFine,#vivaStatus{color:#c4bfb7;font-size:14px}
+#viva select{color:inherit;background:#262523;border:1px solid #64615c;border-radius:10px;padding:8px}
+#viva b{color:#ff966c}
+#viva label,#vivaHistory strong{display:block;font-weight:650}
+#viva textarea{width:100%;min-width:0;background:#101010;color:inherit;border:1px solid #65615b;padding:12px 46px 12px 12px;resize:vertical;line-height:1.45;font-family:inherit;font-size:16px;border-radius:12px}
+#vivaMic{position:absolute;top:4px;right:4px;width:40px;height:40px;color:#ff885b}
+#vivaMic svg{width:22px;height:22px}
+#vivaMic[aria-pressed=true]{background:#ff5925;color:#111;border-radius:50%}
+#vivaSend{width:100%;justify-content:center}
+#viva button:disabled{opacity:.6}

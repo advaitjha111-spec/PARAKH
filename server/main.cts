@@ -72,6 +72,7 @@ function create({
   }
   const { translate } = require('./mayura.cts') as {translate: import('./mayura.cts').Translate}
   const readings = new Map<string,{ owner: string; text: string; target: string; expires: number }>()
+  const viva=(require('./viva.cts') as {createViva:import('./viva.cts').VivaFactory}).createViva(db,provider)
   const tutor: Tutor = require('./tutor.cjs')(db, provider, definitions)
   const files: Record<string, string> = {
     '/engine.js': 'text/javascript',
@@ -89,6 +90,21 @@ function create({
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Request-ID', randomUUID())
     function json(code: number, data: unknown) {
+      if(req.method==='GET' && req.headers.accept?.includes('text/html') &&
+         !req.url?.startsWith('/api/') && req.url?.split('?')[0]!=='/readyz' &&
+         (code===404 || code>=500)){
+        const missing=code===404
+        const title=missing?'Page not found':'The Lab is unavailable'
+        res.writeHead(code,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+          'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"})
+        res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>${title} · PARAKH</title><style>body{margin:0;background:#151515;color:#faf6eb;font:18px/1.5 system-ui;display:grid;min-height:100vh;place-items:center}
+          main{max-width:32rem;padding:24px}strong{color:#ff7646}h1{line-height:1.1;letter-spacing:-.04em}a{color:inherit;display:inline-block;padding:12px;margin:8px 8px 0 0}
+          a:first-of-type{background:#ff5925;color:#111;border-radius:12px;font-weight:bold;text-decoration:none}</style>
+          <main><strong>PARAKH / ${code}</strong><h1>${title}</h1><p>${missing?'Check the address or choose a challenge to continue.':'Please try again shortly. Your browser history is still available.'}</p>
+          <a href="/lab">Open Lab</a><a href="/">Back home</a></main></html>`)
+        return
+      }
       res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       res.end(JSON.stringify(data))
     }
@@ -280,6 +296,7 @@ function create({
         return json(200, { target, text, ticket, original: source })
       }
       if (route === '/api/suggestions') return await tutor.ask(owner, b, json, true)
+      if (route === '/api/viva') return await viva(owner,b,json)
       if (route === '/api/tutor') return await tutor.ask(owner, b, json)
       if (mic) {
         if (!['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'].includes(mime) || !bytes)

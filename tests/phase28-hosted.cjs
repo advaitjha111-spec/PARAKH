@@ -46,7 +46,7 @@ async function check(browser,phone){
   await p.waitForSelector('.labTools .textReader')
   await p.fill('#values',phone?'2, 5, 9':'1, 5, 5, 5, 12')
   await p.fill('#goal','5')
-  const r=await api('runs','.controls button')
+  const r=await api('runs','.controls button[type=submit]')
   assert.equal(r.fail,!phone)
   await p.waitForSelector('#askStep')
   await click('#gargiToggle')

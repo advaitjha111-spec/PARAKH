@@ -27,7 +27,7 @@ const server=create({dbFile:':memory:'})
      await p.click('#translateBrief')
     }else{
      await p.fill('#values',kind==='hint'?'2, 5, 8':'2, 5, 5, 5, 8')
-     await p.click('.controls button')
+     await p.click('.controls button[type=submit]')
      await p.waitForSelector('#askStep')
      if(kind==='step'){await p.click('#translateBrief')}
      else if(kind==='hint'){await p.click('#nextAction');await p.click('#translateHint')}

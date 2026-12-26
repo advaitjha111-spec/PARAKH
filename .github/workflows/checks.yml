@@ -1,0 +1,40 @@
+name: PARAKH checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the tested main commit to Render
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --include=dev --ignore-scripts
+      - run: npm run review
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: render-production
+    steps:
+      - name: Request deployment of the tested commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "Configure RENDER_DEPLOY_HOOK in production first."; exit 1; }
+          curl --silent --show-error --fail --max-time 30 --output /dev/null --request POST --url-query "ref=$GITHUB_SHA" "$HOOK"

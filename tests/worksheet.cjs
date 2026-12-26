@@ -40,7 +40,7 @@ const server=hosted?null:create({dbFile:':memory:',key:live?process.env.SARVAM_A
    await p.setViewportSize({width,height:615})
    const box=await p.locator('#photoInput').boundingBox()
    const run=await p.locator('.controls button[type=submit]').boundingBox()
-   assert(box.y===run.y&&box.x>=run.x+run.width&&box.x+box.width<=width&&box.y+box.height<615,'Scan placement '+width)
+   assert(box.y===run.y&&run.x>=box.x+box.width&&run.x+run.width<=width&&box.height===run.height&&box.y+box.height<615,'Scan placement '+width)
    if(process.env.SCAN_SHOTS)await p.screenshot({path:process.env.SCAN_SHOTS+'/top'+width+'.jpg',clip:{x:0,y:0,width,height:420}})
   }
   if(!hosted)assert.equal((await p.request.post(root+'/api/worksheet',{data:{}})).status(),415)
@@ -79,7 +79,7 @@ const server=hosted?null:create({dbFile:':memory:',key:live?process.env.SARVAM_A
   assert.equal(await p.inputValue('#values'),'-12, -2, -2, 8, 20')
   assert.equal(await p.inputValue('#goal'),'-2')
   assert(await p.isHidden('#report'))
-  await p.click('.controls button')
+  await p.click('.controls button[type=submit]')
   await p.waitForSelector('#askStep')
   assert.equal(await p.innerText('#expected'),'1')
   assert.equal(await p.innerText('#actual'),'2')

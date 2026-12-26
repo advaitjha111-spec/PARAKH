@@ -167,6 +167,8 @@ async function suggestQuestions(){
  }finally{if(version===suggestionVersion)$('suggest').disabled=false}
 }
 function resetTutor(){
+ if($('viva').open)$('viva').close()
+ $('openViva').hidden=true
  suggestionCache.clear()
  clearSuggestions()
  $('askStep').hidden=true
@@ -176,6 +178,7 @@ function resetTutor(){
 }
 function refreshTutor(){
  const saved=provider&&latest?.receipt&&!$('report').hidden
+ $('openViva').hidden=!(saved&&latest.fail)
  $('askStep').hidden=!saved
  $('suggest').hidden=!saved||tutorBusy
  $('questionMic').disabled=$('question').disabled=$('sendQuestion').disabled=tutorBusy||!saved
@@ -316,8 +319,8 @@ async function api(path,body,type='application/json'){
  return r.json()
 }
 async function voice(field){
- const topic=field==='custom',ask=field==='question',input=$(field)
- const msg=$(topic?'genError':ask?'tutorStatus':'gargiStatus'),button=$(topic?'topicMic':ask?'questionMic':'talk')
+ const viva=field==='vivaAnswer',topic=field==='custom',ask=field==='question',input=$(field)
+ const msg=$(viva?'vivaStatus':topic?'genError':ask?'tutorStatus':'gargiStatus'),button=$(viva?'vivaMic':topic?'topicMic':ask?'questionMic':'talk')
  const original=button.title
  if(recording){recording();return}
  if(busyMic)return
@@ -326,7 +329,7 @@ async function voice(field){
  cancelMedia()
  if(ask)clearSuggestions()
  const draft=input.value
- const lang=ask?($('answerLanguage').value==='English'?'en-IN':'hi-IN'):$('locale').value
+ const lang=ask||viva?($(viva?'vivaLang':'answerLanguage').value==='English'?'en-IN':'hi-IN'):$('locale').value
  busyMic=true;const epoch=mediaEpoch
  function progress(note){
   activeMic={status:msg,note}
@@ -354,7 +357,8 @@ async function voice(field){
   if(!r.transcript?.trim()||r.transcript.length>input.maxLength){msg.textContent='Try a shorter recording or type directly.';return}
   msg.textContent=''
   input.value=r.transcript
-  if(topic)topicChanged()
+  if(viva){input.focus();msg.textContent='Check the transcript before sending.'}
+  else if(topic)topicChanged()
   else if(ask){clearSuggestions();input.focus();msg.textContent='Review your question before sending.'}
   else{previewGargi();msg.textContent='Check each number. Say "comma" between numbers or edit the text.'}
  }
@@ -583,6 +587,7 @@ function boot(){
  for(const id of ['translateBrief','translateReport','translateGuide'])attachReader($(id))
  $('closeTranslation').onclick=()=>$('translation').close()
  setupGargi()
+ setupViva()
  setupWorksheet()
  ready=true
  if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;$('photoInput').hidden=!provider;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{})
@@ -703,5 +708,94 @@ function setupWorksheet(){
   $('values').value=values.join(', ')
   if(!$('goal').disabled)$('goal').value=goal
   dirty();dialog.close();$('values').focus()
+ }
+}
+
+function setupViva(){
+ const dialog=$('viva'),status=$('vivaStatus'),send=$('vivaSend'),answer=$('vivaAnswer')
+ const history=$('vivaHistory'),entry=$('vivaEntry'),lang=$('vivaLang'),mic=$('vivaMic')
+ let session
+ mic.innerHTML=$('questionMic').innerHTML
+ mic.onclick=()=>voice('vivaAnswer')
+ $('exitViva').onclick=()=>dialog.close()
+ dialog.onclose=()=>{session=null;cancelMedia();history.replaceChildren();answer.value=''}
+ function line(tag,text){
+  const el=document.createElement(tag)
+  el.textContent=text
+  history.append(el)
+ }
+ $('openViva').onclick=()=>{
+  if(!latest?.receipt||!latest.fail||$('report').hidden)return
+  stop();closeVoice()
+  session={id:latest.receipt}
+  $('vivaTitle').textContent=tasks[task]
+  $('vivaRun').textContent='Expected '+latest.want+'   /   Returned '+latest.got
+  $('vivaEvidence').open=false
+  const goal=usesTarget.includes(task)?' · Target '+latest.t:''
+  $('vivaTrace').textContent='['+latest.a.join(', ')+']'+goal+'\n\n'+latest.bug.frames.map((f,i)=>
+   (i+1)+'. '+f.msg+'\n'+JSON.stringify(f.v)).join('\n')
+  $('vivaIntro').hidden=false
+  lang.value=$('answerLanguage').value
+  entry.hidden=true
+  history.replaceChildren()
+  send.textContent='Start viva ↗'
+  send.disabled=lang.disabled=false
+  status.textContent=''
+  dialog.showModal()
+ }
+ $('vivaForm').onsubmit=async e=>{
+  e.preventDefault()
+  const s=session
+  if(!s||send.disabled)return
+  if(s.done){dialog.close();return}
+  if(busyMic){status.textContent='Finish recording and check your answer first.';return}
+  const text=answer.value.trim()
+  if(s.ticket&&!text){answer.focus();return}
+  send.disabled=lang.disabled=mic.disabled=answer.disabled=true
+  status.textContent=s.ticket?'Checking your answer against this run…':'Reading the trace…'
+  try{
+   const response=await fetch('/api/viva',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:s.id,language:lang.value,...(s.ticket?{ticket:s.ticket,answer:text}:{})})})
+   const result=await response.json()
+   if(s!==session||!dialog.open)return
+   if(!response.ok){
+    if(response.status===410){s.done=true;send.textContent='Return to Lab';status.textContent='This viva expired. Reopen it to start again.'}
+    else status.textContent=response.status===429?'Please wait a minute before retrying.':'Gargi could not check this turn. Try again.'
+    return
+   }
+   status.textContent=''
+   if(result.assessment){
+    const a=result.assessment
+    const details=document.createElement('details'),summary=document.createElement('summary'),reply=document.createElement('p')
+    summary.textContent=$('vivaPrompt').textContent
+    reply.textContent=text
+    details.append(summary,reply)
+    history.append(details)
+    line('b',({supported:'Well explained',partial:'Partly explained',retry:'Revisit the trace',unconfirmed:'Could not verify · Compare your answer with this step'})[a.level])
+    if(a.feedback)line('p',a.feedback)
+    const values=Object.entries(a.state).map(([name,value])=>name+' = '+JSON.stringify(value)).join('   ')
+    line('small','Step '+a.step+' · '+a.note+(values?'\n'+values:''))
+   }
+   $('vivaEvidence').open=false
+   $('vivaIntro').hidden=true
+   s.ticket=result.ticket
+   s.done=!!result.done
+   answer.value=''
+   entry.hidden=s.done
+   if(s.done){
+    $('vivaTitle').textContent='Viva complete'
+    send.textContent='Return to Lab'
+   }else{
+    $('vivaPrompt').textContent=(result.assessment?'2 / 2 · ':'1 / 2 · ')+result.question
+    send.textContent=result.assessment?'Finish viva ↗':'Send answer ↗'
+   }
+   requestAnimationFrame(()=>{
+    if(s!==session)return
+    ;(s.done?send:answer).focus({preventScroll:true})
+    if(s.done)dialog.scrollTop=0
+    else dialog.scrollTop=dialog.scrollHeight
+   })
+  }catch{if(s===session)status.textContent='Connection interrupted. Try again.'}
+  finally{if(s===session)send.disabled=lang.disabled=mic.disabled=answer.disabled=false}
  }
 }

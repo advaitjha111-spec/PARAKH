@@ -33,7 +33,7 @@ async function check(browser,width,height){
   await page.fill('#values','2, 5, 5, 5, 8')
   await page.fill('#goal','5')
   const saved=page.waitForResponse(r=>r.url()===origin+'/api/runs'&&r.request().method()==='POST')
-  await click('.controls button')
+  await click('.controls button[type=submit]')
   const result=await saved
   assert.equal(result.status(),200)
   const run=await result.json()

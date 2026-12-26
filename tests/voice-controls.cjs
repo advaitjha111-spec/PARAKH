@@ -56,7 +56,7 @@ const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',
   await page.click('#gargiToggle')
   await mic('#talk','#said')
   await page.click('#applyCase')
-  await page.click('.controls button')
+  await page.click('.controls button[type=submit]')
   await page.waitForSelector('#askStep')
   await page.click('#gargiToggle')
   transcript='Which index did we just check?'

@@ -148,7 +148,23 @@ Speech and translation need the connected app. The offline version still runs th
 | Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
 | C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
 
+GitHub Actions runs `npm run review` on pull requests and pushes to main. To enable manual delivery, store the [Render deploy hook](https://render.com/docs/deploy-hooks) in the GitHub production environment as `RENDER_DEPLOY_HOOK`. Run **PARAKH checks** on main with deploy selected. A passing job requests the tested commit. Verify deployment in Render and run `npm run test:deployed` afterward. Pull requests never deploy.
+
 [Deploy a connected demo on Render](https://render.com/deploy?repo=https://github.com/advaitjha111-spec/PARAKH) · [Free plan limits and setup](docs/HOSTING.md)
+
+## Gargi Viva · Phase 30
+
+In a connected Lab, find a counterexample and choose **Gargi Viva** below the verdict. For example, try First occurrence with `5, 5, 5` and target `5`. Why does the search return index 1 when the first match is at 0?
+
+1. Open **Review input and trace** to inspect the saved case. Choose English, Hindi or Hinglish.
+2. Start the viva. Type your reasoning or dictate up to ten seconds with Saaras. Review the transcript before sending.
+3. Answer a follow-up generated from your explanation. Expand either question to review your own answer.
+
+The server replays the session’s attempt, checks that it failed and supplies its code and trace to Sarvam 105B. Prism independently checks proposed full credit. If the check is inconclusive, compare your answer with the cited step. The step and variable values come directly from the execution engine. Questions and reasoning assessments can be mistaken. They do not change the deterministic verdict or saved progress.
+
+One viva can be active per session. Each question expires after 15 minutes. The service sends your answers and run context to Sarvam. Use sample data and keep private details out of answers.
+
+[Assessment logic](server/viva.cts) · [Browser test](tests/viva.cjs) · [Live evaluation](evidence/phase-30.md)
 
 ## Scan a worksheet · Phase 29
 

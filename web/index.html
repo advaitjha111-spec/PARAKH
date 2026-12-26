@@ -48,8 +48,8 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
 <form class="controls" onsubmit="event.preventDefault();runFromForm(this)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
-<div class="runActions"><button class="pill" type="submit">Run test <b>↗</b></button>
-<button hidden id="photoInput" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M3 12h18"/></svg>Scan input</button></div></form>
+<div class="runActions"><button hidden id="photoInput" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M3 12h18"/></svg>Scan input</button>
+<button class="pill" type="submit"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 14 8 4 14Z" fill="currentColor"/></svg>Run test</button></div></form>
 <div id="inputError" role="alert"></div><div id="hintBox" role="status" hidden></div><div class="workspace">
 <section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small><button class="phoneToggle" id="codeToggle" aria-controls="src" aria-expanded="false" onclick="togglePhonePanel(this,'Full code','Less code')">Full code</button></div><div class="source" id="src" tabindex="0" aria-label="Challenge code"></div></section>
 <section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain" aria-live="polite" aria-atomic="true"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
@@ -57,7 +57,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 
 <div id="notice" role="status"></div>
 <section class="report" id="report" aria-live="polite"><div><strong id="verdict"></strong><p id="reason"></p></div><div><small>Expected</small><output id="expected"></output></div><div><small>Returned</small><output id="actual"></output></div><button class="pill outline" id="viewRun" onclick="results()">View analysis ↗</button><button class="pill outline" id="nextAction"></button></section>
-<footer><button onclick="tips()">Voice help</button><button onclick="resetLab()">Reset example ↺</button></footer>
+<footer><button onclick="tips()">Voice help</button><button id="openViva" hidden>Gargi Viva ↗</button><button onclick="resetLab()">Reset example ↺</button></footer>
 </main>
 <style>
 #catalog{padding:0 0 50px}#catalog .intro{position:relative;padding:42px 0 34px;overflow:hidden}#catalog h1{font-size:clamp(42px,4.6vw,77px);line-height:1.1;margin:10px 0 14px}#catalog p{color:#bdbcb9;line-height:1.5}.art{position:absolute;width:350px;right:2%;top:0;height:100%;pointer-events:none;background:radial-gradient(#ffffff30 .9px,transparent 1px) 0 0/15px 15px}.art img{position:absolute;width:155px;filter:drop-shadow(5px 17px 11px #0008);animation:lift .5s both}.art img:nth-child(1){left:0;top:8%;transform:rotate(-16deg)}.art img:nth-child(2){right:0;top:7%;transform:rotate(12deg)}.art img:last-child{top:18%;left:25%;width:178px;transform:rotate(-9deg)}
@@ -243,6 +243,21 @@ body:has(#landing:not([hidden]))>header{display:none}
 <div class="sfoot"><button class="brand" onclick="storyTop()"><svg width="35" height="34" viewBox="0 0 40 37"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</button><button onclick="storyTop()">↑ &nbsp; Back to top</button></div></section>
 </main>
 
+<dialog id="viva" aria-labelledby="vivaTitle">
+<header><span class="mono">GARGI / VIVA</span><button id="exitViva" aria-label="Close viva">×</button></header>
+<h2 id="vivaTitle"></h2>
+<p id="vivaRun"></p>
+<details id="vivaEvidence"><summary>Review input and trace</summary><pre id="vivaTrace"></pre></details>
+<div id="vivaIntro"><p>Explain the mismatch in your own words. Gargi will ask one follow-up and give feedback on each answer.</p>
+<label>Language <select id="vivaLang"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
+<p class="vFine">Your run and answers go to Sarvam. You can edit a recording’s transcript before sending it. Feedback is for practice and can be wrong.</p></div>
+<div id="vivaHistory"></div>
+<form id="vivaForm">
+<div id="vivaEntry" hidden><label for="vivaAnswer" id="vivaPrompt"></label>
+<div class="voiceField"><textarea id="vivaAnswer" maxlength="600" rows="3" placeholder="Explain what happened…"></textarea><button type="button" class="fieldMic" id="vivaMic" title="Dictate answer" aria-label="Dictate answer" aria-pressed="false"></button></div></div>
+<p role="status" id="vivaStatus"></p>
+<button class="pill" id="vivaSend">Start viva ↗</button></form>
+</dialog>
 <dialog id="worksheet" aria-labelledby="scanHeading">
 <form id="scanForm">
 <div class="row"><small>Test case</small><button type="button" id="scanClose" aria-label="Close scanner">×</button></div>

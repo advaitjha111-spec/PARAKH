@@ -566,5 +566,14 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 #scanPreview{width:100%;max-height:24dvh;object-fit:contain;background:#111;border-radius:10px}
 #scanClose{font-size:26px;width:44px;height:44px}
 #worksheet button:disabled{opacity:.5}
-#desk footer #photoInput,#scanStatus{color:var(--warm-label)}
-@media(max-width:480px){#desk footer:has(#photoInput:not([hidden])){flex-wrap:wrap;gap:6px;font-size:13px}}
+#scanStatus{color:var(--warm-label)}
+#desk .runActions{display:flex;gap:9px;flex-shrink:0;align-items:stretch}
+#desk #photoInput:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #77675d;border-radius:40px;padding:0 13px;color:var(--paper);font-size:14px;font-weight:600;white-space:nowrap}
+#desk #photoInput svg{color:var(--warm-label)}
+#desk #photoInput:hover{border-color:var(--warm-label);background:#35251f}
+@media(max-width:900px){
+ #desk .runActions{flex:1 0 100%;grid-column:1/-1}
+ #desk .runActions .pill{flex:1;min-width:0}
+ #desk .runActions button{min-height:44px}
+}
+@media(max-width:360px){#desk #photoInput:not([hidden]){padding:0 9px;font-size:13px}}

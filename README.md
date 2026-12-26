@@ -150,7 +150,7 @@ Speech and translation need the connected app. The offline version still runs th
 
 ## Scan a worksheet · Phase 29 local preview
 
-In the connected Lab, choose **Scan input** and select a screenshot or photo of one test case. Check the preview, then choose **Read image**. Sarvam Document AI extracts the first input array and its target. Correct any mistakes and choose **Use these values**. You still control when to press **Run test**.
+[Download a sample worksheet](docs/parakh-sample.png) for **First occurrence**. In the connected Lab, choose **Scan input** beside **Run test** and select a screenshot or photo of one test case. Check the preview, then choose **Read image**. Sarvam Document AI extracts the first input array and its target. Correct any mistakes and choose **Use these values**. You still control when to press **Run test**.
 
 Use a tightly cropped JPEG, PNG or WebP up to 8 MB. Keep personal information out of the image. The browser converts the preview to JPEG before sending it to the TypeScript server. The server sends it to Sarvam for processing and does not save the image in the attempt database. Closing the dialog cancels local processing, but a job already sent may still complete and consume credits.
 

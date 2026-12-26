@@ -31,22 +31,21 @@ const server=create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock
   p.on('pageerror',e=>errors.push(e.message))
   const root='http://127.0.0.1:'+server.address().port
   await p.goto(root+'/lab')
-  const png=await p.evaluate(()=>{
-   const c=document.createElement('canvas');c.width=960;c.height=340
-   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)
-   ctx.fillStyle='#111';ctx.font='bold 36px Arial'
-   ctx.fillText('Binary search practice',50,65)
-   ctx.font='38px Arial'
-   ctx.fillText('Input array = [-12, -2, -2, 8, 19]',50,160)
-   ctx.fillText('Target = -2',50,249)
-   return c.toDataURL().split(',')[1]
-  })
+  const png=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/parakh-sample.png'))
+  await p.waitForSelector('#photoInput')
+  for(const width of [320,390,620,900,960,1020,1366]){
+   await p.setViewportSize({width,height:615})
+   const box=await p.locator('#photoInput').boundingBox()
+   const run=await p.locator('.controls button[type=submit]').boundingBox()
+   assert(box.y===run.y&&box.x>=run.x+run.width&&box.x+box.width<=width&&box.y+box.height<615,'Scan placement '+width)
+   if(process.env.SCAN_SHOTS)await p.screenshot({path:process.env.SCAN_SHOTS+'/top'+width+'.jpg',clip:{x:0,y:0,width,height:420}})
+  }
   assert.equal((await p.request.post(root+'/api/worksheet',{data:{}})).status(),415)
   assert.equal((await p.request.post(root+'/api/worksheet',{headers:{'Content-Type':'image/jpeg'},data:Buffer.from('invalid')})).status(),400)
   const original=await p.inputValue('#values')
   const choose=async()=>{
    await p.click('#photoInput')
-   await p.setInputFiles('#scanFile',{buffer:Buffer.from(png,'base64'),mimeType:'image/png',name:'worksheet.png'})
+   await p.setInputFiles('#scanFile',{buffer:png,mimeType:'image/png',name:'worksheet.png'})
    await p.waitForSelector('#scanPreview')
   }
   await choose()

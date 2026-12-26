@@ -24,6 +24,7 @@ async function check(browser,width,height){
   await page.mouse.wheel(0,Math.round(height*.25))
   await page.waitForFunction(()=>document.querySelector('.opening').getBoundingClientRect().top<0)
   await click('.enterlab')
+  if((await health.json()).google)await click('#continueGuest')
   await page.waitForSelector('#values')
   await click('header nav button:has-text("Challenges")')
   await page.fill('#query','first occurrence')

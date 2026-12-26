@@ -215,7 +215,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 @keyframes indexAppear{0%,60%{opacity:0}100%{opacity:1}}
 }
 </style><link rel="stylesheet" href="polish.css"><main id="landing" hidden>
-<div class="topstrip"><div class="snav"><button class="brand" onclick="storyTop()" aria-label="Parakh home"><svg width="35" height="34" viewBox="0 0 40 37"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</button><button onclick="library()">Challenges</button><button onclick="guide()">Guides</button><button class="enterlab" onclick="lab(0);$('nameLab').focus({preventScroll:true})">Open lab <span>↗</span></button></div></div>
+<div class="topstrip"><div class="snav"><button class="brand" onclick="storyTop()" aria-label="Parakh home"><svg width="35" height="34" viewBox="0 0 40 37"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</button><button onclick="library()">Challenges</button><button onclick="guide()">Guides</button><button id="landingAccount" hidden onclick="profile()">Sign in</button><button class="enterlab" onclick="lab(0);$('nameLab').focus({preventScroll:true})">Open lab <span>↗</span></button></div></div>
 <div id="switchTrack"><section class="scene opening">
 <div class="copy"><div class="over"><i></i>Debugging practice</div><h1><span>Prove me</span><span>wrong<i></i></span></h1>
 <p>Find an input that breaks the code. Then test Gargi’s fix.</p>

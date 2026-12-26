@@ -610,3 +610,6 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 #studentCard h3{margin:14px 0 0}
 #studentCard #cloudHistory p{margin:0;font-size:15px}
 #studentCard #accountMessage{line-height:1.5}
+#landing .snav #landingAccount:not([hidden]){display:inline-flex;align-items:center;min-height:36px;color:var(--paper);white-space:nowrap}
+@media(max-width:700px){#landing .snav #landingAccount:not([hidden]){font-size:13px;padding:4px}#landing .snav:has(#landingAccount:not([hidden])) button:nth-child(-n+3):not(.brand){display:none}}
+@media(max-width:390px){#landing .snav:has(#landingAccount:not([hidden])) .enterlab{font-size:13px;gap:6px;padding:9px 11px}}

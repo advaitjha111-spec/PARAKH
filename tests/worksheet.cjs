@@ -35,6 +35,7 @@ const server=hosted?null:create({dbFile:':memory:',key:live?process.env.SARVAM_A
   p.on('request',r=>{if(r.url()===root+'/api/worksheet'&&r.method()==='POST')uploads++})
   await p.goto(root+'/lab',{timeout:90000})
   const png=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/parakh-sample.png'))
+  if(hosted&&(await (await p.request.get(root+'/api/health')).json()).google)await p.click('#continueGuest')
   await p.waitForSelector('#photoInput')
   for(const width of [320,390,620,900,960,1020,1366]){
    await p.setViewportSize({width,height:615})

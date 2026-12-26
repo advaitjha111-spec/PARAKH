@@ -1,0 +1,33 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {create}=require('../server/main.cts')
+const app=create({dbFile:':memory:',accounts:{clientId:'fixture',url:'postgresql://localhost:1/unused'}})
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+  await new Promise(ok=>app.listen(0,'127.0.0.1',ok))
+  const root=process.env.CHECK_SITE||'http://127.0.0.1:'+app.address().port
+  for(const [width,path] of [[320,''],[390,'lab'],[1020,'challenges'],[1366,'guides'],[720,'generate'],[900,'dashboard']]){
+   const p=await browser.newPage({viewport:{width,height:720},reducedMotion:'reduce'})
+   p.setDefaultTimeout(10000)
+   if(!process.env.CHECK_SITE)await p.route('https://accounts.google.com/**',r=>r.abort())
+   await p.goto(root+'/'+path,{timeout:90000})
+   if(!path){
+    await p.waitForSelector('#landingAccount')
+    const box=await p.locator('.enterlab').first().boundingBox()
+    assert(box.x+box.width<=width)
+    await p.click('.enterlab')
+   }
+   await p.waitForSelector('#continueGuest')
+   assert(await p.isHidden('#desk'))
+   await p.click('#continueGuest')
+   await p.waitForFunction(name=>location.hash==='#/'+name,path||'lab')
+   assert(await p.isHidden('#modal'))
+   await p.goto(root+'/lab')
+   await p.waitForSelector('#desk')
+   assert(await p.isHidden('#modal'))
+   await p.close()
+   console.log(width,path||'home','passed')
+  }
+ }finally{await browser.close();app.close()}
+})()

@@ -51,6 +51,7 @@ const server = hosted ? null : require('../server/main.cts').create({
     assert.equal(bad.status(), 404)
     assert.equal((await bad.json()).error, 'missing')
     await p.click('a[href="/lab"]')
+    if(hosted&&(await (await p.request.get(root+'/api/health')).json()).google)await p.click('#continueGuest')
     const run = async () => {
       const r = p.waitForResponse((r) => r.url().endsWith('/api/runs'))
       await p.click('.controls button[type=submit]')

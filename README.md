@@ -22,6 +22,8 @@ PARAKH gives students working code with a hidden mistake. Their job is to invent
 
 ## Try it in 60 seconds
 
+Choose **Continue as guest** to try everything immediately. Google sign-in is optional and saves new progress across devices.
+
 Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab). Set the target to **5**. Count indices from zero.
 
 | What to do | What to watch |
@@ -196,7 +198,7 @@ Open [the connected Lab](http://localhost:4173/lab). Guest mode works without Go
 
 ### Optional Google sign-in · Phase 31
 
-Open **Profile** in the top right of the Lab. Choose **Continue as guest** or **Sign in with Google**. Signed-in students can review recent tests, resume a second round and see their latest Viva ratings across devices. Guest work stays separate. Sign out from Profile to return to the browser’s guest history.
+Select **Sign in** on the homepage or open a feature to choose **Continue as guest** or **Sign in with Google**. The guest choice lasts for the tab. Use **Profile** to sign in later. Signed-in students can review recent tests, resume a second round and see their latest Viva ratings across devices. Guest work stays separate. Sign out from Profile to return to the browser’s guest history.
 
 - Create a Google Identity Services web client. Authorize `http://localhost`, `http://localhost:4173` and your exact HTTPS origin. The popup uses a JavaScript callback.
 - Apply [the Postgres migration](db/031-accounts.sql) as a migration owner. Give a dedicated application login schema usage, SELECT and INSERT on all four tables, UPDATE on students and runs, and DELETE on sessions.

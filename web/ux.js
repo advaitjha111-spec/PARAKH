@@ -23,17 +23,29 @@ function loadStudent(s){
  $('avatar').setAttribute('aria-label','Profile · '+s.name)
  activity()
 }
+let resumeFeature=null,guestChosen=false
+try{guestChosen=sessionStorage.getItem('parakh.guest')==='1'}catch{}
+function chooseGuest(){
+ guestChosen=true
+ try{sessionStorage.setItem('parakh.guest','1')}catch{}
+ modal.close()
+ const resume=resumeFeature
+ resumeFeature=null
+ resume?.()
+}
 function accountChange(){
  try{localStorage.setItem('parakh.sessionChanged',crypto.randomUUID())}catch{}
- location.replace('/dashboard')
+ try{sessionStorage.removeItem('parakh.guest')}catch{}
+ if(!student&&resumeFeature&&!location.hash.includes('landing'))location.reload()
+ else location.replace(student?'/':resumeFeature?.destination||'/dashboard')
 }
 window.addEventListener('storage',e=>{if(e.key==='parakh.sessionChanged')location.reload()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-async function profile(){
+async function profile(before=false){
  const auth=student
- show('Profile','<section id="studentCard"><h2 id="profileName"></h2><p id="accountMessage" role="status"></p><div id="accountActions"></div><div id="cloudHistory"></div></section>')
+ show(before?'Welcome to PARAKH':'Profile','<section id="studentCard"><h2 id="profileName"></h2><p id="accountMessage" role="status"></p><div id="accountActions"></div><div id="cloudHistory"></div></section>')
  const message=$('accountMessage'),actions=$('accountActions'),list=$('cloudHistory')
- $('profileName').textContent=auth?auth.name:'Guest profile'
+ $('profileName').textContent=auth?auth.name:before?'How would you like to practise?':'Guest profile'
  const button=(label,fn,parent=actions)=>{
   const b=document.createElement('button')
   b.className='pill outline';b.textContent=label;b.onclick=fn;parent.append(b)
@@ -66,7 +78,8 @@ async function profile(){
   return
  }
  message.textContent='Guest progress stays in this browser.'
- button('Continue as guest',()=>modal.close())
+ const guest=button('Continue as guest',chooseGuest)
+ guest.id='continueGuest'
  if(!googleEnabled){if(accountLoading)message.textContent='Checking sign-in availability. You can continue as a guest.';return}
  const launch=button('Sign in with Google',async()=>{
   launch.disabled=true
@@ -99,6 +112,7 @@ async function profile(){
   }catch{retry()}
  })
  actions.prepend(launch)
+ if(before)launch.click()
 }
 const sessions=new Map()
 function learning(i){
@@ -687,10 +701,47 @@ function boot(){
  setupViva()
  setupWorksheet()
  ready=true
- if(location.protocol.startsWith('http'))labRequest('/api/health').then(r=>r.json()).then(r=>{accountLoading=false;googleEnabled=!!r.google;if(r.student)loadStudent(r.student);connected=r.version===2;provider=connected&&!!r.voice;$('photoInput').hidden=!provider;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{accountLoading=false})
+ const initialized=accountLoading?labRequest('/api/health').then(r=>r.json()).then(r=>{
+  accountLoading=false
+  googleEnabled=!!r.google
+  if(r.student)loadStudent(r.student)
+  $('landingAccount').hidden=!googleEnabled
+  $('landingAccount').textContent=student?'Profile':'Sign in'
+  connected=r.version===2;provider=connected&&!!r.voice
+  $('photoInput').hidden=!provider
+  for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider
+  refreshTutor()
+ }).catch(()=>{accountLoading=false}):Promise.resolve()
+ const needsChoice=()=>googleEnabled&&!guestChosen&&!student
+ $('landing').addEventListener('click',async event=>{
+  const button=event.target.closest('button')
+  if(!button||! /^(lab|library|guide)\(/.test(button.getAttribute('onclick')||''))return
+  if(!accountLoading&&!needsChoice())return
+  event.preventDefault();event.stopImmediatePropagation()
+  await initialized
+  if(!needsChoice()){button.click();return}
+  resumeFeature=()=>button.click()
+  resumeFeature.destination=button.getAttribute('onclick').startsWith('guide')?'/guides':button.getAttribute('onclick').startsWith('library')?'/challenges':'/lab'
+  profile(true)
+ },true)
+ modal.addEventListener('close',()=>{
+  if(resumeFeature&&!guestChosen){resumeFeature=null;openExtra('landing')}
+ })
  let pages={landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
  let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)
+ if(path&&path!=='landing'&&accountLoading){
+  restoring=true
+  openExtra('landing')
+  await initialized
+  restoring=false
+  if((location.hash.slice(2)||location.pathname.slice(1))!==path)return
+ }
+ if(path&&path!=='landing'&&needsChoice()){
+  resumeFeature=route
+  profile(true)
+  return
+ }
  if(/^results\/[a-f0-9-]{36}$/.test(path)){
   restoring=true
   const hash=location.hash,id=path.slice(8)
@@ -718,7 +769,7 @@ function boot(){
  }
  if(previousScreen!==m)cancelMedia()
  previousScreen=m
- if(restoring)return
+ if(restoring||resumeFeature)return
  let url='#/'+name+(name==='results'&&showing?.receipt?'/'+showing.receipt:'')
  if(location.hash!==url){try{history.pushState(null,'',url)}catch{location.hash=url}}
  }

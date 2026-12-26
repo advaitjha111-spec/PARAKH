@@ -8,6 +8,8 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:'fixture',
  for(const [phrase,array,target=null] of [
   ['fourteen fifteen sixteen nineteen',[14,15,16,19]],
   ['minus twenty-one comma ninety nine target minus three',[-21,99],-3],
+  ['minus fourteen, comma, zero, comma, twenty one, target, zero.',[-14,0,21],0],
+  ['दो, कॉमा, तीन लक्ष्य, तीन',[2,3],3],
   ['5 do baar',[5,5]],['teen minus five dalo',[-5,-5,-5]],
   ['− ९ तीन बार लक्ष्य −९',[-9,-9,-9],-9],
   ['negative eleven two times',[-11,-11]],

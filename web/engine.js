@@ -478,9 +478,9 @@ function judge(i,a,t,round=1){
 function parseUtterance(s){
  const text=normalizeDigits(s).toLowerCase()
  if(text.length>600||/\.\s*\d/.test(text))throw Error('Use whole numbers.')
- const parts=text.replace(/\b(?:comma)\b|कॉमा/g,',').replace(/[।.]/g,' ')
+ const parts=text.replace(/,?\s*(?:\bcomma\b|कॉमा)\s*,?/g,',').replace(/[।.]/g,' ')
   .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?=[a-z])/g,'$1 ')
-  .replace(/(^|[\s,])(?:target|टारगेट|लक्ष्य)(?=$|[\s:+\d-])\s*:?/g,'$1@')
+  .replace(/(^|[\s,])(?:target|टारगेट|लक्ष्य)(?=$|[\s,:+\d-])\s*[:,]?/g,'$1@')
   .replace(/,/g,' , ').split('@')
  if(parts.length>2)throw Error('Include only one target.')
  const target=parts.length===2?parseSpeech(parts[1]):null

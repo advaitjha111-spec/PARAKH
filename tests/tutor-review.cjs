@@ -47,7 +47,7 @@ async function check(verdict,selection){
   assert.equal(response.answer,'The range spans 9.')
   assert.deepEqual([drafts,reviews,selections],[1,1,0])
  }else{
-  assert.deepEqual([drafts,reviews,selections],[2,2,1])
+  assert.deepEqual([drafts,reviews,selections],[1,1,1])
   assert(response.guarded)
   assert.doesNotMatch(response.answer,/arbitrary|The range spans/)
   if(!selection){

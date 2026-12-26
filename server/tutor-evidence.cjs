@@ -1,6 +1,6 @@
 // Independent witnesses for the *current* input. The engine caps it at 20 entries.
 // Never interpret the learner's text as an expression or run it as code.
-const {tasks}=require('../web/engine')
+const {tasks,normalizeDigits}=require('../web/engine')
 function positions(a){
  const groups=new Map()
  a.forEach((v,i)=>{
@@ -124,17 +124,26 @@ function contradiction(text,array,frames){
     return 'The return is recorded at step '+frames.length+'. Distinguish it from earlier comparisons. Omit step numbers unless requested.'
   }
  }
- const clean=text.replace(/`|\*\*/g,'').replaceAll('−','-')
+ const clean=normalizeDigits(text.replace(/`|\*\*/g,''))
  // Validate explicit arithmetic identities without interpreting model text as code.
- for(const [,a,op,b,c] of clean.matchAll(/(?<![\d.])(?<![+*/()×\-\d]\s*)(-?\d+(?:\.\d+)?)\s*([+*×])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|[\s]*[+*/×-])/gu)){
-  const result=op==='+'?Number(a)+Number(b):Number(a)*Number(b)
+ for(const [,a,op,b,c] of clean.matchAll(/(?<![\d.])(?<![+*/()×\-\d]\s*)(-?\d+(?:\.\d+)?)\s*([+*×÷\/-])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|[\s]*[+*/×-])/gu)){
+  const result=op==='+'?Number(a)+Number(b):op==='-'?Number(a)-Number(b):
+   op==='/'||op==='÷'?Number(a)/Number(b):Number(a)*Number(b)
+  if(!Number.isFinite(result))return 'This operation has no finite result.'
   if(Math.abs(result-Number(c))>Number.EPSILON*Math.max(1,Math.abs(result),Math.abs(Number(c)))*4)return 'The numeric equation does not balance. Recompute it.'
  }
  for(const [,x,op,y] of clean.matchAll(/(-?\d+(?:\.\d+)?)\s*(?:is\s+)?(greater than|higher than|larger than|less than|smaller than|lower than|>|<)\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi)){
   if(/^(greater|higher|larger|>)/i.test(op)?+x<=+y:+x>=+y)return 'The comparison has the wrong direction.'
  }
- for(const [,index,value] of clean.matchAll(/(?:array|element|value) at index (\d+) (?:is|was|holds|contains) (-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi)){
-  if(array[+index]!==+value&&!/sort/i.test(clean))return 'Check the original zero-based index and value.'
+ for(const clause of clean.split(/(?<=[.!?।;])\s+/u)){
+  const items=/\b(?:after sorting|sorted (?:array|order|list))\b|क्रमबद्ध/u.test(clause.toLowerCase())?
+   [...array].sort((a,b)=>a-b):array
+  for(const pattern of [
+   /(?:array|element|value) at index (\d+) (?:is|was|holds|contains) (-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi,
+   /(?:इंडेक्स|सूचकांक|index)\s*(\d+)\s*(?:पर|pe|par)\s*(?:(?:मान|मूल्य|value)\s*)?(-?\d+(?:\.\d+)?)(?!\d|\.\d)/giu,
+  ])for(const [,index,value] of clause.matchAll(pattern)){
+   if(items[+index]!==+value)return 'Check the zero-based position, order and recorded value.'
+  }
  }
 }
 // These summaries use only observed inputs, measured results and trace state.

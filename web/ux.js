@@ -545,6 +545,8 @@ async function askGargi(event){
   const data=await response.json()
   if(epoch!==tutorEpoch)return
   learning(task).help=true
+  suggestionCache.clear()
+  clearSuggestions()
   appendTurn('You',question)
   const reply=appendTurn('Gargi',data.answer,data.replyId)
   if(data.replyId&&$('autoSpeak').checked&&audioTurn===mediaEpoch&&$('gargiPanel').matches(':popover-open')&&!$('tutorForm').hidden)void speakReply(data.replyId,reply.querySelector('.replyAudio'))

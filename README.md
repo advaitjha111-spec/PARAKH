@@ -175,6 +175,8 @@ In the [connected Lab](https://parakh-lab-wkzo.onrender.com/lab), find a counter
 
 The server replays the session’s attempt, checks that it failed and supplies its code and trace to Sarvam 105B. Prism independently checks proposed full credit. If the check is inconclusive, compare your answer with the cited step. The step and variable values come directly from the execution engine. Questions and reasoning assessments can be mistaken. They do not change the deterministic verdict or saved progress.
 
+**Phase 44 local build** · Follow-up grading now considers your first answer. If Gargi cannot verify a grade, she points you back to a recorded step and its variable values. [Local checks and limits](evidence/gargi-44.md)
+
 One viva can be active per session. Each question expires after 15 minutes. The service sends your answers and run context to Sarvam. Use sample data and keep private details out of answers.
 
 [Assessment logic](server/viva.cts) · [Browser test](tests/viva.cjs) · [Live evaluation](evidence/phase-30.md)

@@ -436,12 +436,14 @@ function appendTurn(label,text,replyId){
  }
  $('conversation').append(row)
  $('conversation').scrollTop=$('conversation').scrollHeight
+ return row
 }
 async function askGargi(event){
  event.preventDefault()
  const question=$('question').value.trim(),run=latest,epoch=tutorEpoch
  if(!question||tutorBusy||!run?.receipt||$('report').hidden||!provider)return
  stop();cancelMedia()
+ const audioTurn=mediaEpoch
  const step=pos+1
  clearSuggestions()
  tutorBusy=true;refreshTutor()
@@ -455,13 +457,15 @@ async function askGargi(event){
   if(epoch!==tutorEpoch)return
   learning(task).help=true
   appendTurn('You',question)
-  appendTurn('Gargi',data.answer,data.replyId)
+  const reply=appendTurn('Gargi',data.answer,data.replyId)
+  if(data.replyId&&$('autoSpeak').checked&&audioTurn===mediaEpoch&&$('gargiPanel').matches(':popover-open')&&!$('tutorForm').hidden)void speakReply(data.replyId,reply.querySelector('.replyAudio'))
   $('question').value=''
   $('tutorStatus').textContent=data.locked?'Solution locked. You can ask about this run.':''
  }catch(err){if(epoch===tutorEpoch)$('tutorStatus').textContent=err.message}
  finally{if(epoch===tutorEpoch){tutorBusy=false;refreshTutor()}}
 }
 function setupGargi(){
+ $('autoSpeak').onchange=()=>{if(!$('autoSpeak').checked&&activeSpeaker?.classList.contains('replyAudio'))cancelMedia()}
  $('tutorForm').onsubmit=askGargi
  const panel=$('gargiPanel')
  $('suggest').onclick=()=>{if($('suggestions').hasChildNodes())clearSuggestions();else suggestQuestions()}
@@ -618,8 +622,8 @@ async function speakReply(replyId,button){
    button.parentElement.append(end)
    paintReply(button)
   }
- }catch{
-  if(epoch===mediaEpoch){cancelMedia();$('tutorStatus').textContent='Audio unavailable. Try again.'}
+ }catch(error){
+  if(epoch===mediaEpoch){cancelMedia();$('tutorStatus').textContent=error.name==='NotAllowedError'?'Tap the speaker to play this reply.':'Audio unavailable. Try again.'}
  }
 }
 const speakerIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>'

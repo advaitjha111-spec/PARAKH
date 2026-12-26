@@ -1,6 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto')
 if(!process.argv.includes('--live')||!process.env.SARVAM_API_KEY)throw Error('Explicit --live and server key required')
-const plan=process.argv.includes('--phase28')?'evidence/gargi-28/plan.json':'evidence/gargi-18/plan.json'
+const phase34=process.argv.includes("--phase34")
+const plan=phase34?"evidence/gargi-34/plan.json":process.argv.includes('--phase28')?'evidence/gargi-28/plan.json':'evidence/gargi-18/plan.json'
 const {cases}=JSON.parse(fs.readFileSync(plan))
 const files=[plan,'web/engine.js',...fs.readdirSync('server').sort().map(f=>'server/'+f)]
 const hashes=()=>Object.fromEntries(files.map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))
@@ -42,7 +43,7 @@ server.listen(0,'127.0.0.1',async()=>{try{
   const a=await post('tutor',{id:run.id,question,language,step:row.step??run.bug.frames.length})
   fs.appendFileSync(dir+'/live.jsonl',JSON.stringify({...data,answer:a.answer,error:a.error,guarded:a.guarded,recovered:a.recovered,locked:a.locked})+'\n')
   console.log(id,a.error||data.calls.map(c=>c.choice||c.status).join(','))
-  await sleep(process.argv.includes('--phase28')?1700:700)
+  await sleep(phase34||process.argv.includes('--phase28')?1700:700)
  }
  }
  for(const group of [[0,1,9,10],[2,3,11,12],[4,5,6],[7,8]]){

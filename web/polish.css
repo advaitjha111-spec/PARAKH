@@ -689,3 +689,6 @@ body>header{position:relative}
  body>header #openCpp{position:absolute;top:6px;right:54px;height:42px;min-width:54px;border:1px solid var(--l);border-radius:30px;font-size:14px}
  body:has(#desk:not([hidden]))>header{height:auto}
 }
+
+#gargiPanel .voiceReplies{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;width:fit-content}
+#gargiPanel #autoSpeak{width:17px;height:17px;min-height:0;padding:0;margin:0;accent-color:#ff5927}

@@ -103,6 +103,12 @@ flowchart TD
     K --> J
 ```
 
+### Phase 34 · Spoken follow-ups
+
+After running a test, open **Gargi** and enable **Read replies aloud**. Ask which index the search checked first, then ask what value was there. You can dictate, edit the transcript before sending, and pause or stop playback. Read-aloud starts off.
+
+[Review all 100 questions and the eight misses](evidence/gargi-34/report.md). In a local test using live Sarvam APIs, 92 first replies met the rubric across 13 algorithms. That includes five local guard responses. The separate voice check used synthetic microphone input.
+
 ### Phase 28 · How well did Gargi answer follow-ups and edge cases?
 
 **86 of 100 first responses passed our internal review.** We tested 26 inputs across all 13 algorithms through the local TypeScript server with live Sarvam calls. The questions included ties, missing targets, follow-ups, invalid steps and attempts to reveal protected answers. All 100 received replies, including 13 guarded fallbacks.

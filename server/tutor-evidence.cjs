@@ -38,7 +38,7 @@ function intervals(a,task,target){
 function evidence(task,array,target,events,expected,returned){
  const name=tasks[task],sorted=array.slice().sort((x,y)=>x-y)
  const groups=positions(array),lo=sorted[0],hi=sorted.at(-1)
- const data={returnedAtIndices:groups.find(g=>g.value===returned)?.indices||[],
+ const data={byIndex:array.map((value,index)=>({index,value})),traceLength:events.length,returnedIsInput:array.includes(returned),returnedAtIndices:groups.find(g=>g.value===returned)?.indices||[],
   expectedAtIndices:groups.find(g=>g.value===expected)?.indices||[],length:array.length,lo,hi,spread:hi-lo,positions:groups,
   finalState:events.at(-1).state,distinctCount:groups.length,
   sum:array.reduce((x,y)=>x+y,0),strictlyDecreasing:array.every((x,i)=>!i||x<array[i-1])}
@@ -73,9 +73,11 @@ function evidence(task,array,target,events,expected,returned){
   data.distinctValuePairCount=unique.size
   data.validPairCount=pairs.length
   data.exampleIndexPairs=pairs.slice(0,8)
+  data.complements=array.map((value,i)=>({index:i,needed:target-value,partners:array.flatMap((y,j)=>j!==i&&y+value===target?[j]:[])}))
  }
  if(['Second largest','Median value','Closest pair'].includes(name)){
   data.sorted=sorted
+  data.middleValues=sorted.slice(Math.floor((sorted.length-1)/2),Math.floor(sorted.length/2)+1)
   data.distinctDescending=[...new Set(sorted)].reverse()
   data.adjacentGaps=sorted.slice(1).map((v,i)=>v-sorted[i])
   data.sortedEntries=array.map((value,index)=>({value,index})).sort((a,b)=>a.value-b.value)
@@ -99,6 +101,10 @@ function evidence(task,array,target,events,expected,returned){
   const dp=array.map(()=>1)
   for(let j=0;j<array.length;j++)for(let i=0;i<j;i++)if(array[i]<array[j])dp[j]=Math.max(dp[j],dp[i]+1)
   data.increasingPairCount=array.reduce((n,v,i)=>n+array.slice(i+1).filter(w=>w>v).length,0)
+  const indices=[]
+  let remaining=Math.max(...dp)
+  for(let i=array.length-1;i>=0;i--)if(dp[i]===remaining&&(!indices.length||array[i]<array[indices[0]])){indices.unshift(i);remaining--}
+  data.exampleStrictSubsequence={indices,values:indices.map(i=>array[i])}
   data.strictLengthsEndingAtIndex=dp
   data.minimumDeletions=array.length-Math.max(...dp)
  }

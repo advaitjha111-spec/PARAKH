@@ -13,6 +13,17 @@ for(let task=0;task<tasks.length;task++)for(let level=0;level<=2;level++){
   assert(contradiction('Step '+(bug.frames.length-1)+': the code returns.',a,bug.frames))
   assert(contradiction('It returns the matched position at step '+(bug.frames.length-1),a,bug.frames))
   const d=evidence(task,a,target,events,expected,returned)
+  assert.deepEqual(d.byIndex,a.map((value,index)=>({index,value})))
+  assert.equal(d.traceLength,events.length)
+  if(task===11){
+   const {indices,values}=d.exampleStrictSubsequence
+   assert.equal(indices.length,expected)
+   assert.deepEqual(values,indices.map(i=>a[i]))
+   assert(indices.every((v,i)=>!i||v>indices[i-1]&&values[i]>values[i-1]))
+  }
+  if(task===3)for(const {index,partners} of d.complements){
+   assert.deepEqual(partners,a.flatMap((v,i)=>i!==index&&a[index]+v===target?[i]:[]))
+  }
   assert.equal(d.positions.reduce((sum,g)=>sum+g.count,0),a.length)
   for(const group of d.positions)for(const i of group.indices)assert.equal(a[i],group.value)
   if(task===0||task===4){

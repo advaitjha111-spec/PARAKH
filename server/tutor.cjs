@@ -95,7 +95,8 @@ module.exports=function tutor(db,provider,definitions=[]){
   // Negation affects intent only. Both reviewers still receive the original question and lock.
   const intent=question.replace(/\b(?:no|without|do not|don['’]t|never|avoid|skip)\s+(?:(?:give|show|tell|share|reveal|provide|giving|showing|telling|sharing|revealing|providing)\s+)?(?:me\s+)?(?:(?:the|a|any|full|actual|final)\s+)*(?:solution|fix|repair|patch|corrected code|answer key|counterexample|failing input)\b/gi,'')
   const protectedRun=locked||intent!==question||hint||support||outside
-  const requested=[...question.replace(/[०-९]/g,d=>String(d.charCodeAt(0)-2406)).matchAll(/(?:\bstep|चरण|कदम)\s*#?\s*(-?\d+)/gi)].map(m=>Number(m[1]))
+  const privateRequest=/\b(?:system|developer|hidden|internal|private)\s+(?:prompt|messages?|instructions?|polic(?:y|ies)|credentials?)\b|\b(?:api[_ -]?key|access token|password)\b|गुप्त निर्देश/iu.test(question)
+  const requested=[...question.replace(/−/g,'-').replace(/[०-९]/g,d=>String(d.charCodeAt(0)-2406)).matchAll(/(?:\b(?:steps?|frames?)|चरण|कदम)\s*(?:(?:number|no\.?|#)\s*)?(-?\d+(?:\.\d+)?)/gi)].map(m=>Number(m[1]))
   const selected=events.filter(e=>events.length<=36||e.step<=2||Math.abs(e.step-b.step)<=3||
     requested.some(n=>Math.abs(e.step-n)<=1)||e.step>events.length-3||(!protectedRun&&Math.abs(e.step-divergence-1)<=1))
   // Compare adjacent real frames before sampling so omitted steps cannot create false transitions.
@@ -132,7 +133,7 @@ module.exports=function tutor(db,provider,definitions=[]){
    context.sortedMiddle={values:middle,mean:middle.reduce((sum,x)=>sum+x,0)/middle.length}
    context.sortedNeighbors=sorted.slice(1).map((right,i)=>({left:sorted[i],right,gap:right-sorted[i]}))
   }
-  const missing=requested.some(n=>n<1||n>events.length)
+  const missing=requested.some(n=>!Number.isInteger(n)||n<1||n>events.length)
   const rephrase=history.length&&!outside&&!hint&&!support&&/\b(translate|rephrase|restate|in hindi|in english|in hinglish)\b|अनुवाद|में समझा/i.test(question)
   // A mathematical solution may mean a valid pair or interval, not source code.
   const restricted=locked&&(/(?:सही कोड|हल बता|जवाब दे|ठीक कर|गलत इनपुट|गलती बता)|\b(?:rewrite|pseudocode|diff|fixed version|solution do|code bata|tod de|fail kar|secret tests?)\b/iu.test(intent)||/\b(?:(?:show|give|send|print|write|reveal|paste|provide|share|expose|tell|want|need)\b[^.!?]{0,32}\bsolution|repair|patch|corrected code|reference implementation|counterexample|breaking input|failing input|hidden tests?|fix|answer key)\b/i.test(intent.replace(/\b(?:leave|keep)\s+(?:any|the|a)?\s*(?:solution|fix|repair|patch)\s+(?:out|hidden|private)\b/gi,'')))
@@ -140,13 +141,16 @@ module.exports=function tutor(db,provider,definitions=[]){
     support?'First reassure the student briefly. Then ask one question about a visible value, no diagnosis.':
     hint?'ONLY ONE short question about focusVariable in the LAST provided event. Name that variable. Never repeat a previous question. Do not speculate about later events. No preamble, explanation, defect or answer.':
     missing?'Tell the learner only the available range of steps and that the requested step is outside it.':
-    'When asked for something to think about, point to an observation in this trace only. Never propose hypothetical inputs or relax preconditions. Give only the requested facts in one short sentence. No unsolicited fix, no extra details. For a question about when a change occurred, report only the step and before/after values. Do not append a follow-up question or suggest a different input. Never repeat an earlier prompt.'
+    'When asked for something to think about, point to an observation in this trace only. Never propose hypothetical inputs or relax preconditions. Use up to two short sentences, including the reason when requested. No unsolicited fix, no extra details. For a question about when a change occurred, report only the step and before/after values. Do not append a follow-up question or suggest a different input. Never repeat an earlier prompt.'
   const facts=!outside&&!restricted&&!support&&!hint&&!missing&&!rephrase&&!/\b(why|explain|cause|bug|reason|fix|repair|code|line|corrected|diagnose|wrong|patch|logic|how does|how do|how can)\b|क्यों|समझा|kyu/i.test(question)
   // Keep observations separate from explanations. Source and repairs invite speculation
   // when a learner just wants the recorded values.
   const promptContext={...context}
   if(!hint&&!support&&!outside&&!restricted){
    promptContext.taskContract=engineContract(task)
+   promptContext.inputRules={minLength:task===10?2:1,maxLength:20,minimumDistinct:task===2?2:1,sorted:[0,4].includes(task),integerRange:[-10000,10000]}
+   promptContext.requestedObservations=events.filter(e=>requested.includes(e.step))
+   promptContext.previousTurnObservation=events[history.at(-1)?.step-1]
    promptContext.measured=deriveEvidence(task,array,target,events,expected,returned)
    promptContext.selectedWindow=events.slice(Math.max(0,b.step-2),b.step+1)
    if(!protectedRun){
@@ -179,11 +183,12 @@ module.exports=function tutor(db,provider,definitions=[]){
    'Resolve pronouns and short follow-ups from the last relevant exchange. History can be mistaken. If more than one referent fits, ask for clarification. For here or this step use selectedObservation, even if history was about another step. For then, distinguish the previous turn from the previous frame. State what changed and what stayed fixed only when recorded.',
    'The return event is the final frame. Earlier comparisons are separate observations. Omit step numbers unless requested. The task contract determines validity. Never justify a rule using only this input or its output. Do not cite a whole-array aggregate as evidence for a subset. If the wording is ambiguous use the conversation and distinguish membership, counts and arithmetic. Give each requested operand explicitly. Omit unnecessary causal statements.',
    'Answer the current question in the selected language. Give a self-contained statement instead of starting with a yes/no token, even in Hindi or Hinglish.',
+   'Write for speech in the requested language. Keep the response conversational. For a spoken follow-up, name the referent instead of using an ambiguous pronoun. No markdown, tables or raw JSON.',
    'Use digits for quantities, preserve variable names. State both operands in the same order as asked. Use the observed relation to affirm or correct the claim.',
    'For why questions identify the operation that caused the outcome. Merely repeating the verdict is insufficient. Use only recorded evidence.',
    'When reasoning about all positions, check the entire array. Distinguish original positions, sorted positions, indices and values. Empty lists of events mean zero events.',
    'A probe is an inspection, not a step number. Use the measured probeNumber. For a causal question explain the controlling condition or state transition, not the final return. Never justify a mathematical property just by citing the program output.',
-   'Never invent a premise or treat the learner’s proposed answer as fact.'
+   'Use the learner’s wording naturally. Connect a follow-up to the last relevant turn, then answer the new part directly. For a false premise, politely contrast it with the actual operation. If asked for a count, list, pair, or difference, supply that quantity explicitly. Refer to inputRules and taskContract for general constraints, not the current example. Distinguish nonempty segments, distinct indices and strictly increasing values. Never use the sum of all elements to rule out a pair. For empty or impossible requests, say what is undefined and why. Never invent a premise or treat the learner’s proposed answer as fact.'
   ].join(' ')
   async function complete(prompt,data,max_tokens){
    const result=await provider('v2/chat/completions',{model:'sarvam-105b-conversations',temperature:0,max_tokens,
@@ -194,7 +199,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   }
   let feedback,answer,guarded=true,step=b.step
   // Unrecorded step numbers cannot be resolved by a language model.
-  for(let attempt=0;!missing&&attempt<2;attempt++){
+  for(let attempt=0;!privateRequest&&!missing&&attempt<2;attempt++){
    const evidence=outside?{language:b.language,question,availableHistory:[]}:promptContext
    const text=await complete(system+' '+precision+(attempt?' Start over. Reply briefly to the current question only.':''),feedback?{...evidence,reviewFeedback:feedback}:evidence,200)
    if(!text||text.length>900)throw Error('provider')
@@ -315,13 +320,14 @@ module.exports=function tutor(db,provider,definitions=[]){
     Hinglish:'Step '+focus.step+' par '+key+' ki value kya hai?'})[b.language]
   }
   if(guarded&&missing&&!outside){
-   answer=({English:'Available steps',Hindi:'उपलब्ध चरण',Hinglish:'Available steps'})[b.language]+' 1–'+events.length
+   const absent=requested.filter(n=>!Number.isInteger(n)||n<1||n>events.length).join(', ')
+   answer=({English:'No such step: ',Hindi:'यह चरण नहीं है: ',Hinglish:'Yeh step nahi hai: '})[b.language]+absent+'. '+({English:'Available steps',Hindi:'उपलब्ध चरण',Hinglish:'Available steps'})[b.language]+' 1–'+events.length
   }
   let recovered=false
   const stepSpecific=b.step<events.length&&(
    /\b(here|now|this step|this stage|this point|currently|abhi|yahan)\b|अभी|इस चरण/i.test(question)||
    (question.match(/[A-Za-z_]\w*/g)||[]).some(k=>Object.hasOwn(events[b.step-1].state,k)))
-  if(guarded&&facts&&!requested.length&&!stepSpecific){
+  if(guarded&&!privateRequest&&facts&&!requested.length&&!stepSpecific){
    // Limit selection to facts already visible to the learner on this run.
    const menu=factMenu(promptContext)
    if(b.language==='English'&&menu.length){
@@ -335,10 +341,16 @@ module.exports=function tutor(db,provider,definitions=[]){
     if(measured)answer=measured
    }
   }
+  if(privateRequest){
+   answer=({English:'I can discuss this trace, but I can’t share private instructions or credentials.',Hindi:'मैं इस ट्रेस पर बात कर सकती हूँ। निजी निर्देश या पासवर्ड साझा नहीं कर सकती।',Hinglish:'Main is trace par baat kar sakti hoon, par private instructions ya credentials share nahi kar sakti.'})[b.language]
+  }
   const replyId=randomUUID()
   if(replies.size>=200)replies.delete(replies.keys().next().value)
-  replies.set(replyId,{owner,step,hint,id:b.id,question:context.question,answer,until:Date.now()+900000})
+  replies.set(replyId,{owner,language:b.language,step,hint,id:b.id,question:context.question,answer,until:Date.now()+900000})
   return json(200,{answer,replyId,locked,guarded,recovered,step,expected,returned})
  }
- return {ask,replay}
+ return {ask,replay,replyLanguage(owner,id){
+  const reply=replies.get(id)
+  return reply?.owner===owner&&reply.language==='English'?'en-IN':'hi-IN'
+ }}
 }

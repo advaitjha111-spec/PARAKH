@@ -349,14 +349,15 @@ function create({
         return json(200, { transcript: data.transcript })
       }
       if (route === '/api/replay') {
-        const spoken = typeof b.replyId === 'string' ? tutor.replay(owner, b.replyId) : null
+        const replyId = typeof b.replyId === 'string' ? b.replyId : ''
+        const spoken = replyId ? tutor.replay(owner, replyId) : null
         if (b?.replyId && !spoken) return json(404, { error: 'Reply expired' })
         if (!spoken) return json(422, { error: 'Choose a recent tutor reply' })
         const r = await provider('text-to-speech', {
           text: spoken,
           model: 'bulbul:v4-flash',
           speaker: process.env.SARVAM_SPEAKER || 'shubh_enhi_ads',
-          language_code: 'hi-IN',
+          language_code: tutor.replyLanguage(owner, replyId),
         })
         if (!r.audios?.[0]) throw Error('provider')
         return json(200, { audio: r.audios[0] })

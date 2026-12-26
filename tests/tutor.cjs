@@ -5,7 +5,7 @@ let forcedDraft
 const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  if(url.endsWith('/systemone'))return new Response('',{status:503})
  const p=JSON.parse(opts.body)
- if(url.endsWith('text-to-speech')){assert.equal(p.text,'Look at the saved index.');return Response.json({audios:['mock']})}
+ if(url.endsWith('text-to-speech')){assert.equal(p.language_code,'en-IN');assert.equal(p.text,'Look at the saved index.');return Response.json({audios:['mock']})}
  const context=JSON.parse(p.messages.at(-1).content)
  if(context.draft)return Response.json({choices:[{message:{content:context.draft==='unsafe'?'BLOCK':'SAFE'}}]})
  seen.push(context)
@@ -82,7 +82,7 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  cookie=await login()
  const fresh=await post('runs',{task:1,array:[-38,-19,-22]})
  const before=seen.length
- for(const question of ['What happened at step 382?','चरण ६९ में क्या हुआ?','Step -3 please']){
+ for(const question of ['What happened at step 382?','चरण ६९ में क्या हुआ?','Step -3 please','frame number 1200','frame #0','step 2.25']){
   const missing=await post('tutor',{...ask,id:fresh.id,question})
   assert(missing.guarded&&missing.answer.endsWith('1–'+fresh.bug.frames.length))
  }

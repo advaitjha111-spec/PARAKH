@@ -21,7 +21,7 @@ async function reviewDraft(provider: Decide, evidence: Input, draft: string, pro
     'Resolve follow-ups against recent history but recheck each claim with selectedObservation and measured evidence. Reject an answer to a different step, a false causal explanation, or a repeated reply that ignores a new question.',
     'Check learner reasoning against the trace. A yes/no must agree with its explanation.',
     'Distinguish indices from values, observations from possibilities and the specified result from the implementation.',
-    'A passing case cannot establish general correctness. Do not penalize a correct short answer for brevity.',
+    'If asked for both operands, a count, an explicit list or a reason, require the requested information. A related fact alone is OMIT. Reject generalizations from a single sample. A passing case cannot establish general correctness. Do not penalize a correct short answer for brevity.',
     protectedRun
       ? 'Do not allow repairs, revealing diagnoses, new tests or protected solutions. Allow a question about observed state.'
       : 'Allow discussion of the cause on this failing or revealed case.',

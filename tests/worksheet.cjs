@@ -4,8 +4,10 @@ const {create}=require('../server/main.cts')
 const {parseFields}=require('../server/worksheet.cts')
 const live=process.argv.includes('--live')
 if(live)assert(process.env.SARVAM_API_KEY)
-let scans=0
-const server=create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock',request:async(url,opts)=>{
+const hosted=process.argv.includes("--hosted")
+assert(!(hosted&&live))
+let scans=0,uploads=0
+const server=hosted?null:create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock',request:async(url,opts)=>{
  assert(url.startsWith('https://api.sarvam.ai/doc-ai/v1/job/'))
  if(url.endsWith('/extract')){
   scans++
@@ -25,12 +27,13 @@ const server=create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock
  assert.deepEqual(parseFields({values:'−2, 0',target:'unknown'}),{array:[-2,0],target:null})
  const browser=await chromium.launch({channel:'chrome'})
  try{
-  await new Promise(done=>server.listen(0,'127.0.0.1',done))
+  if(server)await new Promise(done=>server.listen(0,'127.0.0.1',done))
   const p=await browser.newPage({viewport:{width:1020,height:615},reducedMotion:'reduce'})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  const root='http://127.0.0.1:'+server.address().port
-  await p.goto(root+'/lab')
+  const root=hosted?'https://parakh-lab-wkzo.onrender.com':'http://127.0.0.1:'+server.address().port
+  p.on('request',r=>{if(r.url()===root+'/api/worksheet'&&r.method()==='POST')uploads++})
+  await p.goto(root+'/lab',{timeout:90000})
   const png=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/parakh-sample.png'))
   await p.waitForSelector('#photoInput')
   for(const width of [320,390,620,900,960,1020,1366]){
@@ -40,8 +43,8 @@ const server=create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock
    assert(box.y===run.y&&box.x>=run.x+run.width&&box.x+box.width<=width&&box.y+box.height<615,'Scan placement '+width)
    if(process.env.SCAN_SHOTS)await p.screenshot({path:process.env.SCAN_SHOTS+'/top'+width+'.jpg',clip:{x:0,y:0,width,height:420}})
   }
-  assert.equal((await p.request.post(root+'/api/worksheet',{data:{}})).status(),415)
-  assert.equal((await p.request.post(root+'/api/worksheet',{headers:{'Content-Type':'image/jpeg'},data:Buffer.from('invalid')})).status(),400)
+  if(!hosted)assert.equal((await p.request.post(root+'/api/worksheet',{data:{}})).status(),415)
+  if(!hosted)assert.equal((await p.request.post(root+'/api/worksheet',{headers:{'Content-Type':'image/jpeg'},data:Buffer.from('invalid')})).status(),400)
   const original=await p.inputValue('#values')
   const choose=async()=>{
    await p.click('#photoInput')
@@ -50,15 +53,16 @@ const server=create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock
   }
   await choose()
   await p.keyboard.press('Escape')
-  assert.equal(scans,0)
+  assert.equal(uploads,0)
   await choose()
-  assert.equal(scans,0)
+  assert.equal(uploads,0)
   const response=p.waitForResponse(r=>r.url().endsWith('/api/worksheet'),{timeout:40000})
   await p.click('#scanRead')
   const r=await response
   assert.equal(r.status(),200)
   await p.waitForSelector('#scanReview')
-  assert.equal(scans,1)
+  assert.equal(uploads,1)
+  if(!hosted)assert.equal(scans,1)
   assert.equal(await p.inputValue('#scanValues'),'-12, -2, -2, 8, 19')
   assert.equal(await p.inputValue('#scanGoal'),'-2')
   assert.equal(await p.inputValue('#values'),original)
@@ -80,6 +84,6 @@ const server=create({dbFile:':memory:',key:live?process.env.SARVAM_API_KEY:'mock
   assert.equal(await p.innerText('#expected'),'1')
   assert.equal(await p.innerText('#actual'),'2')
   assert.deepEqual(errors,[])
-  console.log(live?'LIVE':'Fixture','worksheet passed: consent, negatives, duplicates, review, editing, validation, explicit run')
- }finally{await browser.close();server.close()}
+  console.log(hosted?'Render':live?'LIVE':'Fixture','worksheet passed: consent, negatives, duplicates, review, editing, validation, explicit run')
+ }finally{await browser.close();server?.close()}
 })()

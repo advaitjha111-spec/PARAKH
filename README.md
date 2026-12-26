@@ -6,7 +6,7 @@
 
 Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
 
-[**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
@@ -79,6 +79,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 | **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L241-L249) · [Tutor](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/tutor.cjs#L170-L177) · [Live text results](evidence/phase-14-4.md) |
 | **Sarvam Prism** · structured decisions | Check a draft against this run for factual errors, omissions and spoilers before displaying it. | [Prism request](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/prism.cts#L28-L36) · [Live evaluation](evidence/gargi-18/report.md) |
 | **Bulbul v4 Flash** · text to speech | Listen to Gargi or play a translated lesson aloud. | [Speech adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L228-L239) · [Mock API tests](tests/api.cjs) |
+| **Sarvam Document AI** · image extraction | Read a worksheet photo into editable array and target fields. | [Adapter](server/worksheet.cts) · [Scan a worksheet](#scan-a-worksheet--phase-29) |
 | **Mayura v1** · text translation | Translate questions, trace steps, hints, guided examples, saved reports and Gargi replies into ten Indian languages. The original stays visible. | [Adapter](server/mayura.cts) · [Live checks and scope](evidence/phase-27.md) |
 
 **Who decides whether a test fails?** The [JavaScript engine](web/engine.js) compares the candidate with an independent reference. The server repeats that check. Gargi uses [facts from the run](server/tutor-evidence.cjs) and [response checks](server/tutor-review.cjs) to explain the verdict. A generated answer cannot change the grade.
@@ -87,6 +88,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 flowchart TD
     A[Typed input] --> C[Student reviews input]
     B[Optional speech via Saaras] --> C
+    L[Worksheet via Document AI] --> C
     C --> D[Run candidate and independent reference]
     D --> E[Verdict and step replay]
     E --> F[Connected Lab repeats check and saves attempt]
@@ -148,11 +150,15 @@ Speech and translation need the connected app. The offline version still runs th
 
 [Deploy a connected demo on Render](https://render.com/deploy?repo=https://github.com/advaitjha111-spec/PARAKH) · [Free plan limits and setup](docs/HOSTING.md)
 
-## Scan a worksheet · Phase 29 local preview
+## Scan a worksheet · Phase 29
 
-[Download a sample worksheet](docs/parakh-sample.png) for **First occurrence**. In the connected Lab, choose **Scan input** beside **Run test** and select a screenshot or photo of one test case. Check the preview, then choose **Read image**. Sarvam Document AI extracts the first input array and its target. Correct any mistakes and choose **Use these values**. You still control when to press **Run test**.
+[Download a sample worksheet](https://raw.githubusercontent.com/advaitjha111-spec/PARAKH/main/docs/parakh-sample.png) for **First occurrence**. In the connected Lab, choose **Scan input** beside **Run test** and select a screenshot or photo of one test case. Check the preview, then choose **Read image**. Sarvam Document AI extracts the first input array and its target. Correct any mistakes and choose **Use these values**. You still control when to press **Run test**.
+
+The sample contains `[-12, -2, -2, 8, 19]` with target `-2`. The code returns index **2**. The first match is at **1**. Replay the trace to see where the search stops.
 
 Use a tightly cropped JPEG, PNG or WebP up to 8 MB. Keep personal information out of the image. The browser converts the preview to JPEG before sending it to the TypeScript server. The server sends it to Sarvam for processing and does not save the image in the attempt database. Closing the dialog cancels local processing, but a job already sent may still complete and consume credits.
+
+With Chrome and project dependencies installed, run `node tests/worksheet.cjs` offline or `node tests/worksheet.cjs --hosted` for one billable scan on the public site.
 
 [Live test and limitations](evidence/phase-29.md) · [Extraction adapter](server/worksheet.cts) · [Sarvam Extract API](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract)
 

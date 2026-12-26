@@ -1,0 +1,118 @@
+// Instrument only the disposable Trace run. A watch comment opts out of automatic selection.
+function instrument(source,tag){
+ const edits=[],manual=[],scopes=[]
+ const masked=source.replace(/^\s*#.*$|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gm,(s,pos)=>{
+  const watch=s.match(/^\/\/\s*watch:\s*(\w+(?:\s*,\s*\w+)*)\s*$/)
+  if(watch)manual.push([pos,watch[1].split(/\s*,\s*/)])
+  return s.replace(/[^\n]/g,' ')
+ })
+ function mark(pos,names){
+  if(!names.length||edits.length>=240)return
+  const line=source.slice(0,pos).split('\n').length
+  const writes=names.slice(-10).map(n=>'pk_trace::put("'+n+'",'+n+');').join('')
+  edits.push([pos,' if(pk_trace::count<100){++pk_trace::count;std::fprintf(stderr,"'+tag+line+'");'+writes+'std::fprintf(stderr,"|end\\n");} '])
+ }
+ if(manual.length)for(const [pos,names] of manual)mark(pos,names)
+ else{
+  let start=0,depth=0,init=0
+  const vars=()=>[...new Map(scopes.flatMap(s=>[...s]))].filter(([,ready])=>ready).map(([name])=>name)
+  for(let i=0;i<masked.length;i++){
+   const c=masked[i]
+   if(c==='(')depth++
+   if(c===')')depth--
+   if(depth||!';{}'.includes(c))continue
+   const s=masked.slice(start,i).trim()
+   if(c==='{'&&(init||/=\s*$/.test(s)||/\]\s*$/.test(s)&&/\bint\b/.test(s))){init++;continue}
+   if(init){if(c==='}')init--;continue}
+   start=i+1
+   if(c==='{'){
+    if(!scopes.length&&!/\bmain\s*\([^)]*\)\s*$/.test(s))continue
+    const scope=new Map()
+    scopes.push(scope)
+    const loop=s.match(/^for\s*\(\s*(?:(?:unsigned|long|auto|int|size_t)\s+)+(\w+)\s*[=:]/)
+    if(loop)scope.set(loop[1],true)
+    const read=s.match(/^(?:while|if)\s*\(\s*(?:std::)?cin\s*>>\s*(\w+)\s*\)$/)
+    if(read)scope.set(read[1],true)
+    if(/^(?:for|if|while|else|do)\b/.test(s))mark(i+1,vars())
+    continue
+   }
+   if(!scopes.length)continue
+   if(c==='}'){scopes.pop();continue}
+   const decl=s.match(/^(?:(?:const|unsigned|signed|long|int|short|bool|char|double|float|size_t|auto|(?:std::)?vector\s*<\s*int\s*>)\s+)+(.+)$/s)
+   if(decl){
+    for(const item of decl[1].replace(/\{[^{}]*\}|\([^()]*\)/g,'{}').split(',')){
+     const m=item.match(/^\s*(\w+)\s*(?:\[[^\]]*\]\s*)?(?:=(?!=)|\{)/)
+     const name=item.trim().match(/^\w+/)?.[0]
+     if(name)scopes.at(-1).set(name,!!m)
+    }
+   }
+   // Do not split an unbraced if/else or inject into a loop header.
+   if(/^(?:if|else)\b/.test(s)&&/^\s*else\b/.test(masked.slice(i+1)))continue
+   if(!/^(for|while|do|switch|return|break|continue|goto|throw)\b/.test(s))mark(i+1,vars())
+  }
+ }
+ if(!edits.length)return null
+ for(const [i,text] of edits.reverse())source=source.slice(0,i)+text+source.slice(i)
+ return '#include <cstdio>\n#include <type_traits>\n#include <vector>\n'+
+ 'namespace pk_trace { int count=0;\n'+
+ 'template<class T> void value(T x){if constexpr(std::is_floating_point_v<T>)std::fprintf(stderr,"%.9g",(double)x);else if constexpr(std::is_signed_v<T>)std::fprintf(stderr,"%lld",(long long)x);else std::fprintf(stderr,"%llu",(unsigned long long)x);}\n'+
+ 'template<class T> void put(const char*n,const T& x){if constexpr(std::is_arithmetic_v<T>){std::fprintf(stderr,"|%s=",n);value(x);}}\n'+
+ 'template<class T> void seq(const char*n,const T& a,size_t len){std::fprintf(stderr,"|%s=[",n);for(size_t i=0;i<len&&i<16;++i){if(i)std::fprintf(stderr,",");value(a[i]);}std::fprintf(stderr,len>16?",...]":"]");}\n'+
+ 'template<class T,size_t N> void put(const char*n,const T(&a)[N]){if constexpr(std::is_arithmetic_v<T>)seq(n,a,N);}\n'+
+ 'template<class T> void put(const char*n,const std::vector<T>&a){if constexpr(std::is_arithmetic_v<T>)seq(n,a,a.size());}}\n#line 1 "main.cpp"\n'+source
+}
+
+function showTrace(frames,source){
+ const modal=el('timeline'),seek=el('seek'),play=el('play')
+ const lines=source.split('\n')
+ if(!frames.length)return finish('No snapshots','No watched location ran. Add // watch: x after a statement where x has a value.')
+ let index=0,clock
+ function pause(){clearInterval(clock);clock=null;play.textContent='Play'}
+ function draw(i){
+  index=i
+  seek.value=i
+  const {line,values}=frames[i],prev=new Map(frames[i-1]?.values)
+  el('position').textContent='Step '+(i+1)+' / '+frames.length+'   ·   Line '+line
+  el('statement').textContent=lines[line-1]?.trim()
+  const list=el('watches')
+  list.replaceChildren()
+  if(!values.length)list.textContent='Use numbers, numeric arrays or vectors here.'
+  for(const [name,val=''] of values){
+   const row=document.createElement('div'),label=document.createElement('strong')
+   label.textContent=name
+   row.append(label)
+   const split=v=>v?.replace(/^\[|\]$/g,'').split(',')
+   const old=split(prev.get(name))
+   split(val).forEach((x,k)=>{
+    const cell=document.createElement('span')
+    cell.textContent=x||'[]'
+    if(val.startsWith('[')&&x&&x!=='...'){
+     const sub=document.createElement('small')
+     sub.textContent='['+k+']'
+     cell.append(sub)
+    }
+    if(i&&old?.[k]!==x)cell.className='changed'
+    row.append(cell)
+   })
+   list.append(row)
+  }
+  el('before').disabled=i===0
+  el('after').disabled=i===frames.length-1
+  if(el('after').disabled)pause()
+ }
+ seek.max=frames.length-1
+ seek.oninput=()=>{pause();draw(+seek.value)}
+ el('before').onclick=()=>{pause();draw(index-1)}
+ el('after').onclick=()=>{pause();draw(index+1)}
+ play.disabled=frames.length<2
+ play.onclick=()=>{
+  if(clock)return pause()
+  if(index===frames.length-1)draw(0)
+  play.textContent='Pause'
+  clock=setInterval(()=>draw(index+1),850)
+ }
+ el('closeTrace').onclick=()=>modal.close()
+ modal.onclose=pause
+ draw(0)
+ modal.showModal()
+}

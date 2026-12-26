@@ -9,9 +9,9 @@ function finish(status,text='',tone=''){
  el('result').textContent=text
  el('result').parentElement.dataset.result=tone
  el('stop').disabled=true
- el('run').disabled=false
+ el('trace').disabled=el('run').disabled=false
 }
-function run(){
+function run(tracing=false){
  if(active)return
  window.dispatchEvent(new Event('cppchange'))
  const source=code.value,stdin=el('values').value,expected=el('goal').value.trimEnd()
@@ -19,7 +19,7 @@ function run(){
  let worker
  try{worker=active=new Worker('worker.js')}
  catch{return finish('Runner unavailable','Use a browser with Web Worker support.','error')}
- el('run').disabled=true
+ el('trace').disabled=el('run').disabled=true
  el('stop').disabled=false
  el('state').textContent=assets?'Starting compiler…':'Loading compiler…'
  el('result').parentElement.dataset.result=''
@@ -37,6 +37,11 @@ function run(){
    timer=setTimeout(()=>finish('Time limit exceeded','Compilation and execution share a 10 second limit.','error'),10000)
    return
   }
+  if(tracing){
+   if(data.status!=='Done')return finish('Trace · '+data.status,data.text+'\nTry Run test without instrumentation.','error')
+   finish('Trace complete',data.text||'(empty)')
+   return showTrace(data.frames,source)
+  }
   if(data.status!=='Done')return finish(data.status,data.text,'error')
   const actual=data.text.trimEnd()
   const match=expected===actual
@@ -44,7 +49,12 @@ function run(){
     (expected&&!match?'Expected\n'+expected+'\n\nOutput\n':'')+(data.text||'(empty)')+(data.stderr?'\n\nStandard error\n'+data.stderr:''),
     expected?(match?'match':'error'):'')
  }
- worker.postMessage({source,stdin,assets})
+ if(tracing){
+  const tag='PK'+crypto.getRandomValues(new Uint32Array(2)).join('')
+  const instrumented=instrument(source,tag)
+  if(!instrumented)return finish('No snapshots','Add // watch: x after a statement where x has a value, then trace again.')
+  worker.postMessage({source:instrumented,stdin,assets,tag})
+ }else worker.postMessage({source,stdin,assets})
 }
 function lines(){
  el('numbers').textContent=code.value.split('\n').map((_,i)=>i+1).join('\n')
@@ -64,10 +74,11 @@ el('reset').onclick=()=>{
  code.setSelectionRange(starter.indexOf('    \n')+4,starter.indexOf('    \n')+4)
 }
 el('stop').onclick=()=>finish('Stopped')
-el('run').onclick=run
+el('trace').onclick=()=>run(true)
+el('run').onclick=()=>run()
 for(const field of [code,el('values'),el('goal')])field.oninput=()=>{window.dispatchEvent(new Event('cppchange'));if(field===code)lines();finish('Ready')}
 code.onscroll=()=>{el('numbers').scrollTop=code.scrollTop}
-document.addEventListener('keydown',e=>{if(!el('helper').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
+document.addEventListener('keydown',e=>{if(!el('timeline').open&&!el('helper').open&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})
 window.addEventListener('pagehide',()=>{if(active)finish('Stopped')})
 if(location.pathname==='/')el('back').hidden=true
 reset()

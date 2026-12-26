@@ -66,3 +66,20 @@ main{grid-template-columns:1fr;height:auto;gap:12px}
 .dictate button[aria-pressed=true]{border-radius:50%;background:#ff602a;color:black}
 .output .bar{gap:8px}
 @media(max-width:520px){.intro h1{font-size:25px}#askCpp{padding:10px 12px;font-size:14px}.output .bar{padding:0 10px;gap:6px}output{font-size:12px}}
+
+#timeline{width:min(700px,94vw);max-height:90dvh;border:1px solid #53514d;border-radius:20px;background:#202020;color:#faf6ed;padding:0}
+#timeline::backdrop{background:#000a}
+#timeline .bar,#timeline p,.transport,.snap{padding:14px 20px}
+#timeline p{font-size:14px;color:#ccc6bc;margin:0;padding-top:0}
+.snap{background:#ede9df;color:#191715;max-height:50dvh;overflow:auto}
+#statement{color:#292623;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#watches>div,.transport{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#watches>div{margin:9px 0;font:600 16px Consolas,monospace}
+#watches strong{min-width:70px;overflow-wrap:anywhere;max-width:100%}
+#watches span{background:#fffdf8;border-radius:9px;padding:8px;min-width:44px;text-align:center;box-shadow:0 3px #bcb7ad;overflow-wrap:anywhere;max-width:100%}
+#watches small{display:block;color:#46413d}
+#watches .changed{background:#ff723b}
+.transport button,#trace{border:1px solid #777;border-radius:30px;padding:10px 14px}
+#timeline #play{background:#ff682e;color:#191715;width:80px}
+#seek{min-width:55px;flex:1;accent-color:#ff682e}
+@media(max-width:950px){.runbar #guide{display:none}.runbar{gap:8px;flex-wrap:wrap}}

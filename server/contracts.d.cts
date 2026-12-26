@@ -16,6 +16,7 @@ export type ServerOptions = {
 export type ProviderReply = {
   model?: string
   answers?: Record<string, { type: string; choice: string; confidence: number; probabilities: Record<string,number> }>
+  translated_text?: string
   transcript?: string
   audios?: string[]
   choices?: { finish_reason?: string; message?: { content?: string } }[]
@@ -39,6 +40,11 @@ export type Proof = {
 export type Engine = {
   REVISION: string
   tasks: string[]
+  readChallenge(task: number, step?: number, message?: string): string
+  challengeBrief(task: number): string
+  readLesson(kind: string, task: number, round: number): string
+  readReport(task: number, round: number, expected: unknown, returned: unknown, unlocked: boolean): string
+  translationLanguages: Record<string,string>
   usesTarget: number[]
   inferTopic(topic: string): number
   topicOptions(topic: string): unknown[]
@@ -49,7 +55,10 @@ export type Engine = {
     target: number | undefined,
     round: number,
   ): {
+    expected: unknown
+    returned: unknown
     fail: boolean
+    bug: {frames: {msg: string}[]}
     ref?: unknown
     divergence?: number
   }

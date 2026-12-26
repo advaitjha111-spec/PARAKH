@@ -78,7 +78,8 @@ In the hosted test above, Gargi correctly explained that the function returns at
 | **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L216-L225) · [Mock API tests](tests/api.cjs) |
 | **Sarvam 105B Conversations** · language model | Describe a practice topic or ask a question about the current run. | [Topic selection](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L241-L249) · [Tutor](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/tutor.cjs#L170-L177) · [Live text results](evidence/phase-14-4.md) |
 | **Sarvam Prism** · structured decisions | Check a draft against this run for factual errors, omissions and spoilers before displaying it. | [Prism request](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/prism.cts#L28-L36) · [Live evaluation](evidence/gargi-18/report.md) |
-| **Bulbul v4 Flash** · text to speech | Listen to a reply from Gargi. | [Speech adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L228-L239) · [Mock API tests](tests/api.cjs) |
+| **Bulbul v4 Flash** · text to speech | Listen to Gargi or play a translated lesson aloud. | [Speech adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L228-L239) · [Mock API tests](tests/api.cjs) |
+| **Mayura v1** · text translation | Translate questions, trace steps, hints, guided examples, saved reports and Gargi replies into ten Indian languages. The original stays visible. | [Adapter](server/mayura.cts) · [Live checks and scope](evidence/phase-27.md) |
 
 **Who decides whether a test fails?** The [JavaScript engine](web/engine.js) compares the candidate with an independent reference. The server repeats that check. Gargi uses [facts from the run](server/tutor-evidence.cjs) and [response checks](server/tutor-review.cjs) to explain the verdict. A generated answer cannot change the grade.
 
@@ -93,6 +94,8 @@ flowchart TD
     G --> H[Sarvam 105B draft and Prism review]
     H --> I[Text reply]
     I --> J[Optional audio via Bulbul]
+    I --> K[Mayura translation]
+    K --> J
 ```
 
 ### What happened in 100 live questions?
@@ -111,6 +114,15 @@ Gargi sends draft replies and run evidence to [Sarvam Prism](https://docs.sarvam
 An AI coding assistant graded the first displayed answers against criteria fixed before the live run. Prism reviewed 97 of 100 turns. The remaining three triggered safeguards. These results cover typed tutoring only.
 
 [Read the full review](evidence/gargi-18/report.md) · [Frozen criteria](evidence/gargi-18/plan.json) · [All 13 misses](evidence/gargi-18/misses.json)
+
+
+### Hear the algorithm in your language
+
+Open [Guides](https://parakh-lab-wkzo.onrender.com/#/guides), choose **Listen**, select a language and press **Listen** to hear the question and the walkthrough. Choose **Translate** for text only. In the Lab, the speaker reads the question and, after a saved run, the selected step. Results explain the expected and actual output. A passing run keeps the correction hidden until you reveal it.
+
+Hindi · Bengali · Tamil · Telugu · Marathi · Gujarati · Kannada · Malayalam · Punjabi · Odia
+
+Speech and translation need the connected app. The offline version still runs the algorithms. These ten languages apply to reading and playback. Microphone input remains Hindi and English.
 
 ## What gets saved?
 

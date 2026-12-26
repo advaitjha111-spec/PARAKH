@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "test:mayura:live": "node --env-file-if-exists=.env tests/mayura-live.cjs",
     "test:deployed": "node tests/deployed.cjs",
     "test": "npm run typecheck && node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs && node tests/backend.cjs && node tests/hosted.cjs && node tests/prism.cjs && node tests/suggestions.cjs",
     "test:views": "node tests/views.cjs",
@@ -15,7 +16,7 @@
     "start": "node --env-file-if-exists=.env server/main.cts",
     "sandbox": "node playground/server.cjs",
     "test:sandbox": "node tests/playground.cjs",
-    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs && node tests/layout.cjs && node tests/mobile.cjs && node tests/accessibility.cjs && node tests/voice-controls.cjs && npm run test:sandbox && npm run test:demo",
+    "review": "npm run test:landing && npm test && node tests/views.cjs && node tests/release.cjs && node tests/tutor-ui.cjs && node tests/gargi.cjs && node tests/layout.cjs && node tests/mobile.cjs && node tests/accessibility.cjs && node tests/voice-controls.cjs && node tests/mayura.cjs && npm run test:sandbox && npm run test:demo",
     "test:backend": "node tests/backend.cjs && node tests/hosted.cjs",
     "test:demo": "npm run build && node tests/demo.cjs",
     "start:hosted": "node server/hosted.cts",

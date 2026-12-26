@@ -201,7 +201,12 @@ function appendTurn(label,text,replyId){
   listen.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>'
   mediaButton(listen,'Play reply')
   listen.onclick=()=>speakReply(replyId,listen)
-  row.append(listen)
+  const translate=document.createElement('button')
+  translate.type='button'
+  translate.className='translateReply'
+  translate.textContent='Translate reply'
+  translate.onclick=()=>openTranslation({replyId},text)
+  row.append(listen,translate)
  }
  $('conversation').append(row)
  $('conversation').scrollTop=$('conversation').scrollHeight
@@ -369,10 +374,110 @@ async function speakReply(replyId,button){
   if(epoch===mediaEpoch){cancelMedia();$('tutorStatus').textContent='Audio unavailable. Try again.'}
  }
 }
+const speakerIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>'
+function addHintReader(){
+ if(!provider)return
+ const button=document.createElement('button')
+ button.className='reader'
+ button.id='translateHint'
+ button.innerHTML=speakerIcon+'Listen'
+ button.onclick=()=>openLesson('hint',task,second?2:1)
+ $('hintBox').append(button)
+}
+function openLesson(kind,index,round){
+ openTranslation({lesson:{kind,index,round}},readLesson(kind,index,round))
+}
+function openTranslation(source,original){
+ stop()
+ cancelMedia()
+ const dialog=$('translation'),select=$('translationLanguage'),output=$('translationResult'),submit=$('translateNow')
+ const listen=$('listenReading'),status=$('readingStatus')
+ const isReply=!!source.replyId
+ const section=isReply?'reply':source.lesson?.kind||('report' in source?'report':'challenge')
+ $('translationHeading').textContent='Translate '+section
+ $('translationOriginal').textContent=original
+ const cache=new Map()
+ let version=0,audio=null
+ function reset(){
+  version++
+  if(audio){audio.onended=null;audio.pause();audio=null}
+  listen.innerHTML=speakerIcon+'Listen'
+  submit.disabled=false
+  status.textContent=''
+ }
+ select.onchange=()=>{
+  reset()
+  output.lang=select.value==='od-IN'?'or-IN':select.value
+  output.textContent=cache.get(select.value)?.text||''
+ }
+ select.onchange()
+ async function request(path,body){
+  const response=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  if(!response.ok)throw Error(String(response.status))
+  return response.json()
+ }
+ async function read(speak){
+  const target=select.value
+  if(submit.disabled||audio){reset();return}
+  const pending=++version
+  submit.disabled=true
+  listen.textContent='Cancel'
+  try{
+   let data=cache.get(target)
+   if(!data){
+    status.textContent='Translating…'
+    data=await request('translate',{...source,target})
+    if(version!==pending)return
+    cache.set(target,data)
+   }
+   output.textContent=data.text
+   if(data.original)$('translationOriginal').textContent=data.original
+   if(!speak){reset();return}
+   status.textContent='Preparing audio…'
+   if(!data.audio){
+    const result=await request('narrate',{ticket:data.ticket})
+    if(version!==pending)return
+    data.audio=result.audio
+   }
+   audio=new Audio('data:audio/wav;base64,'+data.audio)
+   audio.onended=reset
+   await audio.play()
+   if(version===pending){listen.textContent='Stop';status.textContent=''}
+  }catch(error){
+   if(pending!==version)return
+   reset()
+   if(error.message==='422')cache.delete(target)
+   status.textContent=error.message==='429'?'Usage limit reached. Try again later.':error.message==='422'?'Session expired. Reopen the lesson or run your test again.':'Unavailable right now. The original text is still here.'
+  }
+ }
+ submit.onclick=()=>read(false)
+ listen.onclick=()=>read(true)
+ dialog.onclose=()=>{
+  reset()
+  if(isReply&&!$('desk').hidden&&!$('gargiPanel').matches(':popover-open'))$('gargiPanel').showPopover()
+ }
+ dialog.showModal()
+}
+
 function boot(){
+ for(const [code,name] of Object.entries(translationLanguages))$('translationLanguage').add(new Option(name,code))
+ for(const id of ['translateBrief','translateReport','translateGuide'])$(id).insertAdjacentHTML('afterbegin',speakerIcon)
+ $('translateGuide').onclick=()=>openLesson('guide',gi,1)
+ $('translateReport').onclick=()=>{
+  const r=showing
+  if(!r.receipt){show('Report playback','<p>Run the test in the connected Lab to save the report first.</p>');return}
+  openTranslation({report:r.receipt},readReport(r.id,r.round?2:1,r.want,r.got,r.fail||openDiff))
+ }
+ $('translateBrief').onclick=()=>{
+  stop()
+  if(latest?.receipt&&!$('report').hidden&&latest.id===task&&latest.bug.frames[pos]){
+   openTranslation({trace:{id:latest.receipt,step:pos+1}},readChallenge(task,pos+1,latest.bug.frames[pos].msg))
+  }else openTranslation({task},readChallenge(task))
+ }
+ $('closeTranslation').onclick=()=>$('translation').close()
  setupGargi()
  ready=true
- if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;refreshTutor()}).catch(()=>{})
+ if(location.protocol.startsWith('http'))fetch('/api/health').then(r=>r.json()).then(r=>{connected=r.version===2;provider=connected&&!!r.voice;for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider;refreshTutor()}).catch(()=>{})
  let pages={landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
  let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)

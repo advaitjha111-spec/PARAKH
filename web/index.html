@@ -24,7 +24,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 @media(min-width:991px){#desk .head{margin:16px 0}#desk .source{line-height:1.54;padding:11px 0}.cap{padding:14px 20px}.controls,.report{padding:13px 20px;margin-top:12px}#desk .transport{padding-block:9px}}@media(min-width:991px) and (max-height:850px){header{height:64px}#desk .source{font-size:14px;line-height:1.38}#desk h1{font-size:30px}#desk .head{margin:10px 0}.screen{padding:12px;min-height:165px}.controls,.report{padding:10px 16px}}
 </style>
 <main id="desk">
-<div class="head row"><div><div class="mono"><em>Debugging lab</em> &nbsp; / &nbsp; <span id="round"></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
+<div class="head row"><div><div class="mono"><em>Debugging lab</em> &nbsp; / &nbsp; <span id="round"></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button type="button" id="translateBrief" class="pill outline" aria-label="Listen or translate challenge" title="Listen or translate challenge" hidden><span>Listen</span></button><button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
 <aside id="gargiPanel" popover="auto" role="dialog" aria-label="Gargi">
 <div class="row"><strong><b id="wave" aria-hidden="true">▂▅▇▃</b> Gargi</strong><button aria-label="Close Gargi" popovertarget="gargiPanel" popovertargetaction="hide">×</button></div>
 <div class="gargiTabs"><button type="button" id="askTab" aria-controls="tutorForm" onclick="gargiMode(true)">Ask Gargi</button><button type="button" id="caseTab" aria-controls="caseEntry" onclick="gargiMode(false)">Test input</button></div>
@@ -86,7 +86,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 @media(max-width:570px){nav{gap:7px}nav button{font-size:12px}#analysis{padding:18px 0}#analysis h2{font-size:24px}.summary h1{font-size:38px}.keypair output{font-size:24px}.summary{padding:20px}.keypair{gap:8px;max-width:100%}.keypair output{min-width:68px;padding:0 6px;font-size:clamp(16px,5vw,24px)}.keypair small{font-size:10px}}
 </style>
 <main id="analysis" hidden>
-<div class="row crumb"><button onclick="restoreRun()">← Back to Lab</button><small>Results &amp; analysis &nbsp; / &nbsp; <span id="resultName"></span></small></div>
+<div class="row crumb"><button hidden type="button" id="translateReport" class="reader">Listen</button><button onclick="restoreRun()">← Back to Lab</button><small>Results &amp; analysis &nbsp; / &nbsp; <span id="resultName"></span></small></div>
 <section class="summary" id="summary">
 <div><small id="outcome"></small><h1 id="headline"></h1><p id="diagnosis"></p></div>
 <div class="keypair"><div><output id="outB"></output><small>Expected</small></div><strong id="symbol"></strong><div><output id="outA"></output><small>Returned</small></div></div>
@@ -136,7 +136,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 @media(max-width:790px){.guidebody,#landing .entry{grid-template-columns:1fr}.gmenu #gitems{max-height:155px}.gmenu{padding:12px}.gmenu .row{padding:0 3px 9px}.gmenu input{margin-bottom:6px}#landing .rig{height:370px}.ghead{gap:10px}.ghead progress{display:inline-block;margin:0 0 0 10px;width:80px}.ghead h1{font-size:37px}.ghead p{font-size:15px}.ghead{margin-bottom:14px}.gboard{padding:18px 15px}.gboard #gmsg{font-size:15px}.gctrl{gap:7px}.dots i{width:10px}.gkeys b{border-radius:9px}.gctrl small{font-size:11px}#quizCard{padding:18px}.gactions button{width:100%}.gactions{gap:7px}#guides{padding:19px 0}.gactions .pill{order:-1}#landing h1{font-size:clamp(58px,13vw,90px)}#landing .footline{flex-wrap:wrap}#landing .launch{gap:15px}#landing .assembly{transform:rotate(-8deg) scale(1.28)}}
 </style>
 <main id="guides" hidden>
-<div class="row ghead"><div><h1>Debugging guides<em>.</em></h1><p>Predict the output, follow the steps, then try your own input.</p></div><div><small id="gdone"></small><progress id="gpct" max="13" value="0" aria-label="Guides completed"></progress></div></div>
+<div class="row ghead"><button hidden type="button" id="translateGuide" class="reader">Listen</button><div><h1>Debugging guides<em>.</em></h1><p>Predict the output, follow the steps, then try your own input.</p></div><div><small id="gdone"></small><progress id="gpct" max="13" value="0" aria-label="Guides completed"></progress></div></div>
 <div class="guidebody">
 <aside class="gmenu"><div class="row"><h2>All guides</h2><small id="gcount"></small><button class="phoneToggle" id="guideToggle" aria-controls="gsearch gitems" aria-expanded="false" onclick="togglePhonePanel(this,'Browse','Close')">Browse</button></div><input type="search" placeholder="Search topic or algorithm" id="gsearch" aria-label="Search guides" oninput="glist()"><div id="gitems"></div></aside>
 <article class="glesson">
@@ -242,6 +242,16 @@ body:has(#landing:not([hidden]))>header{display:none}
 <div class="sfoot"><button class="brand" onclick="storyTop()"><svg width="35" height="34" viewBox="0 0 40 37"><path d="M2 11L20 2L38 11M2 22L20 13L38 22M2 33L20 24L38 33" fill="none" stroke="currentColor" stroke-width="5"/></svg>parakh</button><button onclick="storyTop()">↑ &nbsp; Back to top</button></div></section>
 </main>
 
+<dialog id="translation" aria-labelledby="translationHeading">
+<div class="row"><small>Sarvam Mayura</small><button id="closeTranslation" aria-label="Close translation" type="button">&#215;</button></div>
+<h2 id="translationHeading">Translate challenge</h2>
+<p id="translationOriginal"></p>
+<label for="translationLanguage">Read in</label>
+<div class="translationActions"><select id="translationLanguage"></select><button id="translateNow" class="pill" type="button">Translate</button></div>
+<button type="button" class="reader" id="listenReading">Listen</button><small id="readingStatus" role="status"></small>
+<p id="translationResult" dir="auto" role="status"></p>
+<small>Listen sends this explanation to Sarvam for translation and speech. Check the original if a term looks unclear.</small>
+</dialog>
 <dialog id="modal"><div class="row"><small id="label"></small><button aria-label="Close" id="close" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
 <script src="engine.js"></script><script src="ux.js"></script><script>
 
@@ -568,7 +578,7 @@ function execute(animate=false){ $('inputError').textContent='';
  let next=$('nextAction');next.hidden=false
  if(fail&&[0,12].includes(task)&&!second){next.textContent='Break the fix →';next.onclick=()=>lab(task,true,a,t)}
  else if(fail){if(animate&&(!second||statusOf(task)==='Round 2'))solved.add(task);next.textContent='More challenges ↗';next.onclick=library;if(!task){document.querySelector('.feature .mono').textContent='Solved / Round 02';document.querySelector('.feature p').textContent='You caught both bugs. Replay the challenge or try another.';document.querySelector('.feature button').textContent='Replay challenge ↗'}}
- else{next.textContent='Get a hint';next.onclick=()=>{learning(task).help=true;$('hintBox').hidden=false;$('hintBox').textContent='Gargi  /  Hint   ·   '+(specs[task][8]||[second?'What happens when the target comes first?':'Put the target at more than one index.','Try an array with no positive numbers or zero.','Repeat the largest number.','Try one value equal to half the target.'][task])}}
+ else{next.textContent='Get a hint';next.onclick=()=>{learning(task).help=true;$('hintBox').hidden=false;$('hintBox').textContent='Gargi  /  Hint   ·   '+practiceHint(task,second);addHintReader()}}
  remember(animate,fail); saveRun(fn,a,t,got,want);latest.context=activeGenerated;
  if(animate&&connected){
  const localRun=latest
@@ -590,7 +600,7 @@ function lab(i=0,r=false,a,t=5,g=null){clearExtras();$('gen').hidden=true;active
  document.querySelector('main:not(#desk)').hidden=true;$('desk').hidden=false
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===1))
  $('round').textContent=topics[i]+(i&&i!==12?'':r?' / Round 02':' / Round 01')
- $('nameLab').textContent=tasks[i];$('brief').textContent=meta[5]||['Return the first index of the target in a sorted array, or −1 if missing.','Return the largest value in a nonempty array.','Return the second largest distinct value.','Can values at two different indices sum to the target?'][i]
+ $('nameLab').textContent=tasks[i];$('brief').textContent=challengeBrief(i)
  $('fileName').textContent=(meta[4]?.name||['first_match','maximum','second_largest','two_sum'][i])+(r?'_fix':'')+'.js'
  $('values').value=a?a.join(', '):meta[6]||[r?'2, 5, 5, 5, 8':'2, 4, 5, 7, 8','1, 3, 6, 2','3, 5, 8','3, 7, 9'][i]
  $('targetLabel').hidden=$('goal').disabled=!usesTarget.includes(i);$('goal').value=i===3&&!a?10:t
@@ -653,21 +663,7 @@ for(let d of ['All','Easy','Medium','Hard']){
 }
 let art=document.querySelector('.art'),caps=document.querySelectorAll('.keys img')
 for(let i of [0,1,2])art.append(caps[i].cloneNode())
-const lessons=[
-['Keep the earliest match','A matching midpoint only proves that the value exists. Save its index, then keep searching to the left.',5,8,[5,5,5],5,'Should a matching midpoint end the search?'],
-['Start from a real element','Zero can exceed every element. Starting from the first value keeps the candidate inside the input.',1,1,[-4,-2],5,'What happens if every value is negative?'],
-['Rank distinct values','Sorting preserves duplicates. Remove repeats before taking the second highest value.',1,1,[2,8,8],5,'Do two equal maxima count as two ranks?'],
-['Use two different indices','A value can be its own complement. Search only positions after the current index to prevent reuse.',3,3,[5],10,'Can a single number form a pair with itself?'],
-['Check the final position','With inclusive bounds, equal endpoints leave one more element to inspect.',2,2,[5],5,'When left equals right, how many candidates remain?'],
-['Include index zero','Arrays begin at zero. Starting at one excludes the first element from the count.',2,2,[5,9],5,'What if the only match is the first value?'],
-['Average both middle values','For an even length, the central values occupy different positions. For an odd length, both indices coincide.',3,3,[1,4],5,'Should the median always appear in the input?'],
-['Require a nonempty sum','A zero baseline lets an empty interval win. Seed the best sum with an actual element.',1,1,[-3,-1],5,'Can the largest valid sum be negative?'],
-['Never move left backward','A previous occurrence outside the current window must not bring discarded elements back.',5,5,[1,2,2,1],5,'Can a repeat from outside the window reopen it?'],
-['Count repeated prefixes','Different starting positions can produce equal prefix sums. Track how often each sum appears using a frequency map.',5,5,[0,5],5,'How many valid starts does a leading zero create?'],
-['Visit the last pair','The last index is length minus one. It must be included when comparing adjacent sorted values.',3,3,[1,4,5],5,'Try placing the closest values at the end.'],
-['Keep growth strict','Replace the first tail greater than or equal to the new value. Equal values cannot lengthen a strictly increasing sequence.',6,6,[1,1],5,'Can two equal values form an increasing sequence?'],
-['Zero is a valid index','The search already uses −1 for a missing target. Returning the saved index directly preserves matches at zero.',12,12,[5,5,8],5,'What if the target starts at index zero?']
-]
+
 let latest=null,showing=null,points=[0,0]
 
 
@@ -742,7 +738,7 @@ function results(){clearExtras();
 }
 function fillReview(r){
  const i=r.id
- const [title,lesson,oldLine,newLine,example,goal,question]=i===12?(r.round?['Zero is an index','Return the saved index directly.',6,6,[-1,0],0,'What if the first value is negative?']:['Inspect the tail','Visit every position until a match.',2,2,[0,-1],0,'Where does the loop stop?']):lessons[r.round?12:i]
+ const [title,lesson,oldLine,newLine,example,goal,question]=reviewLesson(i,r.round)
  $('issueLine').textContent=(r.fail?'Failure explanation':'Code review')+' / Line '+(oldLine+1)
  $('issueName').textContent=title;$('insight').textContent=lesson
  $('minus').textContent='−  '+r.bug.lines[oldLine].trim()
@@ -932,21 +928,6 @@ document.querySelectorAll('.modes button').forEach((b,k)=>b.onclick=()=>chooseMo
 $('genForm').onsubmit=verifyForm
 resetGen()
 
-const book=[
-[[2,5,5,5,8],5,'Find the first 5','Return the first index of 5. Array indices start at zero.',[[[2],'Binary search checks the middle key. It holds 5, but an earlier match may still exist.'],[[0,1],'Keep index 2 as a candidate. Search the two positions to its left.'],[[0],'Index 0 holds 2. Move right because 2 is smaller than 5.'],[[1],'The second key holds 5. Nothing to its left matches, so this is the first occurrence.']], [2,1,3],'What index should the code return?','A match tells you where one copy is. Keep checking left to find the first copy.'],
-[[-8,-2,-5],0,'When zero wins by mistake','Return the largest value in an all-negative array.',[[[0],'If the running maximum starts at 0, even the first number loses to a value outside the array.'],[[0,1],'Start at −8 instead. The second key raises the maximum to −2.'],[[2],'The last key is smaller than −2. Keep the previous maximum.']],[0,-5,-2],'What is the largest value?','Start with a real element so the answer can never come from outside the array.'],
-[[2,5,8,8],0,'Count distinct values','Find the second largest distinct value.',[[[2,3],'Both rightmost keys hold 8. Picking the second key from the end repeats the maximum.'],[[3],'Count the value 8 once and skip every other copy.'],[[1],'The next smaller value is 5. It holds the second distinct rank.']],[8,5,2],'Which value ranks second?','Sorting puts equal numbers next to each other. Deduplicate before ranking.'],
-[[2,5,7],10,'One key cannot be a pair','Can two different positions add up to 10?',[[[0],'The complement of 2 is 8. There is no 8.'],[[1],'The complement of 5 is 5. There is only one key with that value.'],[[2],'The complement of 7 is 3. No second position completes the pair.']],[true,false],'Does a valid pair exist?','A membership check can reuse the same index. Look for the complement at another position.'],
-[[1,5,5],5,'The last unchecked key','Find the final index of 5 in this sorted array.',[[[1],'The midpoint matches 5. Save the index and move the left boundary right.'],[[2],'Both boundaries now point at the same key. A strict less-than condition stops here.'],[[2],'An inclusive check visits the last key and finds a later match.']],[0,1,2],'Which index is the final match?','Equal boundaries still contain one candidate when both endpoints are inclusive.'],
-[[5,2,5,8],5,'The missing first count','Count every occurrence of 5.',[[[1,2,3],'Starting at index 1 only catches the 5 at index 2.'],[[0],'Index 0 is part of the input too. Check it before advancing.'],[[0,2],'Both highlighted positions contribute one match each.']],[1,2,3],'How many matches are there?','A loop that starts at 1 must already have processed the first element.'],
-[[1,3,7,9],0,'Between two middle keys','Find the median of these four sorted values.',[[[2],'Rounding half the length down selects index 2, the upper middle.'],[[1,2],'An even length has two middle positions. Read both 3 and 7.'],[[1,2],'Add the middle values and divide by two. The result can be absent from the input.']],[3,5,7],'What is the median?','For even lengths, average the middle pair. For odd lengths, take the single middle value.'],
-[[-4,-1,-3],0,'An empty sum sneaks in','Find the largest sum of a nonempty contiguous subarray.',[[[0],'The first valid interval sums to −4. An initial best of zero would allow an empty interval to win.'],[[1],'Extending gives −5. Starting fresh gives −1, so keep the single key.'],[[2],'Starting again gives −3. The best interval seen so far still wins.']],[0,-1,-8],'What is the best valid sum?','A valid answer must contain at least one element. Initialise the best sum with the first key.'],
-[[1,2,2,1],0,'A window moving backward','Find the longest contiguous run with no repeated values.',[[[0,1],'The first two keys are distinct. The window has length 2.'],[[2],'The next 2 repeats. Move the left boundary past the previous 2 to index 2.'],[[2,3],'The final 1 repeats a value outside this window. Moving left backward would reintroduce both 2s.']],[2,3,4],'How long is the best valid run?','Take the greater of the current left boundary and the previous index plus one.'],
-[[0,5],5,'Two starts, one sum','Count nonempty contiguous intervals that sum to 5.',[[[0],'The empty prefix sums to 0. After the first key, the prefix sum is 0 again.'],[[1],'The second key alone reaches the target. That gives one interval.'],[[0,1],'The entire array also reaches 5. A set of prefix sums collapses the two possible starts.']],[1,2,0],'How many intervals reach 5?','Store the frequency of each prefix sum so different starts are counted separately.'],
-[[1,6,7],0,'The closest pair is last','Find the smallest absolute gap between any two entries.',[[[0,1],'The first neighbouring pair gives a gap of 5.'],[[1,2],'The last pair is easy to skip if the loop stops one position early.'],[[1,2],'Compare the new difference with the old best. Keep the smaller one.']],[5,1,6],'Which gap should be returned?','After sorting, check adjacent pairs all the way through the last index.'],
-[[1,2,2,4],0,'Equal is not increasing','Find the length of the longest strictly increasing subsequence.',[[[0,1],'The values 1 and 2 form an increasing subsequence.'],[[1,2],'The next 2 ties the previous value. It can replace the tail but cannot extend the subsequence.'],[[0,2,3],'A valid subsequence can skip one of the two equal values. Then 4 extends it.']],[4,3,2],'What is the longest valid length?','For strict growth, replace the first tail greater than or equal to the new value.']
-]
-book.push([[0,2,-1],0,'The final position','Find the first negative index.',[[[0],'Zero is nonnegative.'],[[1],'Two is positive.'],[[2],'The last key is negative.']],[2,-1,0],'Which index comes first?','Check each index until a negative appears.'])
 let gi=0,gstep=0,completed=new Set(),responses=new Map()
 function clearExtras(){$('guides').hidden=true;$('landing').hidden=true}
 function openExtra(id){if(id==="landing")storyTop();

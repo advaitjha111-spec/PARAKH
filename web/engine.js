@@ -166,6 +166,11 @@ const specs=[
 ]
 specs.push(['First negative','Easy','Linear scan','Arrays',firstNegative,'Return the first negative index, or −1 if absent.','2, -1, 0',negativeOracle,'Check the boundaries.','The loop skips the final index.'])
 for(const s of specs.slice(4)){tasks.push(s[0]);topics.push(s[2]);states.push('New')}
+function challengeBrief(i){return specs[i][5]||['Return the first index of the target in a sorted array, or −1 if missing.','Return the largest value in a nonempty array.','Return the second largest distinct value.','Can values at two different indices sum to the target?'][i]}
+const translationLanguages={
+ 'hi-IN':'Hindi','bn-IN':'Bengali','ta-IN':'Tamil','te-IN':'Telugu','mr-IN':'Marathi',
+ 'gu-IN':'Gujarati','kn-IN':'Kannada','ml-IN':'Malayalam','pa-IN':'Punjabi','od-IN':'Odia'
+}
 const usesTarget=[0,3,4,5,9]
 
 const REVISION='3.0.0'
@@ -439,4 +444,53 @@ function parseUtterance(s){
  if(array.length>20||array.some(v=>Math.abs(v)>10000)||Math.abs(+t)>10000)throw Error('Check length and number range.')
  return {array,target:t===undefined?null:+t}
 }
-if(typeof module!=='undefined')module.exports={topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}
+const book=[
+[[2,5,5,5,8],5,'Find the first 5','Return the first index of 5. Array indices start at zero.',[[[2],'Binary search checks the middle key. It holds 5, but an earlier match may still exist.'],[[0,1],'Keep index 2 as a candidate. Search the two positions to its left.'],[[0],'Index 0 holds 2. Move right because 2 is smaller than 5.'],[[1],'The second key holds 5. Nothing to its left matches, so this is the first occurrence.']], [2,1,3],'What index should the code return?','A match tells you where one copy is. Keep checking left to find the first copy.'],
+[[-8,-2,-5],0,'When zero wins by mistake','Return the largest value in an all-negative array.',[[[0],'If the running maximum starts at 0, even the first number loses to a value outside the array.'],[[0,1],'Start at −8 instead. The second key raises the maximum to −2.'],[[2],'The last key is smaller than −2. Keep the previous maximum.']],[0,-5,-2],'What is the largest value?','Start with a real element so the answer can never come from outside the array.'],
+[[2,5,8,8],0,'Count distinct values','Find the second largest distinct value.',[[[2,3],'Both rightmost keys hold 8. Picking the second key from the end repeats the maximum.'],[[3],'Count the value 8 once and skip every other copy.'],[[1],'The next smaller value is 5. It holds the second distinct rank.']],[8,5,2],'Which value ranks second?','Sorting puts equal numbers next to each other. Deduplicate before ranking.'],
+[[2,5,7],10,'One key cannot be a pair','Can two different positions add up to 10?',[[[0],'The complement of 2 is 8. There is no 8.'],[[1],'The complement of 5 is 5. There is only one key with that value.'],[[2],'The complement of 7 is 3. No second position completes the pair.']],[true,false],'Does a valid pair exist?','A membership check can reuse the same index. Look for the complement at another position.'],
+[[1,5,5],5,'The last unchecked key','Find the final index of 5 in this sorted array.',[[[1],'The midpoint matches 5. Save the index and move the left boundary right.'],[[2],'Both boundaries now point at the same key. A strict less-than condition stops here.'],[[2],'An inclusive check visits the last key and finds a later match.']],[0,1,2],'Which index is the final match?','Equal boundaries still contain one candidate when both endpoints are inclusive.'],
+[[5,2,5,8],5,'The missing first count','Count every occurrence of 5.',[[[1,2,3],'Starting at index 1 only catches the 5 at index 2.'],[[0],'Index 0 is part of the input too. Check it before advancing.'],[[0,2],'Both highlighted positions contribute one match each.']],[1,2,3],'How many matches are there?','A loop that starts at 1 must already have processed the first element.'],
+[[1,3,7,9],0,'Between two middle keys','Find the median of these four sorted values.',[[[2],'Rounding half the length down selects index 2, the upper middle.'],[[1,2],'An even length has two middle positions. Read both 3 and 7.'],[[1,2],'Add the middle values and divide by two. The result can be absent from the input.']],[3,5,7],'What is the median?','For even lengths, average the middle pair. For odd lengths, take the single middle value.'],
+[[-4,-1,-3],0,'An empty sum sneaks in','Find the largest sum of a nonempty contiguous subarray.',[[[0],'The first valid interval sums to −4. An initial best of zero would allow an empty interval to win.'],[[1],'Extending gives −5. Starting fresh gives −1, so keep the single key.'],[[2],'Starting again gives −3. The best interval seen so far still wins.']],[0,-1,-8],'What is the best valid sum?','A valid answer must contain at least one element. Initialise the best sum with the first key.'],
+[[1,2,2,1],0,'A window moving backward','Find the longest contiguous run with no repeated values.',[[[0,1],'The first two keys are distinct. The window has length 2.'],[[2],'The next 2 repeats. Move the left boundary past the previous 2 to index 2.'],[[2,3],'The final 1 repeats a value outside this window. Moving left backward would reintroduce both 2s.']],[2,3,4],'How long is the best valid run?','Take the greater of the current left boundary and the previous index plus one.'],
+[[0,5],5,'Two starts, one sum','Count nonempty contiguous intervals that sum to 5.',[[[0],'The empty prefix sums to 0. After the first key, the prefix sum is 0 again.'],[[1],'The second key alone reaches the target. That gives one interval.'],[[0,1],'The entire array also reaches 5. A set of prefix sums collapses the two possible starts.']],[1,2,0],'How many intervals reach 5?','Store the frequency of each prefix sum so different starts are counted separately.'],
+[[1,6,7],0,'The closest pair is last','Find the smallest absolute gap between any two entries.',[[[0,1],'The first neighbouring pair gives a gap of 5.'],[[1,2],'The last pair is easy to skip if the loop stops one position early.'],[[1,2],'Compare the new difference with the old best. Keep the smaller one.']],[5,1,6],'Which gap should be returned?','After sorting, check adjacent pairs all the way through the last index.'],
+[[1,2,2,4],0,'Equal is not increasing','Find the length of the longest strictly increasing subsequence.',[[[0,1],'The values 1 and 2 form an increasing subsequence.'],[[1,2],'The next 2 ties the previous value. It can replace the tail but cannot extend the subsequence.'],[[0,2,3],'A valid subsequence can skip one of the two equal values. Then 4 extends it.']],[4,3,2],'What is the longest valid length?','For strict growth, replace the first tail greater than or equal to the new value.']
+]
+book.push([[0,2,-1],0,'The final position','Find the first negative index.',[[[0],'Zero is nonnegative.'],[[1],'Two is positive.'],[[2],'The last key is negative.']],[2,-1,0],'Which index comes first?','Check each index until a negative appears.'])
+const lessons=[
+['Keep the earliest match','A matching midpoint only proves that the value exists. Save its index, then keep searching to the left.',5,8,[5,5,5],5,'Should a matching midpoint end the search?'],
+['Start from a real element','Zero can exceed every element. Starting from the first value keeps the candidate inside the input.',1,1,[-4,-2],5,'What happens if every value is negative?'],
+['Rank distinct values','Sorting preserves duplicates. Remove repeats before taking the second highest value.',1,1,[2,8,8],5,'Do two equal maxima count as two ranks?'],
+['Use two different indices','A value can be its own complement. Search only positions after the current index to prevent reuse.',3,3,[5],10,'Can a single number form a pair with itself?'],
+['Check the final position','With inclusive bounds, equal endpoints leave one more element to inspect.',2,2,[5],5,'When left equals right, how many candidates remain?'],
+['Include index zero','Arrays begin at zero. Starting at one excludes the first element from the count.',2,2,[5,9],5,'What if the only match is the first value?'],
+['Average both middle values','For an even length, the central values occupy different positions. For an odd length, both indices coincide.',3,3,[1,4],5,'Should the median always appear in the input?'],
+['Require a nonempty sum','A zero baseline lets an empty interval win. Seed the best sum with an actual element.',1,1,[-3,-1],5,'Can the largest valid sum be negative?'],
+['Never move left backward','A previous occurrence outside the current window must not bring discarded elements back.',5,5,[1,2,2,1],5,'Can a repeat from outside the window reopen it?'],
+['Count repeated prefixes','Different starting positions can produce equal prefix sums. Track how often each sum appears using a frequency map.',5,5,[0,5],5,'How many valid starts does a leading zero create?'],
+['Visit the last pair','The last index is length minus one. It must be included when comparing adjacent sorted values.',3,3,[1,4,5],5,'Try placing the closest values at the end.'],
+['Keep growth strict','Replace the first tail greater than or equal to the new value. Equal values cannot lengthen a strictly increasing sequence.',6,6,[1,1],5,'Can two equal values form an increasing sequence?'],
+['Zero is a valid index','The search already uses −1 for a missing target. Returning the saved index directly preserves matches at zero.',12,12,[5,5,8],5,'What if the target starts at index zero?']
+]
+function reviewLesson(i,second){return i===12?(second?['Zero is an index','Return the saved index directly.',6,6,[-1,0],0,'What if the first value is negative?']:['Inspect the tail','Visit every position until a match.',2,2,[0,-1],0,'Where does the loop stop?']):lessons[second?12:i]}
+function practiceHint(task,second){return (specs[task][8]||[second?'What happens when the target comes first?':'Put the target at more than one index.','Try an array with no positive numbers or zero.','Repeat the largest number.','Try one value equal to half the target.'][task])}
+function readChallenge(i,step,message){
+ return tasks[i]+'. '+challengeBrief(i)+(message?' Step '+step+'. '+message:'')
+}
+function readLesson(kind,i,round=1){
+ const brief=challengeBrief(i)
+ if(kind==='hint')return brief+' Hint. '+practiceHint(i,round===2)
+ if(kind==='guide'){
+  const [, ,title,question,steps]=book[i]
+  return title+'. '+question+' '+steps.map(([,msg])=>msg).join(' ')
+ }
+ return brief
+}
+function readReport(i,round,expected,returned,unlocked){
+ const [,lesson]=reviewLesson(i,round===2)
+ const outcome=expected===returned?'The outputs match for this input. A different case may still expose a bug.':'The outputs differ.'
+ return challengeBrief(i)+' The expected result was '+expected+'. The program returned '+returned+'. '+outcome+(unlocked?' '+lesson:'')
+}
+if(typeof module!=='undefined')module.exports={readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}

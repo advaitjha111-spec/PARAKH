@@ -57,7 +57,9 @@ function create({
     if (!data || typeof data !== 'object') throw Error('provider')
     const reply = data as ProviderReply
     if (endpoint === 'v2/systemone') return reply
-    if (endpoint === 'speech-to-text') {
+    if (endpoint === 'translate') {
+      if (typeof reply.translated_text !== 'string' || !reply.translated_text.trim()) throw Error('provider')
+    } else if (endpoint === 'speech-to-text') {
       if (typeof reply.transcript !== 'string') throw Error('provider')
     } else if (endpoint === 'text-to-speech') {
       if (!Array.isArray(reply.audios) || typeof reply.audios[0] !== 'string') throw Error('provider')
@@ -68,6 +70,8 @@ function create({
     }
     return reply
   }
+  const { translate } = require('./mayura.cts') as {translate: import('./mayura.cts').Translate}
+  const readings = new Map<string,{ owner: string; text: string; target: string; expires: number }>()
   const tutor: Tutor = require('./tutor.cjs')(db, provider, definitions)
   const files: Record<string, string> = {
     '/engine.js': 'text/javascript',
@@ -211,6 +215,53 @@ function create({
       limits.set(owner, (limits.get(owner) || 0) + 1)
       if ((limits.get(owner) ?? 0) > 10 || --budget < 0)
         return json(429, { error: 'wait a minute' })
+      if (route === '/api/narrate') {
+        const reading = typeof b.ticket === 'string' ? readings.get(b.ticket) : null
+        if (!reading || reading.owner !== owner || reading.expires <= Date.now())
+          return json(422, { error: 'Open the translation again' })
+        const result = await provider('text-to-speech', {
+          text: reading.text,
+          model: 'bulbul:v4-flash',
+          speaker: process.env.SARVAM_SPEAKER || 'shubh_enhi_ads',
+          language_code: reading.target,
+        })
+        return json(200, {audio: result.audios?.[0]})
+      }
+      if (route === '/api/translate') {
+        const { target, task, replyId, lesson, report, trace } = b
+        if (typeof target !== 'string' || !Object.hasOwn(engine.translationLanguages, target) ||
+            Object.keys(b).length !== 2) return json(400, { error: 'Choose a language and one source' })
+        let source: string | null = null
+        const selection = trace && typeof trace === 'object' ? trace as Input : null
+        const runId = selection ? selection.id : report
+        if (typeof runId === 'string') {
+          const row = db.prepare('SELECT body, revealed FROM attempt WHERE id=? AND owner=? AND revision=?')
+            .get(runId, owner, engine.REVISION)
+          if (row && typeof row.body === 'string') {
+            const run = JSON.parse(row.body)
+            const r = engine.judge(run.task, run.array, run.target, run.round)
+            if (selection) {
+              const step = selection.step
+              if (typeof step === 'number' && Number.isInteger(step) && step>=1 && step<=r.bug.frames.length)
+                source = engine.readChallenge(run.task,step,r.bug.frames[step-1].msg)
+            } else source = engine.readReport(run.task,run.round,r.expected,r.returned,r.fail || !!row.revealed)
+          }
+        } else if (lesson && typeof lesson === 'object') {
+          const {kind,index,round} = lesson as Input
+          if ((kind==='guide'||kind==='hint') && typeof index==='number' && Number.isInteger(index) &&
+              index>=0 && index<tasks.length && (round===1 || (round===2 && [0,12].includes(index))))
+            source = engine.readLesson(kind,index,round)
+        } else if (typeof task === 'number' && Number.isInteger(task) && task >= 0 && task < tasks.length)
+          source = engine.readChallenge(task)
+        else if (typeof replyId === 'string') source = tutor.replay(owner, replyId)
+        if (!source) return json(422, { error: 'Choose a valid lesson or recent run' })
+        const text = await translate(source, target, provider, typeof replyId !== 'string')
+        const ticket = randomUUID()
+        for (const [id,item] of readings) if (item.expires <= Date.now()) readings.delete(id)
+        if (readings.size >= 256) readings.delete(readings.keys().next().value!)
+        readings.set(ticket,{owner,text,target,expires:Date.now()+900000})
+        return json(200, { target, text, ticket, original: source })
+      }
       if (route === '/api/suggestions') return await tutor.ask(owner, b, json, true)
       if (route === '/api/tutor') return await tutor.ask(owner, b, json)
       if (mic) {

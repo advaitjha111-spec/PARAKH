@@ -436,3 +436,52 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
  #switchTrack:after{content:"";display:block;height:60svh}
  #landing #switchTrack .opening{position:sticky;top:0}
 }
+
+/* Voice controls share the input edge and keep the text editable. */
+.voiceField{position:relative;min-width:0;display:flex;align-items:center}
+#gen .voiceField{margin-top:7px}
+#gen .voiceField #custom,#desk #gargiPanel .voiceField :is(#said,#question){
+ margin:0;width:100%;min-width:0;padding-right:50px;height:48px
+}
+#desk #gargiPanel .voiceField #question{
+ height:72px;min-height:58px;max-height:25dvh;padding:12px 50px 10px 13px;line-height:1.4;
+ background:transparent;border:0;outline:none;resize:vertical
+}
+#gen #topicMic,#desk #gargiPanel .fieldMic,#desk #conversation .replyAudio{
+ display:inline-flex;justify-content:center;align-items:center;
+ width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;
+ color:var(--warm-label);background:transparent;flex:none
+}
+#gen #topicMic,#desk #gargiPanel .fieldMic{position:absolute;right:3px;top:2px}
+#desk #gargiPanel .fieldMic,#desk #conversation .replyAudio{color:var(--gargi-accent)}
+#gen #topicMic:hover,#desk #gargiPanel .fieldMic:hover,#desk #conversation .replyAudio:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+:is(.fieldMic,.replyAudio)[aria-pressed=true] svg{display:none!important}
+:is(.fieldMic,.replyAudio)[aria-pressed=true]:after{content:"";width:14px;height:14px;background:currentColor;border-radius:3px}
+#desk #conversation>div:has(.replyAudio){position:relative;padding-right:46px;min-height:44px}
+#desk #conversation .replyAudio{position:absolute;right:0;top:0}
+#desk #gargiPanel .questionBox{
+ display:grid;min-width:0;background:var(--gargi-input);border:1px solid var(--gargi-border);border-radius:14px;overflow:hidden
+}
+#desk #gargiPanel .questionBox:focus-within{border-color:var(--gargi-accent);box-shadow:0 0 0 1px var(--gargi-accent)}
+#desk #gargiPanel #suggest{border:0;min-height:38px;margin:0 4px;padding:6px 10px;font-size:14px}
+#desk #gargiPanel #suggest:hover{text-decoration:underline}
+#desk #gargiPanel .questionBox:has(#suggestions button) #suggest,
+#desk #gargiPanel .questionBox:has(#question:not(:placeholder-shown)) #suggest{display:none}
+#desk #gargiPanel #suggestions:not(:empty){padding:6px;gap:2px;border-bottom:1px solid var(--gargi-border);max-height:26dvh;overflow:auto}
+#desk #suggestions button{min-height:42px;font-size:15px;border:none;padding:8px 10px}
+#desk #suggestions button:hover,#desk #suggestions button:focus-visible{background:var(--gargi-face);color:var(--gargi-accent)}
+#desk #gargiPanel #tutorForm{min-width:0}
+#desk #gargiPanel #locale{flex:1}
+#desk #gargiPanel #conversation{scrollbar-width:thin}
+#desk #gargiPanel #conversation p{font-size:16px;line-height:1.45}
+#desk #gargiPanel #tutorContext{font-size:14px}
+#desk #gargiPanel .row strong{font-size:22px}
+@media(min-width:601px){
+ #desk #gargiPanel{width:min(476px,calc(100vw - 48px));top:clamp(56px,9dvh,92px);max-height:calc(100dvh - clamp(56px,9dvh,92px) - 10px);scrollbar-width:thin}
+ #desk .head #gargiToggle{font-size:16px;padding:9px 16px;min-height:42px}
+}
+@media(max-height:710px){
+ #desk #gargiPanel{gap:8px;padding-block:12px}
+ #desk #gargiPanel #tutorForm{gap:8px}
+ #desk #gargiPanel .voiceField #question{height:60px}
+}

@@ -127,6 +127,8 @@ function clearSuggestions(){
  suggestionVersion++
  $('suggestions').replaceChildren()
  $('suggest').disabled=false
+ $('suggest').textContent='Suggest questions'
+ $('suggest').setAttribute('aria-expanded','false')
 }
 async function suggestQuestions(){
  if(!provider||!latest?.receipt||$('report').hidden||tutorBusy)return
@@ -135,6 +137,7 @@ async function suggestQuestions(){
  const version=suggestionVersion,step=pos+1,language=$('answerLanguage').value
  const key=step+'-'+language,box=$('suggestions')
  $('suggest').disabled=true
+ $('suggest').setAttribute('aria-expanded','true')
  box.textContent='Reading step '+step+'…'
  try{
   let questions=suggestionCache.get(key)
@@ -158,8 +161,9 @@ async function suggestQuestions(){
    }
    box.append(button)
   }
+  if(document.activeElement===document.body)box.querySelector('button')?.focus({preventScroll:true})
  }catch(error){
-  if(version===suggestionVersion)box.textContent='Suggestions unavailable. You can still type a question. '+(error.message.startsWith('Please wait')?error.message:'')
+  if(version===suggestionVersion){$('suggest').textContent='Dismiss';box.textContent='Suggestions unavailable. You can still type a question. '+(error.message.startsWith('Please wait')?error.message:'')}
  }finally{if(version===suggestionVersion)$('suggest').disabled=false}
 }
 function resetTutor(){
@@ -174,7 +178,7 @@ function refreshTutor(){
  const saved=provider&&latest?.receipt&&!$('report').hidden
  $('askStep').hidden=!saved
  $('suggest').hidden=!saved||tutorBusy
- $('question').disabled=$('sendQuestion').disabled=tutorBusy||!saved
+ $('questionMic').disabled=$('question').disabled=$('sendQuestion').disabled=tutorBusy||!saved
  $('tutorContext').textContent=!connected?'Open the local server to ask Gargi.':!provider?'AI replies are offline. You can still enter a test.':!saved?'Run a test first. Gargi will use the saved result.':
  'Step '+(pos+1)+' / '+tasks[task]+' / Expected '+latest.want+' / Returned '+latest.got
 }
@@ -192,8 +196,11 @@ function appendTurn(label,text,replyId){
  row.append(name,message)
  if(replyId){
   const listen=document.createElement('button')
-  listen.type='button';listen.textContent='Listen'
-  listen.onclick=()=>speakReply(replyId)
+  listen.type='button'
+  listen.className='replyAudio'
+  listen.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>'
+  mediaButton(listen,'Play reply')
+  listen.onclick=()=>speakReply(replyId,listen)
   row.append(listen)
  }
  $('conversation').append(row)
@@ -226,7 +233,11 @@ async function askGargi(event){
 function setupGargi(){
  $('tutorForm').onsubmit=askGargi
  const panel=$('gargiPanel')
- $('suggest').onclick=suggestQuestions
+ $('suggest').onclick=()=>{if($('suggestions').hasChildNodes())clearSuggestions();else suggestQuestions()}
+ $('question').addEventListener('input',clearSuggestions)
+ $('tutorForm').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&$('suggestions').hasChildNodes()){event.preventDefault();clearSuggestions();$('question').focus()}
+ })
  $('askStep').onclick=()=>{
   stop()
   if(!panel.matches(':popover-open'))panel.showPopover()
@@ -234,6 +245,7 @@ function setupGargi(){
   suggestQuestions()
  }
  $('answerLanguage').onchange=()=>{
+  cancelMedia()
   const active=$('suggestions').hasChildNodes()
   clearSuggestions()
   if(active)suggestQuestions()
@@ -265,11 +277,20 @@ function parseDraft(){
  $('notice').textContent='Review the values before running.'
  }catch(e){$('parsed').textContent='';$('values').value='';$('notice').textContent=e.message}
 }
-let mediaEpoch=0,busyMic=false
+let mediaEpoch=0,busyMic=false,activeSpeaker,activeMic
+function mediaButton(button,label,active=false){
+ button.title=label
+ button.setAttribute('aria-label',label)
+ button.setAttribute('aria-pressed',String(active))
+}
 function cancelMedia(){
  mediaEpoch++
  recording?.()
  playing?.pause()
+ if(activeSpeaker)mediaButton(activeSpeaker,'Play reply')
+ activeSpeaker=null
+ if(activeMic&&activeMic.status.textContent===activeMic.note)activeMic.status.textContent=''
+ activeMic=null
  $('wave').classList.remove('pulse')
 }
 document.getElementById('locale').addEventListener('change',cancelMedia)
@@ -279,13 +300,24 @@ async function api(path,body,type='application/json'){
  if(!r.ok)throw Error('Service unavailable. Type your input or try again.')
  return r.json()
 }
-async function voice(topic=false){
- let msg=$(topic?'genError':'gargiStatus'),button=$(topic?'topicMic':'micText'),original=topic?'🎙 Speak topic':'Speak'
+async function voice(field){
+ const topic=field==='custom',ask=field==='question',input=$(field)
+ const msg=$(topic?'genError':ask?'tutorStatus':'gargiStatus'),button=$(topic?'topicMic':ask?'questionMic':'talk')
+ const original=button.title
  if(recording){recording();return}
  if(busyMic)return
  if(!provider||!navigator.mediaDevices||!window.MediaRecorder){msg.textContent='Voice is unavailable. Type your input instead.';return}
  if(!confirm('Send up to 10 seconds of microphone audio to Sarvam for transcription?'))return
+ cancelMedia()
+ if(ask)clearSuggestions()
+ const draft=input.value
+ const lang=ask?($('answerLanguage').value==='English'?'en-IN':'hi-IN'):$('locale').value
  busyMic=true;const epoch=mediaEpoch
+ function progress(note){
+  activeMic={status:msg,note}
+  msg.textContent=note
+ }
+ progress('Waiting for microphone access...')
  let stream,timeout,session=task,round=second
  try{
  stream=await navigator.mediaDevices.getUserMedia({audio:true})
@@ -294,28 +326,48 @@ async function voice(topic=false){
  m.ondataavailable=e=>parts.push(e.data)
  let done=new Promise((ok,bad)=>{m.onstop=ok;m.onerror=bad})
  recording=()=>{if(m.state==='recording')m.stop()};timeout=setTimeout(recording,10000)
- m.start();button.textContent='Stop';$('wave').classList.add('pulse');msg.textContent='Listening…';await done
- stream.getTracks().forEach(t=>t.stop());recording=null;if(epoch!==mediaEpoch)return;button.textContent='…';msg.textContent='Transcribing…'
- let r=await api('speech?lang='+$('locale').value,new Blob(parts),m.mimeType)
+ m.start();mediaButton(button,'Stop recording',true);$('wave').classList.add('pulse');progress('Listening...');await done
+ clearTimeout(timeout)
+ stream.getTracks().forEach(t=>t.stop());recording=null
+ if(epoch!==mediaEpoch)return
+ mediaButton(button,'Transcribing')
+ progress('Transcribing...')
+ const r=await api('speech?lang='+lang,new Blob(parts),m.mimeType)
  if(epoch!==mediaEpoch)return
  if(topic?!$('gen').hidden:!$('desk').hidden&&session===task&&round===second){
- msg.textContent=''
- if(topic){$('custom').value=r.transcript;topicChanged()}else{$('said').value=r.transcript;previewGargi();msg.textContent='Check each number. If digits merged, say “comma” between them or edit the text.'}
+  if(input.value!==draft){msg.textContent='Your edits were kept. Tap the microphone to try again.';return}
+  if(!r.transcript?.trim()||r.transcript.length>input.maxLength){msg.textContent='Try a shorter recording or type directly.';return}
+  msg.textContent=''
+  input.value=r.transcript
+  if(topic)topicChanged()
+  else if(ask){clearSuggestions();input.focus();msg.textContent='Review your question before sending.'}
+  else{previewGargi();msg.textContent='Check each number. Say "comma" between numbers or edit the text.'}
  }
  }catch(e){if(epoch===mediaEpoch)msg.textContent='Could not transcribe. Check microphone access or type instead.'}
- finally{busyMic=false;clearTimeout(timeout);stream?.getTracks().forEach(t=>t.stop());recording=null;button.textContent=original;$('wave').classList.remove('pulse')}
+ finally{
+  busyMic=false;clearTimeout(timeout);stream?.getTracks().forEach(t=>t.stop());recording=null
+  mediaButton(button,original)
+  if(epoch===mediaEpoch){activeMic=null;$('wave').classList.remove('pulse')}
+ }
 }
-async function speakReply(replyId){
- if(!provider){$('gargiStatus').textContent='Audio is offline. You can read the feedback above.';return}
+async function speakReply(replyId,button){
+ const stop=activeSpeaker===button
+ cancelMedia()
+ if(stop)return
+ if(!provider){$('tutorStatus').textContent='Audio is offline. Read the reply above.';return}
+ activeSpeaker=button
+ mediaButton(button,'Cancel playback',true)
+ const epoch=mediaEpoch
  try{
- playing?.pause()
- const epoch=++mediaEpoch
- const r=await api('replay',{replyId})
- if(epoch!==mediaEpoch)return
- playing=new Audio('data:audio/wav;base64,'+r.audio)
- playing.onended=playing.onpause=()=>$('wave').classList.remove('pulse')
- await playing.play();$('wave').classList.add('pulse')
- }catch{$('tutorStatus').textContent='Audio unavailable. Try asking again.'}
+  const r=await api('replay',{replyId})
+  if(epoch!==mediaEpoch)return
+  playing=new Audio('data:audio/wav;base64,'+r.audio)
+  playing.onended=()=>{if(epoch===mediaEpoch)cancelMedia()}
+  await playing.play()
+  if(epoch===mediaEpoch){mediaButton(button,'Stop playback',true);$('wave').classList.add('pulse')}
+ }catch{
+  if(epoch===mediaEpoch){cancelMedia();$('tutorStatus').textContent='Audio unavailable. Try again.'}
+ }
 }
 function boot(){
  setupGargi()
@@ -349,12 +401,11 @@ function boot(){
   const title=m.querySelector('h1')
   if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
  }
+ if(previousScreen!==m)cancelMedia()
  previousScreen=m
  if(restoring)return
  let url='#/'+name+(name==='results'&&showing?.receipt?'/'+showing.receipt:'')
  if(location.hash!==url){try{history.pushState(null,'',url)}catch{location.hash=url}}
- if(name!=='lab')playing?.pause()
- if(!['lab','generate'].includes(name))recording?.()
  }
  lab();route();update()
  let observer=new MutationObserver(update)

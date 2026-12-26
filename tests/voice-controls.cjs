@@ -1,0 +1,65 @@
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright-core')
+const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',request:()=>{throw Error('No provider requests expected')}})
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+ try{
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+  const page=await browser.newPage({viewport:{width:1020,height:668},reducedMotion:'reduce'})
+  page.setDefaultTimeout(5000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('dialog',d=>d.accept())
+  let transcript='2, 5, 5, 8 target 5',sends=0,speech=0
+  await page.route('**/api/speech?*',r=>{speech++;return r.fulfill({json:{transcript}})})
+  await page.route('**/api/tutor',r=>{sends++;return r.fulfill({json:{replyId:'stub',answer:'The midpoint is index 2.'}})})
+  await page.route('**/api/replay',r=>{
+   const wav=Buffer.alloc(44+48000)
+   wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8)
+   wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22)
+   wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32)
+   wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40)
+   return r.fulfill({json:{audio:wav.toString('base64')}})
+  })
+  await page.goto('http://127.0.0.1:'+server.address().port+'/lab')
+  await page.waitForFunction(()=>provider)
+  async function mic(id,field){
+   for(const [width,height] of [[320,568],[390,844],[1020,668]]){
+    await page.setViewportSize({width,height})
+    const input=await page.locator(field).boundingBox(),btn=await page.locator(id).boundingBox()
+    assert(btn.x>=input.x&&btn.y>=input.y&&btn.x+btn.width<=input.x+input.width&&btn.y+btn.height<=input.y+input.height,id+' at '+width)
+   }
+   await page.click(id)
+   await page.waitForSelector(id+'[aria-pressed=true]')
+   await page.click(id)
+   await page.waitForFunction(([field,text])=>document.querySelector(field).value===text,[field,transcript])
+   assert(await page.isVisible(id+' svg'))
+  }
+  await page.click('#gargiToggle')
+  await mic('#talk','#said')
+  await page.click('#applyCase')
+  await page.click('.controls button')
+  await page.waitForSelector('#askStep')
+  await page.click('#gargiToggle')
+  transcript='Which index did we just check?'
+  await mic('#questionMic','#question')
+  assert.equal(sends,0)
+  await page.click('#sendQuestion')
+  await page.waitForSelector('.replyAudio')
+  await page.click('.replyAudio')
+  await page.waitForSelector('.replyAudio[title="Stop playback"]')
+  await page.click('.replyAudio')
+  assert.equal(await page.getAttribute('.replyAudio','aria-label'),'Play reply')
+  await page.click('#questionMic')
+  await page.waitForSelector('#questionMic[aria-pressed=true]')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>!busyMic)
+  assert.equal(speech,2)
+  await page.evaluate(()=>generator())
+  transcript='Two sum'
+  await mic('#topicMic','#custom')
+  assert.equal(speech,3)
+  assert.deepEqual(errors,[])
+  console.log('All three dictation controls, editable drafts, speaker playback, stop and cancellation passed')
+ }finally{await browser.close();server.close()}
+})()

@@ -31,19 +31,20 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <form id="tutorForm" hidden>
 <div id="tutorContext"></div>
 <div id="conversation" role="log" aria-label="Conversation with Gargi"></div>
-<button id="suggest" type="button" aria-controls="suggestions">Suggest questions</button>
+<div class="questionBox">
 <div id="suggestions" aria-live="polite"></div>
-<label for="question">Ask about this run</label>
-<textarea id="question" rows="2" maxlength="400" placeholder="Type your own question" required></textarea>
+<div class="voiceField"><textarea id="question" rows="2" maxlength="400" aria-label="Ask about this run" placeholder="Ask about this step" required></textarea><button type="button" class="fieldMic" id="questionMic" onclick="voice('question')" aria-label="Dictate question" title="Dictate question" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button></div>
+<button id="suggest" type="button" aria-controls="suggestions" aria-expanded="false">Suggest questions</button>
+</div>
 <div class="gargiActions"><select id="answerLanguage" aria-label="Reply language"><option>English</option><option>Hinglish</option><option>Hindi</option></select><button id="sendQuestion" class="pill">Ask Gargi</button></div>
 <small id="tutorStatus" role="status"></small>
 <small>Suggestions send step and test details to Sarvam. Asking also sends your question and recent chat. AI explanations can be wrong.</small>
 </form>
 <div id="caseEntry">
 <label for="said">Describe your test case</label>
-<input id="said" autocomplete="off" placeholder="2, 5, 5, 8 target 5" maxlength="160" oninput="previewGargi()">
+<div class="voiceField"><input id="said" autocomplete="off" placeholder="2, 5, 5, 8 target 5" maxlength="160" oninput="previewGargi()"><button type="button" class="fieldMic" id="talk" onclick="voice('said')" aria-label="Dictate test input" title="Dictate test input" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button></div>
 <div class="gargiActions"><select id="locale" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select>
-<button type="button" class="pill outline" id="talk" onclick="voice()"><svg width="16" height="20" viewBox="0 0 16 20" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="5" y="1" width="6" height="11" rx="3"/><path d="M1 8a7 7 0 0014 0M8 15v4M4 19h8"/></svg><span id="micText">Speak</span></button></div>
+</div>
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
 <form class="controls" onsubmit="event.preventDefault();runFromForm(this)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
@@ -110,7 +111,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <div class="factory">
 <section class="sheet"><div class="row"><h2>Build a challenge</h2><small>JavaScript</small></div>
 <form id="genForm">
-<div class="block"><label for="custom">Custom topic</label><input type="text" id="custom" required maxlength="96" autocomplete="off" value="First occurrence in a sorted array" placeholder="Describe what you want to practice"><button type="button" id="topicMic" onclick="voice(true)" aria-label="Dictate topic">🎙 Speak topic</button>
+<div class="block"><label for="custom">Custom topic</label><div class="voiceField"><input type="text" id="custom" required maxlength="96" autocomplete="off" value="First occurrence in a sorted array" placeholder="Describe what you want to practice"><button type="button" class="fieldMic" id="topicMic" onclick="voice('custom')" aria-label="Dictate topic" title="Dictate topic" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button></div>
 <div class="examples"><button type="button" onclick="suggest(3)">Two sum</button><button type="button" onclick="suggest(8)">Sliding window</button><button type="button" onclick="suggest(9)">Prefix sums</button></div></div>
 <input type="hidden" id="pattern"><p id="templateNote" class="note"></p><div id="chooseTopic" class="examples"></div>
 <fieldset class="block"><legend>Difficulty</legend><div class="modes"><button type="button" aria-pressed="false"><i></i>Easy</button><button type="button" aria-pressed="true"><i></i>Medium</button><button type="button" aria-pressed="false"><i></i>Hard</button></div><p id="modeNote" class="note"></p></fieldset>
@@ -582,7 +583,7 @@ function execute(animate=false){ $('inputError').textContent='';
  applyContext(activeGenerated)
  seek(animate?0:Math.min(1,frames.length-1));if(animate&&!quiet.matches)toggle()
 }
-function closeVoice(){if($('gargiPanel').matches(':popover-open'))$('gargiPanel').hidePopover();cancelMedia();if(rec){let old=rec;rec=null;old.abort()}$('micText').textContent='Speak';$('talk').classList.remove('listening')}
+function closeVoice(){if($('gargiPanel').matches(':popover-open'))$('gargiPanel').hidePopover();cancelMedia();if(rec){let old=rec;rec=null;old.abort()}}
 function home(){activity();clearExtras();$('gen').hidden=true;$('analysis').hidden=true;$('catalog').hidden=true;stop();closeVoice();$('desk').hidden=true;document.querySelector('main:not(#desk)').hidden=false;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===0));scrollTo(0,0)}
 function lab(i=0,r=false,a,t=5,g=null){clearExtras();$('gen').hidden=true;activeGenerated=g;$('analysis').hidden=true; $('said').value=$('parsed').textContent='';
  stop();closeVoice();modal.close();$('catalog').hidden=true;task=i;second=r;let meta=specs[i]
@@ -596,7 +597,7 @@ function lab(i=0,r=false,a,t=5,g=null){clearExtras();$('gen').hidden=true;active
  execute();scrollTo(0,0)
 }
 function resetLab(){let g=activeGenerated;g?lab(task,second,g.samples[0].array,g.target??5,g):lab(task,second)}
-function tips(){show('Voice input','<h2>Review before running</h2><p>Open Gargi and press Speak. Say “comma” between numbers. Try “two comma five comma eight, target five”. Check the numbers, select Use these values, then Run test. If the microphone is unavailable, type your test case.</p>')}
+function tips(){show('Voice input','<h2>Review before running</h2><p>Open Gargi, choose Test input and tap the microphone in the field. Say “comma” between numbers. Try “two comma five comma eight, target five”. Check the numbers, select Use these values, then Run test. If the microphone is unavailable, type your test case.</p>')}
 
 
 

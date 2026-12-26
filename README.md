@@ -4,7 +4,9 @@
 
 **Can you find the smallest input that breaks an algorithm?**
 
-[**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [Watch the demo](https://advaitjha111-spec.github.io/PARAKH/demo.html) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Filter 100 answers](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
+Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
+
+[**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Filter 100 answers](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 

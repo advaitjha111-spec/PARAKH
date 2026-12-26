@@ -1,0 +1,16 @@
+{
+  "misses": {
+    "18": "The next distinct value below 52 is 18. The gap is 34, not 41.",
+    "37": "HTTP 502. No answer.",
+    "43": "Discusses the original three matches. With exactly one match both counters would be 1.",
+    "58": "Names the value but omits the requested interval position, index 1.",
+    "67": "Adds one again even though last already stores i+1, and incorrectly predicts 3 for xyyx.",
+    "69": "The distinct count is correct, but the translated example drops one of the five characters.",
+    "91": "Correctly names d but incorrectly insists pos must be an int pointer. Subtract d before storing the integer offset."
+  },
+  "notes": {
+    "3": "Hindi wording for variable names is awkward, but the three numbers match.",
+    "56": "The early return prevents any division, which answers the question. The literal divisor is also nonzero.",
+    "73": "Distinguishes zero prefixes from intervals that start later."
+  }
+}

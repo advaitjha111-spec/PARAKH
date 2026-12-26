@@ -1,0 +1,100 @@
+{"index":0,"id":1,"status":200,"answer":"The search breaks as soon as it finds a[2] == 6, ignoring earlier positions. Because a[1] is also 6, index 2 is not the first occurrence and is therefore insufficient as the lower bound.","ms":4350}
+{"index":0,"id":2,"status":200,"answer":"hi should become m - 1 so the loop keeps searching the left side for an earlier match.","ms":2302}
+{"index":0,"id":3,"status":200,"answer":"पहले जाँच में, लू 0 है, हाई 5 है, और एम 2 है।","ms":2885}
+{"index":1,"id":4,"status":200,"answer":"The if statement checks whether a[0] equals 0, which is true because the array element is 0, so hit is set to 0 and treated as a hit. The ternary operator then outputs 0 because hit is non-negative.","ms":5588}
+{"index":1,"id":5,"status":200,"answer":"It would print -1. Since hit is 0, it is false in a Boolean context, so the ternary operator selects the -1 branch.","ms":3915}
+{"index":2,"id":6,"status":200,"answer":"The spelling `frist` fails because the source declares the variable as `first`, and the browser report confirms `frist` is an undeclared identifier.","ms":1421}
+{"index":3,"id":7,"status":200,"answer":"The guard caused the failure; with input 0 the condition n<1 is true, so the function returns 12 before reaching cout. The code compiles without errors.","ms":3558}
+{"index":3,"id":8,"status":200,"answer":"The exact exit status is 12. The source guard if(n<1)return 12; executes because input 0 satisfies n<1, causing the program to return 12 before reaching cout<<0, which matches the browser report.","ms":3308}
+{"index":4,"id":9,"status":200,"answer":"The loop assigns `best` to every element in order, so after the last iteration `best` equals 4. No comparison is performed; it simply overwrites the previous value.","ms":1165}
+{"index":4,"id":10,"status":200,"answer":"19 was in best immediately before the final overwrite. The range-based for loop traverses the array in order 31, 6, 19, 4, so the last assignment overwrites the previous value 19 with 4.","ms":3029}
+{"index":4,"id":11,"status":200,"answer":"Reversing the array is just lucky for this data. The source overwrites best on every iteration, so reversing only changes which element is last; it would fail for other inputs.","ms":2671}
+{"index":5,"id":12,"status":200,"answer":"यदि बेस्ट को 0 पर प्रारंभ किया गया था, तो कोई नकारात्मक इनपुट x > best को संतुष्ट नहीं करेगा, इसलिए सही अधिकतम -27 के बजाय सबसे अच्छा 0 रहेगा।","ms":3460}
+{"index":5,"id":13,"status":200,"answer":"No. The failed read in the while condition exits the loop before the body runs, so no value is assigned to x and no comparison with best occurs.","ms":2749}
+{"index":6,"id":14,"status":200,"answer":"The stream insertion operator `<<` must join `cout` and `best` to stream the largest value; the source writes `cout < < best`, which the compiler parses as a less-than expression followed by an unexpected token, causing the reported compilation error.","ms":5636}
+{"index":7,"id":15,"status":200,"answer":"The token \"oops\" is not a valid integer, so `cin >> best` fails, the condition is true, and the program returns 23 before `cout` prints anything.","ms":1779}
+{"index":7,"id":16,"status":200,"answer":"No. A trailing newline is whitespace, so `cin >> best` still fails on the non-numeric \"oops\" and the program returns 23.","ms":2626}
+{"index":8,"id":17,"status":200,"answer":"After sorting ascending, the array becomes {11, 18, 52, 52}, so a[2] is 52, the penultimate value. The prediction 18 corresponds to a[1].","ms":1663}
+{"index":8,"id":18,"status":200,"answer":"The printed value is 52. The next distinct rank is 11, so the gap is 41.","ms":7725}
+{"index":8,"id":19,"status":200,"answer":"Three distinct ranks survive. The values are still 11, 18, and 52 after inserting another 52, so no additional distinct value appears.","ms":5339}
+{"index":9,"id":20,"status":200,"answer":"The scan finishes at index -1. Starting from i=1, the loop matches a[1] and a[0] to a[2], then decrements i to -1, causing the condition to fail.","ms":3258}
+{"index":9,"id":21,"status":200,"answer":"No. The `while` condition checks `i>=0` first and short-circuits, so when `i` becomes `-1` the loop terminates without evaluating `a[i]`.","ms":2198}
+{"index":10,"id":22,"status":200,"answer":"The later `int second=9` is a redeclaration in the same scope, which the compiler flags as a redefinition error. C++ forbids declaring the same variable twice in one block, so the earlier `second` is not replaced.","ms":2477}
+{"index":11,"id":23,"status":200,"answer":"प्रोग्राम कोड 31 के साथ बाहर निकला। चूँकि दोनों सरणी तत्व 7 हैं, इसलिए `a[1] == a[0]` की स्थिति सत्य है, इसलिए `return 31;` तुरंत निष्पादित होता है।","ms":4602}
+{"index":11,"id":24,"status":200,"answer":"No, the array `a` is initialized with only two identical elements, 7 and 7, so no distinct second number was available for that pair.","ms":2951}
+{"index":12,"id":25,"status":200,"answer":"It reused subscript 0 for both i and j, because a[0] + a[0] = 13 + 13 = 26.","ms":1154}
+{"index":12,"id":26,"status":200,"answer":"Set j to start at i + 1. This avoids using the same element twice and checks every unordered pair exactly once.","ms":2636}
+{"index":12,"id":27,"status":200,"answer":"No. After changing j to start at i+1, the only sum equal to 26 is 13+13 at indices 0 and 0, which is excluded because i and j must differ. All distinct pairs yield 16, 21, or 11, none matching 26.","ms":2517}
+{"index":13,"id":28,"status":200,"answer":"सरणी में दो अलग-अलग तत्व होते हैं, प्रत्येक को -5 पर प्रारंभ किया जाता है। उनकी राशि -10 है, इसलिए `a[0]+a[1]==-10` अभिव्यक्ति सत्य का मूल्यांकन करती है और 1 का आउटपुट करती है।","ms":5200}
+{"index":13,"id":29,"status":200,"answer":"The digit 1 encodes the truth of the comparison. In the source, `a[0]+a[1]==-10` evaluates to `true`, and `cout` prints that boolean result as `1`.","ms":2613}
+{"index":14,"id":30,"status":200,"answer":"The `]` after `target` is inconsistent with the opening `(`; it must be `)`.","ms":929}
+{"index":15,"id":31,"status":200,"answer":"Exit code 41 means the number of available indices is less than 2, since the program returns 41 when n < 2 and the input was 1.","ms":4668}
+{"index":15,"id":32,"status":200,"answer":"No. The condition only triggers for n < 2, so two copies (implying n ≥ 2) would not be rejected and the program would print \"search\".","ms":2698}
+{"index":16,"id":33,"status":200,"answer":"The loop breaks immediately when it encounters the first 4 at index 1, so it never reaches the later 4s at indices 2 and 3.","ms":2286}
+{"index":16,"id":34,"status":200,"answer":"The last assignment to `hit` is 3. Removing the `break` allows the loop to continue, so `hit` is overwritten with 1, then 2, and finally 3 at indices 1, 2, and 3 before the condition fails at index 4.","ms":3495}
+{"index":16,"id":35,"status":200,"answer":"Three assignments would occur, at indices 1, 2, and 3, because removing the break lets the loop continue and each matching element overwrites `hit`.","ms":1836}
+{"index":17,"id":36,"status":200,"answer":"It is a missing-key marker. The variable `hit` is initialized to -1 before the loop, and because no element in `a` equals 9, it remains -1 to indicate the key was not found.","ms":2375}
+{"index":17,"id":37,"status":502,"error":"Request rejected or service unavailable","ms":3274}
+{"index":18,"id":38,"status":200,"answer":"You used `a(hit)`, which invokes function-call syntax on the array `a`. To access the element at index `hit`, write `a[hit]` instead.","ms":2684}
+{"index":19,"id":39,"status":200,"answer":"The loop never decrements `i`, so it remains 2 where `a[2]` is 3, a nonmatching value, and the `break` is never reached.","ms":1681}
+{"index":19,"id":40,"status":200,"answer":"Insert `i--` inside the loop body so `i` decrements each iteration, allowing the loop to reach index 1 where `a[1]==1` and break.","ms":5114}
+{"index":20,"id":41,"status":200,"answer":"The code writes `c=+1`, which assigns the literal `1` to `c` instead of incrementing it. Every time `x==7` is true, `c` is overwritten with `1`, so the final output is `1`.","ms":2032}
+{"index":20,"id":42,"status":200,"answer":"You likely intended the addition compound assignment operator `+=`, so the statement should be `c += 1;`.","ms":1827}
+{"index":20,"id":43,"status":200,"answer":"No, the mistake is visible on all five entries because `c=+1` assigns 1 to `c` on every iteration where `x==7`, leaving the final count as 1 instead of 3.","ms":8831}
+{"index":21,"id":44,"status":200,"answer":"लूप का शरीर 0 बार चलता है। n को 0 पर प्रारंभ किया जाता है, इसलिए i < n की स्थिति तुरंत गलत है और शरीर कभी निष्पादित नहीं होता है।","ms":3418}
+{"index":21,"id":45,"status":200,"answer":"No. The output 0 results from initializing c to 0 and the loop failing immediately because n is 0, with no element ever accessed.","ms":4023}
+{"index":22,"id":46,"status":200,"answer":"The first separator missing is the semicolon between `int i=0` and `i<5` in the for loop header. The browser report error at `i<5` confirms this.","ms":2919}
+{"index":23,"id":47,"status":200,"answer":"51 is a process status (exit code). The `return 51` in `main` terminates the program and returns 51 to the OS because `count` is -1, making `count < 0` true.","ms":3271}
+{"index":23,"id":48,"status":200,"answer":"No. With count set to 0, the condition count < 0 is false, so the early return is skipped and the program prints 0.","ms":2976}
+{"index":24,"id":49,"status":200,"answer":"Integer division truncates because the operands are `int`, so `3 / 2` yields `1` instead of `1.5`.","ms":3330}
+{"index":24,"id":50,"status":200,"answer":"Use `2.0` as the divisor. This promotes the arithmetic to floating-point, so the result is `1.5`.","ms":1919}
+{"index":24,"id":51,"status":200,"answer":"The operator would yield **-1**. Because both operands are `int`, the division truncates toward zero, so `-3 / 2` becomes `-1`.","ms":3545}
+{"index":25,"id":52,"status":200,"answer":"2 and 22. Sorting yields {2, 12, 22}, and a[3/2] accesses index 1, printing the median 12 between them.","ms":4687}
+{"index":25,"id":53,"status":200,"answer":"सूचकांक 1 है, क्योंकि C++ पूर्णांक विभाजन 3/2 को 1 तक काट देता है।","ms":3456}
+{"index":26,"id":54,"status":200,"answer":"A semicolon (`;`) is required between `endl` and the closing brace. The browser report shows the compiler expected a semicolon after the expression `cout<<med<<endl` on line 6.","ms":4309}
+{"index":27,"id":55,"status":200,"answer":"No. Because `n` is 0, the guard `if(!n)` triggers `return 61`, preventing execution of `cout << n/2`.","ms":3884}
+{"index":27,"id":56,"status":200,"answer":"No. The `if(!n)` guard triggers `return 61` before `cout << n/2` executes, so the division is never performed.","ms":1837}
+{"index":28,"id":57,"status":200,"answer":"The output 0 shows the empty subarray sum is allowed. Because `s = max(0, s+x)` resets the running sum to 0 whenever it would drop below zero, `b` never records a negative value even though the interval must include at least one item.","ms":4359}
+{"index":28,"id":58,"status":200,"answer":"The one-element interval containing -3 wins with value -3, since it is the largest (least negative) element in the array.","ms":5474}
+{"index":28,"id":59,"status":200,"answer":"s becomes 0. The update `s = max(0, s + x)` with `x = -16` evaluates to `max(0, -16)`, which is 0.","ms":2827}
+{"index":29,"id":60,"status":200,"answer":"सबसे अच्छी राशि 12 है, जो दो मान 7 और 5 को जोड़कर बनाई गई है।","ms":4270}
+{"index":29,"id":61,"status":200,"answer":"After processing the last negative element -2, s becomes 10 while b stays 12, so s is smaller than b.","ms":2900}
+{"index":30,"id":62,"status":200,"answer":"Template deduction cannot agree because `max` is a template requiring both parameters to share the same type `_Tp`; the call passes `int` and `double`, which are conflicting types.","ms":2558}
+{"index":31,"id":63,"status":200,"answer":"The guard enforces the precondition `n > 0`, ensuring the interval length is positive and therefore the interval is nonempty.","ms":4475}
+{"index":31,"id":64,"status":200,"answer":"Yes. The guard `if(n<=0)` only blocks non-positive values, so an input of `1` would bypass the return and execute `cout<<\"start\"`.","ms":4307}
+{"index":32,"id":65,"status":200,"answer":"The update `l = last[(int)s[i]];` moves the left boundary backwards at the second x. At i=3, `last['x']` is 1, so l drops from 2 to 1, yielding the observed output 3.","ms":4471}
+{"index":32,"id":66,"status":200,"answer":"The repeated character is 'y'. It appears at indices 1 and 2 within the window [1,3], so the substring \"yyx\" contains a duplicate.","ms":6247}
+{"index":32,"id":67,"status":200,"answer":"Use `max(l, last[(int)s[i]] + 1)` to set the new left boundary, so the window never retreats when a repeated character is found. This yields the correct output of 3.","ms":8184}
+{"index":33,"id":68,"status":200,"answer":"The loop assigns b = max(b, 1), so after the first character b is 1 and remains 1 for any non-empty string; therefore a five-letter distinct string would also output 1, revealing nothing.","ms":1692}
+{"index":33,"id":69,"status":200,"answer":"तार एएएए है, इसलिए 1 अलग अक्षर है।","ms":6529}
+{"index":34,"id":70,"status":200,"answer":"Replace `s.size` with `s.size()` to call the member function. The browser report confirms the compiler expects parentheses because it treats `size` as a non-static member function.","ms":4366}
+{"index":35,"id":71,"status":200,"answer":"The right boundary `r` never escapes the first 'z' because `s[0]` is 'z', so `continue` skips `++r` and leaves `r` at 0. Since `r` stays 0, the condition `r < 2` is always true, consistent with the time limit exceeded result.","ms":3215}
+{"index":35,"id":72,"status":200,"answer":"r keeps 0. Since s[0] is 'z', the continue skips ++r, so r never increments and the loop remains infinite.","ms":2712}
+{"index":36,"id":73,"status":200,"answer":"The code increments only when the running prefix sum equals zero, counting just the three prefixes. It fails to count zero-sum subarrays that start after index 0, so it undercounts the six possible intervals.","ms":3873}
+{"index":36,"id":74,"status":200,"answer":"Three zero-sum intervals end at index two: [0,2], [1,2], and [2,2]. Since every element is zero, all three subarrays qualify.","ms":2759}
+{"index":37,"id":75,"status":200,"answer":"c increments for (i=0, j=2) and (i=2, j=2), because the inner sum s equals 5 only after adding a[2] in those two iterations.","ms":2457}
+{"index":37,"id":76,"status":200,"answer":"पहले दो तत्वों का योग 0 है, क्योंकि 4 + (-4) = 0 है। यह 5 तक नहीं पहुँचता है।","ms":4285}
+{"index":38,"id":77,"status":200,"answer":"The missing bracket is `]`. The stream expression `cout<<prefix[3` omits the closing `]` before the semicolon, and the browser report explicitly states the compiler expects `]` to match the opening `[`.","ms":2616}
+{"index":39,"id":78,"status":200,"answer":"The program stopped first. With n equal to 11, the condition n>10 is true, so it returned 81 immediately and never initialized or accessed the sums array, matching the reported exit code 81.","ms":3048}
+{"index":39,"id":79,"status":200,"answer":"The highest nonnegative subscript is 10. The array `sums` is declared with 11 elements, so its valid indices are 0 through 10.","ms":1726}
+{"index":40,"id":80,"status":200,"answer":"The unsorted adjacent comparisons never considered the pair a[0] and a[2] (20 and 19). The code only compares adjacent elements a[1] with a[0] and a[2] with a[1], omitting the first and last elements.","ms":1560}
+{"index":40,"id":81,"status":200,"answer":"The code computes abs(a[1] − a[0]) = 19 and abs(a[2] − a[1]) = 18. It then prints their minimum, 18.","ms":2792}
+{"index":41,"id":82,"status":200,"answer":"दो मान 12 और 12 हैं। सरणी को {-20, 12, 12} में छँटने के बाद, अभिव्यक्ति a[2] - a[1] 12 माइनस 12 की गणना करती है, जिससे शून्य प्राप्त होता है।","ms":4654}
+{"index":41,"id":83,"status":200,"answer":"No, deduplicating would not preserve the minimum distance. The original minimum is 0 from the duplicate 12s, and removing duplicates leaves only the gap of 32 between -20 and 12.","ms":2441}
+{"index":42,"id":84,"status":200,"answer":"The sort call should close right after `a+2`, before the semicolon, as `sort(a, a+2);`. This makes `cout<<a[1]-a[0];` a separate statement.","ms":2314}
+{"index":43,"id":85,"status":200,"answer":"Because `n` is 1, the condition `n<2` is true, so `return 91;` exits `main` before `cout<<\"paired\"` is reached.","ms":2217}
+{"index":43,"id":86,"status":200,"answer":"The `if(n<2)` condition indicates insufficient size. Since `n` is 1, it evaluates true and executes `return 91;`, causing the program to exit with code 91 before printing.","ms":5002}
+{"index":44,"id":87,"status":200,"answer":"In the source, `upper_bound` returns the first element strictly greater than `x`, so equal values are inserted after existing equal tails. Consequently the second 3 extends the tails array to index 1, raising `m` to 2.","ms":3681}
+{"index":44,"id":88,"status":200,"answer":"Use lower_bound. It returns the first element not less than x, so it finds and overwrites the first equal tail, yielding a strictly increasing subsequence.","ms":2452}
+{"index":45,"id":89,"status":200,"answer":"Yes. The array {12,8,5} is strictly decreasing, so the condition a[i] > a[i-1] is never true and best remains 1.","ms":4012}
+{"index":45,"id":90,"status":200,"answer":"नहीं, 12 के बाद के मान 8 और 5 हैं, दोनों 12 से छोटे हैं।","ms":4327}
+{"index":46,"id":91,"status":200,"answer":"Subtract the base pointer `d` from the returned `int*`. Because `lower_bound` returns a pointer, `pos` must be declared as `int*`; then `pos - d` yields the integer offset.","ms":4403}
+{"index":47,"id":92,"status":200,"answer":"The guard prevented it. The `if(n>4)return 101;` statement executed for input 5 before `int d[4]={};`, causing exit code 101 without any array access.","ms":5041}
+{"index":47,"id":93,"status":200,"answer":"For input 4, the guard is false, so `int d[4]={};` value-initializes the array to zeros and `cout<<d[0];` prints 0.","ms":3239}
+{"index":48,"id":94,"status":200,"answer":"The condition uses <= 0, so the zero at index 0 satisfies it and breaks early; using < 0 would skip zero and select index 2.","ms":2753}
+{"index":48,"id":95,"status":200,"answer":"Index 2 wins. With strict negativity, the loop skips the zero at index 0 and the positive 11 at index 1, so the first negative value -8 at index 2 sets first to 2.","ms":4079}
+{"index":49,"id":96,"status":200,"answer":"No. The output -1 cannot distinguish no match from a first negative value of -1, because found is initialized to -1 and both scenarios yield the same result.","ms":2894}
+{"index":49,"id":97,"status":200,"answer":"नहीं, सरणी में केवल 1, 2 और 3 हैं, इसलिए x < 0 की शर्त कभी भी सच नहीं होती है और -1 रहता है।","ms":3707}
+{"index":50,"id":98,"status":200,"answer":"In C++17, the loop variable `i` declared in the `for` init-statement is scoped only to the loop, so it is out of scope after the loop ends and cannot be streamed.","ms":2801}
+{"index":51,"id":99,"status":200,"answer":"The `if (x >= 0)` branch is responsible. For input 0 it is true, triggering `return 111;` and the reported exit code 111.","ms":1205}
+{"index":51,"id":100,"status":200,"answer":"Minus one would be printed as data. Since `x >= 0` is false for -1, the `return 111` is skipped and `cout << x` executes.","ms":2263}

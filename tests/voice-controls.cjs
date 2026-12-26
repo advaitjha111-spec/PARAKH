@@ -11,7 +11,7 @@ const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',
   page.on('pageerror',e=>errors.push(e.message))
   page.on('dialog',d=>d.accept())
   let transcript='2, 5, 5, 8 target 5',sends=0,speech=0
-  await page.route('**/api/speech?*',r=>{speech++;return r.fulfill({json:{transcript}})})
+  await page.route('**/api/speech?*',r=>{speech++;const purpose=new URL(r.request().url()).searchParams.get('purpose');assert.equal(purpose,speech===2?'question':null);return r.fulfill({json:{transcript,raw:purpose?'Which index did we just check':transcript,degraded:false}})})
   await page.route('**/api/tutor',r=>{sends++;return r.fulfill({json:{replyId:'stub',answer:'The midpoint is index 2.'}})})
   let readings=0
   await page.route('**/api/translate',r=>r.fulfill({json:{ticket:'stub',text:'पहला स्थान'}}))
@@ -61,6 +61,9 @@ const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',
   await page.click('#gargiToggle')
   transcript='Which index did we just check?'
   await mic('#questionMic','#question')
+  await page.click('#tutorStatus button')
+  assert.equal(await page.inputValue('#question'),'Which index did we just check')
+  await page.fill('#question',transcript)
   assert.equal(sends,0)
   await page.click('#sendQuestion')
   await page.waitForSelector('.replyAudio')

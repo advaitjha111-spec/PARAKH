@@ -6,7 +6,7 @@
 
 Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
 
-[**Try Gargi Viva**](#gargi-viva--phase-30) &nbsp; · &nbsp; [**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Trace your C++ code**](https://parakh-lab-wkzo.onrender.com/playground) &nbsp; · &nbsp; [**Try Gargi Viva**](#gargi-viva--phase-30) &nbsp; · &nbsp; [**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
@@ -50,7 +50,7 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 | [Live Lab with Gargi](https://parakh-lab-wkzo.onrender.com/lab) | Run a challenge, then ask a follow-up in English, Hindi or Hinglish. A TypeScript API checks the run and supplies the recorded steps to the tutor. |
 | [Browser-only demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
 | [Local setup](#run-locally) | Use your own Node.js server and SQLite database. Configure a Sarvam key for live tutoring. |
-| [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Write a full C++ program, supply input and compare the output with your prediction. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
+| [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Run your C++ program with custom input. Replay variable changes, compare output with your prediction and ask Gargi about a specific step. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
 
 The hosted Lab passed a Chrome voice check with synthetic microphone input, English and Hindi follow-ups, and pause, resume and stop. [Try the C++ debugging walkthrough](#debug-your-own-c-program) to test your own code.
 
@@ -233,7 +233,7 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
-### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–35
+### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–38
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
@@ -259,9 +259,9 @@ int main() {
 3. Choose **Ask Gargi** and type or dictate *“Why did zero survive every comparison?”* Ask a follow-up in English or Hindi. Gargi uses the supplied source and browser report. She cannot execute the program or guarantee a correct explanation. Test her advice.
 4. Try initializing the maximum from the first successful read and rerun with the same input. Then try a single value.
 
-#### Trace a C++ run locally · Phases 36–38
+#### Trace a C++ run in the browser · Phases 36–38
 
-Use **Trace** with the same input. Step through the loop and watch `n` change while `best` stays at zero. **Replay** returns to the selected step until you edit or run again. **Ask Gargi about this step** opens an editable suggestion. Only **Send** shares the current and preceding snapshots along with the usual program context.
+Choose **Trace** with the same input. Use the arrows or drag the slider to compare two snapshots. Step through the loop and watch `n` change while `best` stays at zero. **Replay** returns to the selected step until you edit or run again. **Ask Gargi about this step** opens an editable suggestion. Only **Send** shares the current and preceding snapshots along with the usual program context.
 
 Trace compiles a temporary instrumented copy. Automatic snapshots work best with initialized numeric values and braced loops in main. To choose locations yourself, put a comment like `// watch: n, best` after a completed statement where both variables are initialized. Manual watches replace automatic ones. Complex syntax can defeat the instrumentation. Use **Run test** to verify the original program.
 

@@ -647,3 +647,36 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 #studentCard .guestNote,.signInCard #accountMessage{font-size:13px;margin:10px 0 0;color:#bcb9b3}
 #studentCard.signInCard #accountMessage{color:#ffab86}
 @media(max-height:520px){.accountArt{display:none}#studentCard.signInCard{padding:48px 22px 18px}#studentCard .syncNote{margin:8px auto 14px}.accountDivider{margin:8px 0}}
+
+/* Student dashboard */
+.practiceIntro{min-width:0;overflow-wrap:anywhere}
+.practiceIntro h1{line-height:1.06}
+#practiceTotals,#milestones{white-space:pre-wrap;color:#ff885f;margin-top:10px;font-size:15px;font-weight:600}
+.grid .feature h2{max-width:62%;line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.grid .feature p{max-width:60%;text-wrap:pretty}
+.grid .feature .keys{width:39%;height:min(100%,310px);top:50%;transform:translateY(-50%)}
+.grid .feature .mono{font-size:12px}
+.study{border-top:1px solid var(--l);margin:32px 0 64px;padding-top:30px;display:grid;grid-template-columns:1.7fr 1fr;gap:36px}
+.study>div{min-width:0}
+.study h3:not(:first-child){margin-top:32px}
+.study p,#ratingList,#savedCases{font-size:15px;line-height:1.55;color:#bab8b2;margin:10px 0 16px}
+.studyRow{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid var(--l);text-align:left;padding:16px 0;color:var(--paper);font-size:17px}
+.studyRow:hover strong,.studyRow:focus-visible strong{color:#ff885f}
+.studyRow span{font-size:14px;color:#bcbab5}
+.studyRow.completed span{color:#ff885f}
+#ratingList button,#savedCases button{display:grid;justify-content:stretch;gap:3px}
+#savedCases span{font-family:monospace;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .study{grid-template-columns:1fr;gap:26px}
+ .grid .feature .keys{height:235px}
+ .practiceIntro{flex:1 1 220px}
+}
+@media(max-width:560px){
+ .studyRow{display:grid;justify-content:stretch;gap:4px;padding:12px 0}
+ .grid .feature .keys{height:175px;top:46%}
+ .grid .feature .mono{font-size:10px}
+ .grid .feature .pill{max-width:100%;font-size:14px}
+ .grid .feature h2{font-size:clamp(21px,6vw,30px)}
+}
+
+#mastery .studyRow{border:0;background:linear-gradient(90deg,#ff672f var(--rounds),var(--l) var(--rounds)) bottom left/100% 2px no-repeat}

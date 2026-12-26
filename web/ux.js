@@ -1,7 +1,8 @@
+let ratings=[]
 let paused=null,cursor=0,splitAt=-1,openDiff=false,logbook=[],negativeRound=false,roundTwo=false,solved=new Set(),ready=false
 try{
  const data=JSON.parse(localStorage.getItem('parakh.v2'))
- if(data){logbook=data.runs.filter(r=>Number.isInteger(r.i)&&tasks[r.i]&&Number.isFinite(r.at));negativeRound=data.negativeRound===true;roundTwo=data.roundTwo===true;solved=new Set(data.done)}
+ if(data){ratings=Array.isArray(data.ratings)?data.ratings.filter(v=>v&&Number.isInteger(v.task)&&tasks[v.task]&&Number.isInteger(v.step)):[];logbook=data.runs.filter(r=>Number.isInteger(r.i)&&tasks[r.i]&&Number.isFinite(r.at));negativeRound=data.negativeRound===true;roundTwo=data.roundTwo===true;solved=new Set(data.done)}
 }catch{}
 let student=null,googleEnabled=false,accountLoading=location.protocol.startsWith('http')
 function labRequest(path,opts={}){
@@ -12,6 +13,7 @@ function labRequest(path,opts={}){
 function loadStudent(s){
  student=s
  logbook=s.runs
+ ratings=s.vivas.slice()
  solved=new Set()
  roundTwo=negativeRound=false
  for(const {task:i,highest} of s.progress){
@@ -178,24 +180,110 @@ function manual(d){
  traceStep(paused??0)
 }
 function statusOf(i){return solved.has(i)?'Solved':(i===0&&roundTwo||i===12&&negativeRound)?'Round 2':'Round 1'}
-function remember(run,fail){
+function remember(run,fail,a,t){
 
  if(!ready)return
  if(run&&fail&&!second){if(task===0)roundTwo=true;if(task===12)negativeRound=true}
- if(run){const state=learning(task);if(!state.found){state.runs=(state.runs||0)+1;state.found=fail}logbook.unshift({at:Date.now(),i:task,fail});logbook.length=Math.min(5000,logbook.length)}
- if(!student&&!accountLoading)try{localStorage.setItem('parakh.v2',JSON.stringify({runs:logbook,negativeRound,roundTwo,done:[...solved]}))}catch{}
+ let entry
+ if(run){const state=learning(task);if(!state.found){state.runs=(state.runs||0)+1;state.found=fail}entry={at:Date.now(),i:task,fail,a,t,second};logbook.unshift(entry);logbook.length=Math.min(5000,logbook.length)}
+ if(run)storeGuest()
+ return entry
+}
+function storeGuest(){
+ if(!student&&!accountLoading)try{localStorage.setItem('parakh.v2',JSON.stringify({runs:logbook,ratings,negativeRound,roundTwo,done:[...solved]}))}catch{}
 }
 function activity(){
  let start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(start.getDay()+6)%7-7*$('week').selectedIndex)
  let days='Mon Tue Wed Thu Fri Sat Sun'.split(' '),runs=days.map(()=>{let t=+start;start.setDate(start.getDate()+1);return logbook.filter(r=>r.at>=t&&r.at<+start)})
- document.querySelector('.stats').innerHTML=[['Test runs',runs.flat().length],['Bugs found',runs.flat().filter(r=>r.fail).length],['Active days',runs.filter(r=>r.length).length]].map(([k,v])=>'<div><strong>'+v+'</strong><span>'+k+'</span></div>').join('')
+ document.querySelector('.stats').innerHTML=[['Test runs',runs.flat().length],['Failing tests',runs.flat().filter(r=>r.fail).length],['Active days',runs.filter(r=>r.length).length]].map(([k,v])=>'<div><strong>'+v+'</strong><span>'+k+'</span></div>').join('')
  document.querySelector('.bars').innerHTML=runs.map((v,i)=>'<div tabindex="0" class="bar" data-v="'+v.length+' runs"><i><u style="height:'+Math.min(90,v.length*18)+'px"></u></i>'+days[i]+'</div>').join('')
  let ids=[...new Set(logbook.map(r=>r.i))].slice(0,3)
  $('historyList').innerHTML=ids.map(i=>'<button class="line" onclick="pick('+i+')"><i>'+String(i+1).padStart(2,'0')+'</i><strong>'+tasks[i]+'</strong><span>'+specs[i][2]+'</span><b>'+statusOf(i)+'</b>↗</button>').join('')||'<p>Run your first test to see your activity here.</p>'
- document.querySelector('.feature .mono').textContent='First occurrence / '+statusOf(0)
- document.querySelector('.feature p').textContent=solved.has(0)?'You caught both bugs. Try a new input.':roundTwo?'Can you break the fix with another sorted array?':'Find a test that makes binary search return the wrong index.'
- document.querySelector('.feature button').textContent=(solved.has(0)?'Replay':roundTwo?'Resume':'Start')+' challenge ↗'
+ dashboard()
 }
+
+function streakCount(runs,now=new Date()){
+ // Map local dates to calendar days so 23- and 25-hour days count once.
+ const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
+ const dates=new Set(runs.map(r=>day(new Date(r.at))))
+ let end=day(now),count=0
+ if(!dates.has(end))end--
+ while(dates.has(end-count))count++
+ return count
+}
+function dashboard(){
+ const current=logbook[0],last=current?.i??0
+ const stats=tasks.map((name,i)=>{
+  const runs=logbook.filter(r=>r.i===i),viva=ratings.find(v=>v.task===i)
+  const done=solved.has(i),next=statusOf(i)==='Round 2'
+  const label=done?'Solved':next?'Round 2':runs.length?'Practising':'New'
+  return {i,name,runs,viva,done,next,label}
+ })
+ const firstName=student?.name.trim().split(/\s+/)[0]
+ $('practiceTitle').textContent=firstName?firstName+'’s practice':'Your practice'
+ const streak=streakCount(logbook)
+ const complete=stats.filter(x=>x.done).length
+ $('practiceTotals').textContent=streak+' day'+(streak===1?'':'s')+' in a row    /    '+complete+' of '+tasks.length+' solved'
+ const focus=stats[last],hero=document.querySelector('.feature')
+ const resume=x=>{
+  const r=x.runs[0]
+  if(r?.a&&(x.done||Boolean(r.second)===x.next))lab(x.i,!!r.second,r.a,r.t)
+  else pick(x.i)
+ }
+ hero.querySelector('.mono').textContent=(current?'Last practised':'Start here')+' / '+focus.label
+ hero.querySelector('h2').textContent=focus.name
+ hero.querySelector('p').textContent=focus.done?'Review the trace or test another input.':focus.next?'You found the first bug. Can you break the fix?':challengeBrief(last)
+ const action=hero.querySelector('button')
+ action.textContent=(focus.done?'Replay':current?'Continue':'Start')+' challenge ↗'
+ action.onclick=()=>resume(focus)
+ const choices=stats.filter(x=>x.i!==last)
+ const weak=choices.find(x=>['retry','partial'].includes(x.viva?.level))
+ const unfinished=choices.filter(x=>!x.done&&x.runs.length).sort((a,b)=>b.runs.length-a.runs.length)
+ const fresh=choices.filter(x=>!x.done&&!x.runs.length)
+ const suggested=weak||unfinished[0]||fresh.find(x=>specs[x.i][2]===specs[last][2]&&current)||fresh.find(x=>specs[x.i][1]==='Easy')||fresh[0]||choices.sort((a,b)=>(a.runs[0]?.at||0)-(b.runs[0]?.at||0))[0]
+ const panel=document.querySelector('.grid .focus')
+ panel.querySelector('h3').textContent=suggested.name
+ panel.querySelector('p').textContent=weak?'Revisit step '+weak.viva.step+' from your Viva and explain what changed.':
+   unfinished.length?'You started this challenge. '+(suggested.next?'Test the revised code.':'Try another input to expose the bug.'):
+   fresh.length?(current&&specs[suggested.i][2]===specs[last][2]?'Use the same technique in a new challenge.':'Try a new '+specs[suggested.i][2].toLowerCase()+' problem.'):'Review the algorithm you practised least recently.'
+ panel.querySelector('button').onclick=()=>weak?reviewViva(weak):resume(suggested)
+ const row=(parent,title,detail,fn)=>{
+  const b=document.createElement('button'),name=document.createElement('strong'),sub=document.createElement('span')
+  b.className='studyRow';name.textContent=title;sub.textContent=detail
+  b.append(name,sub);b.onclick=fn;parent.append(b)
+ }
+ const mastery=$('mastery'),saved=$('savedCases'),feedback=$('ratingList')
+ for(const el of [mastery,saved,feedback])el.replaceChildren()
+ for(const x of stats){
+  const count=x.runs.length
+  row(mastery,x.name,(count?count+' test'+(count===1?'':'s')+' · ':'')+x.label,()=>resume(x))
+  if(x.done)mastery.lastChild.classList.add('completed')
+  mastery.lastChild.style.setProperty('--rounds',x.done?'100%':x.next?'50%':'0%')
+ }
+ function replay(r){
+  lab(r.i,!!r.second,r.a,r.t)
+  if(student)latest.receipt=r.id
+  results()
+ }
+ function reviewViva(v){
+  const r=logbook.find(r=>r.id&&r.id===v.runId&&r.a)
+  if(!r){pick(v.task);$('notice').textContent='This older trace is unavailable. Try the challenge again.';return}
+  lab(r.i,!!r.second,r.a,r.t)
+  if(student){latest.receipt=r.id;refreshTutor()}
+  seek(v.step-1)
+ }
+ const cases=logbook.filter(r=>r.fail&&r.a).slice(0,5)
+ for(const r of cases)row(saved,tasks[r.i],labelCase(r.a,r.i,r.t),()=>replay(r))
+ if(!cases.length)saved.textContent='Your next failing input will appear here.'
+ for(const v of ratings.slice(0,5)){
+  const level={supported:'Well explained',partial:'Partly explained',retry:'Revisit the trace',unconfirmed:'Unverified'}[v.level]
+  row(feedback,tasks[v.task],'Step '+v.step+' · '+level,()=>reviewViva(v))
+ }
+ if(!ratings.length)feedback.textContent='Find a bug and try Gargi Viva to see your ratings.'
+ const milestones=[logbook.length&&'First test',logbook.some(r=>r.fail)&&'Bug finder',ratings.some(v=>v.level==='supported')&&'Trace explained',complete===tasks.length&&'All solved'].filter(Boolean)
+ $('milestones').textContent=milestones.join('   /   ')||'Run a test to earn your first milestone.'
+}
+
 async function revealRun(){
  const run=showing
  if(run.receipt){
@@ -934,6 +1022,9 @@ function setupViva(){
    status.textContent=''
    if(result.assessment){
     const a=result.assessment
+    ratings.unshift({task,step:a.step,level:a.level,runId:s.id})
+    ratings.length=Math.min(10,ratings.length)
+    storeGuest()
     const details=document.createElement('details'),summary=document.createElement('summary'),reply=document.createElement('p')
     summary.textContent=$('vivaPrompt').textContent
     reply.textContent=text

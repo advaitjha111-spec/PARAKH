@@ -115,7 +115,7 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
         args,
       ),
       pool.query(
-        `SELECT r.body->'task' AS task,v.level,v.step,v.created_at FROM parakh.vivas v JOIN parakh.runs r ON r.id=v.run_id WHERE r.student=$1 AND r.revision=$2 ORDER BY v.created_at DESC LIMIT 10`,
+        `SELECT r.id AS "runId",r.body->'task' AS task,v.level,v.step,v.created_at FROM parakh.vivas v JOIN parakh.runs r ON r.id=v.run_id WHERE r.student=$1 AND r.revision=$2 ORDER BY v.created_at DESC LIMIT 10`,
         args,
       ),
     ])
@@ -141,7 +141,10 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
     return {
       name: a.display_name,
       session: a.cache_id,
-      runs: runs.rows.map((r) => ({ i: r.body.task, at: Number(r.created), fail: r.failed, id: r.id })),
+      runs: runs.rows.map((r,index) => ({
+        i: r.body.task, at: Number(r.created), fail: r.failed, id: r.id,
+        ...(index < 50 ? { a: r.body.array, t: r.body.target, second: r.body.round === 2 } : {}),
+      })),
       progress: progress.rows,
       vivas: vivas.rows,
     }

@@ -8,7 +8,7 @@
   "scripts": {
     "test:mayura:live": "node --env-file-if-exists=.env tests/mayura-live.cjs",
     "test:deployed": "node tests/deployed.cjs",
-    "test": "npm run typecheck && node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/auth.cjs && node tests/entry.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs && node tests/backend.cjs && node tests/hosted.cjs && node tests/prism.cjs && node tests/suggestions.cjs",
+    "test": "npm run typecheck && node tests/baseline.cjs && node tests/check.cjs && node tests/api.cjs && node tests/auth.cjs && node tests/entry.cjs && node tests/dashboard.cjs && node tests/restore.cjs && node tests/load.cjs && node tests/tutor.cjs && node tests/tutor-evidence.cjs && node tests/tutor-review.cjs && node tests/backend.cjs && node tests/hosted.cjs && node tests/prism.cjs && node tests/suggestions.cjs",
     "test:views": "node tests/views.cjs",
     "build": "node build.cjs",
     "build:offline": "node build-offline.cjs",

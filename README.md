@@ -196,6 +196,18 @@ npm start
 
 Open [the connected Lab](http://localhost:4173/lab). Guest mode works without Google or Neon.
 
+### [Your practice dashboard](https://parakh-lab-wkzo.onrender.com/dashboard) · Phase 32
+
+Run a test, open **Dashboard**, then choose **Continue challenge** to pick up your latest input. Once you break the first version of a two-round challenge, Continue opens the revised code. Select a saved counterexample to compare the traces again without adding another attempt.
+
+- **Progress** tracks all 13 algorithms. Each filled segment means you exposed a bug in a required round. Solving a challenge is separate from explaining it in Viva.
+- **Practice streak** counts consecutive local calendar days with a submitted test, ending today or yesterday. Changing the activity week leaves the streak unchanged.
+- **Recommended practice** prioritizes a different challenge with partial or retry feedback, then unfinished work and related or introductory topics. When every topic is solved, it suggests review.
+- **Gargi Viva** shows up to five recent ratings and trace steps. Select one to revisit the run when available. The dashboard keeps ratings, not your spoken or typed answers.
+- **Saved counterexamples** lists up to five failing inputs. Signed-in replay uses the latest 50 tests. Guest history stays in this browser. Older guest entries without inputs still count toward activity but cannot be replayed.
+
+Run `node tests/dashboard.cjs` after setup to check progress, replay, recommendations, streaks and responsive layouts.
+
 ### Optional Google sign-in · Phase 31
 
 Select **Sign in** on the homepage or open a feature to choose **Continue as guest** or **Sign in with Google**. The guest choice lasts for the tab. Use **Profile** to sign in later. Signed-in students can review recent tests, resume a second round and see their latest Viva ratings across devices. Guest work stays separate. Sign out from Profile to return to the browser’s guest history.

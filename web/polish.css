@@ -692,3 +692,11 @@ body>header{position:relative}
 
 #gargiPanel .voiceReplies{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;width:fit-content}
 #gargiPanel #autoSpeak{width:17px;height:17px;min-height:0;padding:0;margin:0;accent-color:#ff5927}
+
+/* Animate route entry only. The header, popovers and scroll-driven key stay anchored. */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes parakhEnter{from{opacity:.35;translate:0 9px}to{opacity:1;translate:0 0}}
+ main:not([hidden],#landing)>:is(.head,.ghead,.intro,.crumb,.titlerow){animation:parakhEnter .24s cubic-bezier(.2,.7,.2,1)}
+ main:not([hidden],#landing)>:is(div,section,form,article):not(.head,.ghead,.intro,.crumb,.titlerow,[hidden],[popover]){animation:parakhEnter .29s cubic-bezier(.2,.7,.2,1) .025s backwards}
+ body>header nav button{transition:color .18s ease,border-color .2s ease}
+}

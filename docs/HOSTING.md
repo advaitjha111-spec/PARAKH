@@ -7,7 +7,7 @@
 3. Open the new onrender.com address, check /readyz, then run an example at /lab and ask Gargi about that run. Use this HTTPS address for the connected experience. GitHub Pages remains a separate static demo.
 4. Deploy later updates manually. The Blueprint disables automatic deploys. Avoid custom domains until the allowed origin and health checks are aligned.
 
-The free web service can sleep after 15 idle minutes. The next visitor may wait about a minute. SQLite runs under /tmp, so saved attempts can disappear on sleep or redeploy. Rerun the input after a restart. Only aggregate daily provider counts are persisted in PostgreSQL. Free Render PostgreSQL expires after 30 days. If quota storage is unavailable, the server will not make new Sarvam calls. See [Render Free limits](https://render.com/docs/free).
+The free web service can sleep after 15 idle minutes. The next visitor may wait about a minute. Guest receipts in /tmp can disappear on sleep or redeploy. Guest test inputs stay in browser storage. Signed-in attempts, reveals and Viva ratings use the account database. The quota database stores aggregate provider counts separately. Free Render PostgreSQL expires after 30 days. If quota storage is unavailable, the server will not make new Sarvam calls. See [Render Free limits](https://render.com/docs/free).
 
 ## Other hosting options
 
@@ -31,7 +31,7 @@ Configure the following variables in the host environment. Run `npm run start:ho
 
 Health probes should send GET /readyz with the configured Host. A successful probe checks that SQLite can read the attempt table. It does not test model access. GET /api/health sets the anonymous session cookie. POST requests require the matching HTTPS Origin and session.
 
-Provider calls are reserved in SQLite before sending. Failed calls also use the allowance. One tutor turn may require several calls. This is a request cap, not a currency limit. Keep backups of the volume and monitor disk usage. The current app has anonymous sessions only.
+Render reserves provider calls in the quota database. Local hosting can use SQLite. Failed calls also use the allowance. One tutor turn may require several calls. This is a request cap, not a currency limit. Keep backups of the volume and monitor disk usage. Guest access needs no account setup. To enable Google, apply [the account migration](../db/031-accounts.sql) with a migration owner and configure GOOGLE_CLIENT_ID and DATABASE_URL privately. See [the sign-in instructions](../README.md#optional-google-sign-in--phases-31-and-42) for runtime grants. The existing account schema needs no Phase 42 migration. If Neon cannot verify a session, PARAKH returns 503 and offers local practice. It never silently saves signed-in requests as guest work.
 
 ## Verification
 

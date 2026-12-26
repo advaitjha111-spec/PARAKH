@@ -35,9 +35,6 @@ function create({
   const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
   const reserve = hosting?.quota(db)
   db.exec(
-    'CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, created INTEGER, body TEXT, failed INTEGER, revealed INTEGER DEFAULT 0)',
-  )
-  db.exec(
     'CREATE TABLE IF NOT EXISTS verification(task INTEGER,mode INTEGER,seed INTEGER,revision TEXT,state TEXT,receipt TEXT)',
   )
   const logJob = db.prepare('INSERT INTO verification VALUES(?,?,?,?,?,?)')
@@ -141,18 +138,32 @@ function create({
       }
       const api=route.startsWith('/api/')
       const signed=api&&accounts?.token(req)
-      const student=signed&&accounts?await accounts.lookup(req,res):null
+      let student=null
+      if(signed&&accounts){
+        try { student=await accounts.lookup(req,res) }
+        catch { return json(503,{error:'Account temporarily unavailable',accountUnavailable:true}) }
+      }
       if(signed&&!student&&req.method==='POST')return json(401,{error:'Session expired'})
       const owner=student?.id??(api?store.identity(req,res,!!hosting):null)
       if(api&&req.method==='POST'&&accounts&&(req.headers['x-parakh-session']||'guest')!==(student?.cache_id||'guest'))
         return json(409,{error:'Account changed. Reload the page.'})
-      if(student&&accounts&&route!=='/api/health'&&route!=='/api/auth/logout'&&!db.prepare('SELECT 1 FROM learner WHERE id=?').get(student.id))await accounts.restore(student)
       if (hosting && req.method === 'POST' && !owner)
         return json(401, { error: 'Reload to start a session' })
       if (req.method === 'GET') {
-        if (route === '/api/health') return json(200, { voice: !!key, version: 2, traceLanguages: engine.translationLanguages,...(accounts?{google:true,student:student?await accounts.restore(student):null}:{}) })
+        if (route === '/api/health') {
+          try {
+            const view = url.searchParams.get('view')
+            const profile = student && accounts
+              ? view === 'session' ? {session:student.cache_id} : await accounts.restore(student,view==='profile')
+              : null
+            return json(200, {voice:!!key,version:2,traceLanguages:engine.translationLanguages,
+              ...(accounts ? {google:true,student:profile} : {})})
+          }
+          catch { return json(503,{error:'Could not load saved progress',accountUnavailable:true}) }
+        }
         if(route==='/api/auth/challenge'&&accounts&&owner&&!student)return json(200,accounts.challenge(owner))
         if (route.startsWith('/api/history/')) {
+          if(student&&accounts&&!await accounts.hydrate(student,route.slice(13)))return json(404,{error:'Unavailable'})
           const row = db
             .prepare('SELECT body,revision FROM attempt WHERE owner=? AND id=?')
             .get(owner, route.slice(13))
@@ -160,7 +171,7 @@ function create({
             return json(404, { error: 'Unavailable' })
           return json(200, JSON.parse(row.body))
         }
-        if (route === '/api/history') return json(200, store.history(owner))
+        if (route === '/api/history') return json(200, student&&accounts?await accounts.recent(student):store.history(owner))
         if (
           [
             '/assets/renders/w2.png',
@@ -212,16 +223,14 @@ function create({
         if(route==='/api/auth/logout'){await accounts.logout(req,res);return json(200,{signedIn:false})}
         return json(409,{error:'Reload the page'})
       }
+      if(student&&accounts){
+        const id=route==='/api/translate' ? ((b.trace as Input)?.id??b.report) :
+          ['/api/reveal','/api/tutor','/api/viva','/api/suggestions'].includes(route)?b.id:undefined
+        if(typeof id==='string'&&!await accounts.hydrate(student,id))return json(404,{error:'Unavailable'})
+      }
       if (route === '/api/runs' || route === '/api/reveal') {
-        if(student&&accounts){
-          let persist:Promise<void>|undefined
-          store.run(owner,route,b,(code,body)=>{
-            if(code!==200)return json(code,body)
-            persist=accounts.save(student,(body as {id:string}).id).then(()=>json(code,body))
-          })
-          return await persist
-        }
-        return store.run(owner, route, b, json)
+        const account=student
+        return await store.run(owner,route,b,json,account&&accounts?run=>accounts.save(account,run):undefined)
       }
       if (route === '/api/generate') {
         const { topic, mode = 1, seed = randomInt(2 ** 32) } = b

@@ -620,13 +620,13 @@ function execute(animate=false){ $('inputError').textContent='';
  const entry=remember(animate,fail,a,t); saveRun(fn,a,t,got,want);latest.context=activeGenerated;
  if(animate&&connected){
  const localRun=latest
- api('runs',{revision:REVISION,requestId:crypto.randomUUID(),task,array:a,...(usesTarget.includes(task)?{target:t}:{}),round:second?2:1}).then(r=>{
+ saveTest({revision:REVISION,requestId:crypto.randomUUID(),task,array:a,...(usesTarget.includes(task)?{target:t}:{}),round:second?2:1}).then(r=>{
  if(r.expected===want&&r.returned===got){entry.id=localRun.receipt=r.id;storeGuest()}
  if(latest===localRun)refreshTutor()
  if(showing===localRun&&!$('analysis').hidden)history.replaceState(null,'','#/results/'+r.id)
  if(latest===localRun&&!$('report').hidden&&r.credited&&r.expected===want&&r.returned===got)$('notice').textContent='Counterexample saved.'
  if(latest===localRun&&(r.expected!==want||r.returned!==got))$('notice').textContent='The checks disagree. Reload the page before trying again.'
- }).catch(()=>{if(latest===localRun)$('notice').textContent='Your result is visible here, but this run wasn’t saved.'})
+ }).catch(error=>{if(latest===localRun)$('notice').textContent=error.queued?'Saved on this device. Open Profile to retry syncing.':'Your result is visible here, but this run wasn’t saved.'})
  }
  applyContext(activeGenerated)
  seek(animate?0:Math.min(1,frames.length-1));if(animate&&!quiet.matches)toggle()

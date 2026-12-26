@@ -28,7 +28,14 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
     config.verify ||
     (async (idToken: string) =>
       (await google.verifyIdToken({ idToken, audience: clientId })).getPayload() as Identity | undefined)
-  const challenges = new Map<string, number>()
+  const challenges = new Map<string, Map<string, number>>()
+  let nextSweep = 0
+  async function sweep() {
+    if (Date.now() < nextSweep) return
+    nextSweep = Date.now() + 3600000
+    try { await pool.query('DELETE FROM parakh.sessions WHERE expires<=now()') }
+    catch { nextSweep = 0; throw Error('Account storage unavailable') }
+  }
   const cookie = secure ? '__Host-parakhStudent' : 'parakhStudent'
   function token(req: IncomingMessage) {
     return req.headers.cookie
@@ -49,22 +56,30 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
   }
   function challenge(owner: string) {
     const now = Date.now()
-    for (const [k, t] of challenges) if (t < now) challenges.delete(k)
-    if (challenges.size >= 2000) return null
+    for (const [id, entries] of challenges) {
+      for (const [key, expires] of entries) if (expires <= now) entries.delete(key)
+      if (!entries.size) challenges.delete(id)
+    }
+    if (!challenges.has(owner) && challenges.size >= 2000)
+      challenges.delete(challenges.keys().next().value!)
+    const entries = challenges.get(owner) ?? new Map<string, number>()
+    if (entries.size >= 4) entries.delete(entries.keys().next().value!)
     const value = nonce()
-    challenges.set(digest(owner + value), now + 300000)
+    entries.set(digest(value), now + 300000)
+    challenges.set(owner, entries)
     return { clientId, nonce: value }
   }
   async function login(owner: string, b: Input, res: ServerResponse, json: Json) {
     if (typeof b.credential !== 'string' || b.credential.length > 6000 || typeof b.nonce !== 'string')
       return json(400, { error: 'Invalid sign-in' })
-    const key = digest(owner + b.nonce),
-      expiry = challenges.get(key)
-    challenges.delete(key)
+    const key = digest(b.nonce), entries = challenges.get(owner)
+    const expiry = entries?.get(key)
+    entries?.delete(key)
     if (!expiry || expiry <= Date.now()) return json(401, { error: 'Expired sign-in' })
     const identity = await verify(b.credential).catch(() => undefined)
     if (!identity?.sub || identity.nonce !== b.nonce)
       return json(401, { error: 'Google could not verify this sign-in' })
+    await sweep()
     const raw = nonce()
     await pool.query(
       `WITH person AS (
@@ -103,12 +118,13 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
       await pool.query('DELETE FROM parakh.sessions WHERE digest=$1 OR expires<=now()', [digest(raw)])
     set(res, '')
   }
-  async function restore(a: Account) {
+  async function restore(a: Account, recentOnly=false) {
+    await sweep()
     const args = [a.id, REVISION]
     const [runs, progress, vivas] = await Promise.all([
       pool.query(
-        'SELECT id,created,body,failed,revealed,request FROM parakh.runs WHERE student=$1 AND revision=$2 ORDER BY created DESC LIMIT 5000',
-        args,
+        'SELECT id,created,body,failed,revealed,request FROM parakh.runs WHERE student=$1 AND revision=$2 ORDER BY created DESC LIMIT $3',
+        [...args,recentOnly?5:5000],
       ),
       pool.query(
         `SELECT (body->>'task')::int AS task,max((body->>'round')::int) AS highest FROM parakh.runs WHERE student=$1 AND revision=$2 AND failed GROUP BY 1`,
@@ -119,52 +135,71 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
         args,
       ),
     ])
-    db.prepare('INSERT OR REPLACE INTO learner VALUES(?,?)').run(a.id, Date.now() + 604800000)
-    const add = db.prepare(
-      'INSERT INTO attempt VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revealed=max(revealed,excluded.revealed)',
-    )
-    for (const r of runs.rows.slice(0, 50))
-      add.run(
-        r.id,
-        a.id,
-        Number(r.created),
-        REVISION,
-        r.request,
-        JSON.stringify(r.body),
-        +r.failed,
-        +r.revealed,
-      )
-    for (const r of progress.rows)
-      db.prepare(
-        'INSERT INTO progress VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET highest=max(highest,excluded.highest)',
-      ).run(a.id, r.task, REVISION, r.highest)
     return {
       name: a.display_name,
       session: a.cache_id,
-      runs: runs.rows.map((r,index) => ({
+      storageKey: digest('local-progress:' + a.id),
+      runs: runs.rows.map((r) => ({
         i: r.body.task, at: Number(r.created), fail: r.failed, id: r.id,
-        ...(index < 50 ? { a: r.body.array, t: r.body.target, second: r.body.round === 2 } : {}),
+        a: r.body.array, t: r.body.target, second: r.body.round === 2,
       })),
       progress: progress.rows,
       vivas: vivas.rows,
     }
   }
-  async function save(a: Account, id: string) {
-    const row = db.prepare('SELECT * FROM attempt WHERE owner=? AND id=?').get(a.id, id)
-    if (!row) throw Error('Missing attempt')
-    await pool.query(
-      `INSERT INTO parakh.runs(id,student,created,revision,request,body,failed,revealed) VALUES($1,$2,$3,$4,$5,$6,$7,$8)
-    ON CONFLICT(id) DO UPDATE SET revealed=parakh.runs.revealed OR excluded.revealed`,
-      [id, a.id, row.created, row.revision, row.request, row.body, !!row.failed, !!row.revealed],
-    )
+  // PostgreSQL is authoritative. SQLite only mirrors rows accepted by the account store.
+  function mirror(a: Account, row: import('pg').QueryResultRow) {
+    const { task, target, array, round } = row.body
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      db.prepare('INSERT INTO learner VALUES(?,?) ON CONFLICT(id) DO UPDATE SET expires=excluded.expires')
+        .run(a.id, Date.now() + 604800000)
+      db.prepare('INSERT INTO attempt VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET revealed=max(revealed,excluded.revealed)')
+        .run(row.id,a.id,Number(row.created),REVISION,row.request,JSON.stringify({task,target,array,round}),+row.failed,+row.revealed)
+      db.exec('COMMIT')
+    } catch (err) { db.exec('ROLLBACK'); throw err }
+  }
+  async function hydrate(a: Account, id: unknown) {
+    if(typeof id!=='string'||! /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))return false
+    const result = await pool.query(
+      'SELECT * FROM parakh.runs WHERE id=$1 AND student=$2 AND revision=$3',[id,a.id,REVISION])
+    if(!result.rows.length)return false
+    mirror(a,result.rows[0])
+    return true
+  }
+  async function recent(a: Account) {
+    return (await pool.query('SELECT id,created,failed::int,revealed::int FROM parakh.runs WHERE student=$1 AND revision=$2 ORDER BY created DESC LIMIT 50',[a.id,REVISION])).rows
+      .map(row=>({...row,created:Number(row.created)}))
+  }
+  async function save(a: Account, run: import('./store.cts').RunWrite) {
+    const {id, requestId, body, failed, replay, round, task}=run
+    if(!replay && round===2){
+      const check=await pool.query(
+        "SELECT 1 FROM parakh.runs WHERE student=$1 AND revision=$2 AND failed AND (body->>'task')::int=$3 AND (body->>'round')::int=1 LIMIT 1",
+        [a.id,REVISION,task])
+      if(!check.rowCount)return {error:'complete round one'}
+    }
+    const result = replay
+      ? await pool.query('UPDATE parakh.runs SET revealed=true WHERE id=$1 AND student=$2 AND revision=$3 RETURNING *',[id,a.id,REVISION])
+      : await pool.query(
+        `INSERT INTO parakh.runs AS r(id,student,created,revision,request,body,failed)
+         VALUES($1,$2,$3,$4,$5,$6,$7)
+         ON CONFLICT(student,request) DO UPDATE SET request=excluded.request
+         WHERE r.body=excluded.body AND r.revision=excluded.revision RETURNING *`,
+        [id,a.id,Date.now(),REVISION,requestId,body,failed])
+    if(!result.rowCount)return {error:'request conflict'}
+    const row=result.rows[0]
+    mirror(a,row)
+    return {id:row.id as string}
   }
   async function viva(a: Account, id: string, assessment: { level: string; step: number }) {
-    await pool.query(
+    const result = await pool.query(
       'INSERT INTO parakh.vivas(id,run_id,level,step) SELECT $1,id,$2,$3 FROM parakh.runs WHERE id=$4 AND student=$5',
       [randomUUID(), assessment.level, assessment.step, id, a.id],
     )
+    if(result.rowCount!==1)throw Error('Missing account run')
   }
-  return { challenge, login, lookup, logout, restore, save, viva, token, close: () => pool.end() }
+  return { challenge, login, lookup, logout, restore, save, hydrate, recent, viva, token, close: () => pool.end() }
 }
 export type AccountFactory = typeof accounts
 export type AccountOptions = Options

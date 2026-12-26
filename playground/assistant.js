@@ -4,7 +4,7 @@
  const dialog=el('helper'),state=el('state'),result=el('result')
  let session
  try{
-  const health=await (await fetch('/api/health')).json()
+  const health=await (await fetch('/api/health?view=session')).json()
   if(!health.voice)return
   session=health.student?.session||'guest'
   if(health.traceLanguages)setupStepVoice(health.traceLanguages,api)

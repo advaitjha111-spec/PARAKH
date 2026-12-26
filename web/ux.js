@@ -5,10 +5,66 @@ try{
  if(data){ratings=Array.isArray(data.ratings)?data.ratings.filter(v=>v&&Number.isInteger(v.task)&&tasks[v.task]&&Number.isInteger(v.step)):[];logbook=data.runs.filter(r=>Number.isInteger(r.i)&&tasks[r.i]&&Number.isFinite(r.at));negativeRound=data.negativeRound===true;roundTwo=data.roundTwo===true;solved=new Set(data.done)}
 }catch{}
 let student=null,googleEnabled=false,accountLoading=location.protocol.startsWith('http')
-function labRequest(path,opts={}){
+let accountUnavailable=false
+async function labRequest(path,opts={}){
  const headers=new Headers(opts.headers)
  if(student)headers.set('X-Parakh-Session',student.session)
- return fetch(path,{...opts,headers})
+ const response=await fetch(path,{...opts,headers})
+ if(opts.method==='POST'&&path==='/api/runs'&&response.status===401&&!student){
+  const health=await fetch('/api/health')
+  if(health.ok&&!(await health.json()).student)return fetch(path,{...opts,headers})
+ }
+ if(student&&opts.method==='POST'&&(response.status===401||response.status===409)){
+  const problem=await response.clone().json().catch(()=>({}))
+  if(response.status===401||problem.error==='Account changed. Reload the page.'){
+   $('landingAccount').textContent='Reconnect'
+   accountUnavailable=true
+  }
+ }
+ return response
+}
+// Keep each unsent test under its own account-scoped key so tabs cannot overwrite each other.
+function pendingPrefix(){return 'parakh.pending.'+student.storageKey+'.'}
+function unsentRuns(){
+ if(!student?.storageKey)return []
+ try{return Object.keys(localStorage).filter(k=>k.startsWith(pendingPrefix()))
+  .map(k=>JSON.parse(localStorage.getItem(k))).filter(Boolean).sort((a,b)=>a.at-b.at)}
+ catch{return []}
+}
+function queueTest(data){
+ if(!student?.storageKey)return
+ try{localStorage.setItem(pendingPrefix()+data.requestId,JSON.stringify({at:Date.now(),data}));return true}
+ catch{return false}
+}
+function clearTest(data){
+ if(student?.storageKey)try{localStorage.removeItem(pendingPrefix()+data.requestId)}catch{}
+}
+async function saveTest(data){
+ const queued=queueTest(data)
+ try{
+  const result=await api('runs',data)
+  clearTest(data)
+  return result
+ }catch(error){
+  if(error.permanent)clearTest(data)
+  error.queued=queued&&!error.permanent
+  throw error
+ }
+}
+function guestTests(){
+ try{
+  const runs=JSON.parse(localStorage.getItem('parakh.v2'))?.runs||[]
+  return runs.filter(r=>Array.isArray(r.a)&&Number.isInteger(r.i)&&tasks[r.i]).reverse()
+ }catch{return []}
+}
+async function importGuest(){
+ const guest=guestTests()
+ for(const r of guest){
+  const bytes=new TextEncoder().encode(JSON.stringify([r.at,r.i,r.a,r.t,r.second]))
+  const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+  await api('runs',{requestId:'guest-'+key,revision:REVISION,task:r.i,array:r.a,
+   ...(usesTarget.includes(r.i)?{target:r.t}:{}),round:r.second?2:1})
+ }
 }
 function loadStudent(s){
  student=s
@@ -61,8 +117,35 @@ async function profile(before=false){
    try{await api('auth/logout',{});accountChange()}
    catch{message.textContent='Could not sign out. Try again.';out.disabled=false}
   })
+  const pending=unsentRuns()
+  const retry=async(fn,b)=>{
+   b.disabled=true
+   try{await fn();location.reload()}
+   catch{b.disabled=false;message.textContent='Progress could not finish syncing. Check your connection and retry.'}
+  }
+  if(pending.length){
+   message.textContent='Some tests are only saved on this device.'
+   const sync=button('Retry saving '+pending.length+' tests',()=>retry(async()=>{
+    for(const item of pending){
+     const result=await api('runs',item.data)
+     if(result.id)clearTest(item.data)
+    }
+   },sync))
+  }
+  const count=guestTests().length
+  if(count){
+   const copy=button('Import guest tests ('+count+')',()=>{
+    if(confirm('Copy guest tests from this browser into your account? Only import your own work. Viva grades stay separate.'))retry(importGuest,copy)
+   })
+  }
+  if(accountUnavailable)button('Reconnect account',()=>location.reload())
   try{
-   const res=await labRequest('/api/health'),s=(await res.json()).student
+   const res=await labRequest('/api/health?view=profile')
+   if(!res.ok){
+    if(res.status===503&&!accountUnavailable)button('Reconnect account',()=>location.reload())
+    throw Error()
+   }
+   const s=(await res.json()).student
    if(!s||s.session!==auth.session){location.reload();return}
    if(!list.isConnected)return
    const heading=text=>{const h=document.createElement('h3');h.textContent=text;list.append(h)}
@@ -82,6 +165,11 @@ async function profile(before=false){
  message.textContent='Guest progress stays in this browser.'
  const guest=button('Continue as guest',chooseGuest)
  guest.id='continueGuest'
+ if(accountUnavailable){
+  message.textContent='Account storage is temporarily unavailable. You can practise locally or retry.'
+  button('Retry connection',()=>location.reload())
+  return
+ }
  if(!googleEnabled){if(accountLoading)message.textContent='Checking sign-in availability. You can continue as a guest.';return}
  const card=$('studentCard')
  card.classList.add('signInCard')
@@ -134,7 +222,7 @@ async function profile(before=false){
   }catch{retry()}
  })
  actions.prepend(launch)
- launch.click()
+ // Load Google Identity Services only after the student chooses Google.
 }
 const sessions=new Map()
 function learning(i){
@@ -288,7 +376,7 @@ async function revealRun(){
  const run=showing
  if(run.receipt){
   try{await api('reveal',{id:run.receipt})}
-  catch{$('reference').querySelector('p').textContent='Session expired. Run the case again.';return}
+  catch{$('reference').querySelector('p').textContent='Could not save this reveal. Check your connection and try again.';return}
  }
  if(showing===run){learning(run.id).help=true;startDiff(true)}
 }
@@ -538,7 +626,11 @@ document.getElementById('locale').addEventListener('change',cancelMedia)
 let connected=false,provider=false,playing,recording
 async function api(path,body,type='application/json'){
  const r=await labRequest('/api/'+path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
- if(!r.ok)throw Error('Service unavailable. Type your input or try again.')
+ if(!r.ok){
+  const error=Error('Service unavailable. Type your input or try again.')
+  error.permanent=[400,404,413,422].includes(r.status)
+  throw error
+ }
  return r.json()
 }
 async function voice(field){
@@ -830,8 +922,18 @@ function boot(){
  ready=true
  const initialized=accountLoading?labRequest('/api/health').then(r=>r.json()).then(r=>{
   accountLoading=false
+  if(r.accountUnavailable){
+   accountUnavailable=true
+   googleEnabled=true
+   $('landingAccount').hidden=false
+   $('landingAccount').textContent='Reconnect'
+   return
+  }
   googleEnabled=!!r.google
-  if(r.student)loadStudent(r.student)
+  if(r.student){
+   loadStudent(r.student)
+   if(unsentRuns().length)$('avatar').title='Open Profile to retry unsaved tests'
+  }
   $('landingAccount').hidden=!googleEnabled
   $('landingAccount').textContent=student?'Profile':'Sign in'
   connected=r.version===2;$('openCpp').hidden=!connected;provider=connected&&!!r.voice
@@ -1043,7 +1145,7 @@ function setupViva(){
    status.textContent=''
    if(result.assessment){
     const a=result.assessment
-    ratings.unshift({task,step:a.step,level:a.level,runId:s.id})
+    if(!result.unsaved)ratings.unshift({task,step:a.step,level:a.level,runId:s.id})
     ratings.length=Math.min(10,ratings.length)
     storeGuest()
     const details=document.createElement('details'),summary=document.createElement('summary'),reply=document.createElement('p')

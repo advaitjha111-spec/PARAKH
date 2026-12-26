@@ -214,21 +214,24 @@ Run a test, open **Dashboard**, then choose **Continue challenge** to pick up yo
 - **Practice streak** counts consecutive local calendar days with a submitted test, ending today or yesterday. Changing the activity week leaves the streak unchanged.
 - **Recommended practice** prioritizes a different challenge with partial or retry feedback, then unfinished work and related or introductory topics. When every topic is solved, it suggests review.
 - **Gargi Viva** shows up to five recent ratings and trace steps. Select one to revisit the run when available. The dashboard keeps ratings, not your spoken or typed answers.
-- **Saved counterexamples** lists up to five failing inputs. Signed-in replay uses the latest 50 tests. Guest history stays in this browser. Older guest entries without inputs still count toward activity but cannot be replayed.
+- **Saved counterexamples** lists up to five failing inputs. Signed-in students can reopen any test listed for the current engine revision. Guest history stays in this browser. Older guest entries without inputs still count toward activity but cannot be replayed.
 
 Run `node tests/dashboard.cjs` after setup to check progress, replay, recommendations, streaks and responsive layouts.
 
-### Optional Google sign-in · Phase 31
+### Optional Google sign-in · Phases 31 and 42
 
-Select **Sign in** on the homepage or open a feature to choose **Continue as guest** or **Sign in with Google**. The guest choice lasts for the tab. Use **Profile** to sign in later. Signed-in students can review recent tests, resume a second round and see their latest Viva ratings across devices. Guest work stays separate. Sign out from Profile to return to the browser’s guest history.
+Select **Sign in** on the homepage or open a feature to choose **Continue as guest** or **Sign in with Google**. The guest choice lasts for the tab. Use **Profile** to sign in later. Signed-in students can review recent tests, resume a second round and see their latest Viva ratings across devices. Guest work stays separate until you choose **Profile → Import guest tests** and confirm. Only import your own inputs. PARAKH checks the cases again and keeps guest Viva grades separate. Sign out from Profile to return to the browser’s guest history.
 
 - Create a Google Identity Services web client. Authorize `http://localhost`, `http://localhost:4173` and your exact HTTPS origin. The popup uses a JavaScript callback.
 - Apply [the Postgres migration](db/031-accounts.sql) as a migration owner. Give a dedicated application login schema usage, SELECT and INSERT on all four tables, UPDATE on students and runs, and DELETE on sessions.
 - Set `GOOGLE_CLIENT_ID` and a pooled `DATABASE_URL` with TLS verification in the private server environment. Keep `QUOTA_DATABASE_URL` separate. Restart the server. The static demo remains guest-only.
 - The [account service](server/accounts.cts) checks the Google token and a single-use nonce. It saves the Google subject, display name, test inputs, verdicts and Viva ratings with trace steps. It stores session token hashes for seven-day sessions. Audio, raw Google credentials and Viva answer text are excluded from account history.
-- The dashboard loads up to 5,000 recent runs, rehydrates the last 50 for replay, and shows five runs and ten ratings in Profile. Challenge unlocks use all failed cases for the current engine revision. Refresh to see another device’s latest activity.
+- The dashboard loads up to 5,000 recent runs, loads older saved attempts from Neon on demand, and shows five runs and ten ratings in Profile. Challenge unlocks use all failed cases for the current engine revision. Refresh to see another device’s latest activity.
 
-[Phase 31 verification and limits](evidence/phase-31.md)
+- If saving fails, **Profile → Retry saving** resends pending tests with their original request IDs. Pending inputs stay in this browser’s local storage until acknowledged. Reconnect with the same account to retry after expiry. Clearing browser storage removes unsent work.
+- Google loads only when you select it. If account storage is offline, you can continue local practice. Saved answers, reveals and Viva grades require a connection. A failed Viva save is labeled and needs a new attempt.
+
+[Phase 42 verification](evidence/persistence-42.md) · [Phase 31 verification and limits](evidence/phase-31.md)
 
 **Check the server** · [Readiness](http://127.0.0.1:4173/readyz) checks SQLite access without making a model call. Keep the server on loopback. Publishing the static site does not deploy the API.
 

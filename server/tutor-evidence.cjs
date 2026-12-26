@@ -25,7 +25,10 @@ function intervals(a,task,target){
  }
  if(task==='Subarray sum count'){
   const endingCounts=a.map((_,i)=>ranges.filter(r=>r.end===i).length)
-  return {count:ranges.length,endingCounts,qualifyingRanges:ranges.length<=20?ranges.map(r=>[r.start,r.end]):undefined}
+  const startingCounts=a.map((_,i)=>ranges.filter(r=>r.start===i).length)
+  const prefix=[0]
+  for(const x of a)prefix.push(prefix.at(-1)+x)
+  return {count:ranges.length,startingCounts,endingCounts,prefixIncludingEmpty:prefix,qualifyingRanges:ranges.length<=20?ranges.map(r=>[r.start,r.end]):undefined}
  }
  const metric=task==='Maximum subarray'?'sum':'length'
  const best=Math.max(...ranges.map(r=>r[metric]))
@@ -35,7 +38,9 @@ function intervals(a,task,target){
 function evidence(task,array,target,events,expected,returned){
  const name=tasks[task],sorted=array.slice().sort((x,y)=>x-y)
  const groups=positions(array),lo=sorted[0],hi=sorted.at(-1)
- const data={length:array.length,lo,hi,spread:hi-lo,positions:groups}
+ const data={length:array.length,lo,hi,spread:hi-lo,positions:groups,
+  finalState:events.at(-1).state,distinctCount:groups.length,
+  sum:array.reduce((x,y)=>x+y,0),strictlyDecreasing:array.every((x,i)=>!i||x<array[i-1])}
  if(typeof expected==='number'&&typeof returned==='number'){
   data.outputComparison={expected,returned,larger:expected===returned?'equal':expected>returned?'expected':'returned',difference:Math.abs(expected-returned)}
  }
@@ -46,14 +51,25 @@ function evidence(task,array,target,events,expected,returned){
  if(['First occurrence','Last occurrence'].includes(name)){
   data.probes=events.filter(e=>Number.isInteger(e.state.mid)&&/^(Inspect|Check index)/.test(e.note)).map(e=>({step:e.step,index:e.state.mid,value:array[e.state.mid]}))
  }
+ if(data.probes){
+  data.probes.forEach((p,i)=>{p.probeNumber=i+1})
+  data.probeCount=data.probes.length
+  data.target.greaterCount=array.filter(v=>v>target).length
+  data.target.smallerCount=array.filter(v=>v<target).length
+  data.target.insertionIndex=array.filter(x=>x<target).length
+ }
  if(name==='Count matches'||name==='First negative'){
   data.visited=[...new Set(events.map(e=>e.state.i).filter(Number.isInteger))]
+  data.unvisited=array.flatMap((_,i)=>data.visited.includes(i)?[]:[i])
   if(name==='Count matches')data.counted=data.visited.filter(i=>array[i]===target)
   else data.negatives=array.flatMap((v,i)=>v<0?[i]:[])
  }
  if(name==='Two sum'){
   const pairs=[]
   array.forEach((x,i)=>array.forEach((y,j)=>{if(i<j&&x+y===target)pairs.push([i,j])}))
+  const unique=new Set(pairs.map(([i,j])=>JSON.stringify([array[i],array[j]].sort((a,b)=>a-b))))
+  data.distinctValuePairs=[...unique].map(s=>JSON.parse(s))
+  data.distinctValuePairCount=unique.size
   data.validPairCount=pairs.length
   data.exampleIndexPairs=pairs.slice(0,8)
  }
@@ -61,6 +77,13 @@ function evidence(task,array,target,events,expected,returned){
   data.sorted=sorted
   data.distinctDescending=[...new Set(sorted)].reverse()
   data.adjacentGaps=sorted.slice(1).map((v,i)=>v-sorted[i])
+  data.sortedEntries=array.map((value,index)=>({value,index})).sort((a,b)=>a.value-b.value)
+  if(name==='Closest pair'){
+   data.gapPairs=data.adjacentGaps.map((gap,i)=>{
+    const pair=data.sortedEntries.slice(i,i+2)
+    return {gap,values:pair.map(e=>e.value),originalIndices:pair.map(e=>e.index).sort((x,y)=>x-y)}
+   })
+  }
   data.middleIndices=[...new Set([Math.floor((sorted.length-1)/2),Math.floor(sorted.length/2)])]
  }
  if(['Maximum subarray','Subarray sum count','Longest distinct window'].includes(name)){
@@ -73,6 +96,7 @@ function evidence(task,array,target,events,expected,returned){
  if(name==='Increasing subsequence'){
   const dp=array.map(()=>1)
   for(let j=0;j<array.length;j++)for(let i=0;i<j;i++)if(array[i]<array[j])dp[j]=Math.max(dp[j],dp[i]+1)
+  data.increasingPairCount=array.reduce((n,v,i)=>n+array.slice(i+1).filter(w=>w>v).length,0)
   data.strictLengthsEndingAtIndex=dp
   data.minimumDeletions=array.length-Math.max(...dp)
  }
@@ -82,6 +106,11 @@ function evidence(task,array,target,events,expected,returned){
 // Reject arithmetic or index claims that contradict the input, regardless of the reviewer.
 function contradiction(text,array){
  const clean=text.replace(/[`*]/g,'').replaceAll('−','-')
+ // Validate explicit arithmetic identities without interpreting model text as code.
+ for(const [,a,op,b,c] of clean.matchAll(/(?<![\d.])(?<![+*/()×\-\d]\s*)(-?\d+(?:\.\d+)?)\s*([+*×])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|[\s]*[+*/×-])/gu)){
+  const result=op==='+'?Number(a)+Number(b):Number(a)*Number(b)
+  if(Math.abs(result-Number(c))>Number.EPSILON*Math.max(1,Math.abs(result),Math.abs(Number(c)))*4)return 'The numeric equation does not balance. Recompute it.'
+ }
  for(const [,x,op,y] of clean.matchAll(/(-?\d+(?:\.\d+)?)\s*(?:is\s+)?(greater than|higher than|larger than|less than|smaller than|lower than|>|<)\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi)){
   if(/^(greater|higher|larger|>)/i.test(op)?+x<=+y:+x>=+y)return 'The comparison has the wrong direction.'
  }

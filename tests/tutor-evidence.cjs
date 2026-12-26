@@ -15,10 +15,19 @@ for(let task=0;task<tasks.length;task++)for(let level=0;level<=2;level++){
    assert.equal(d.target.indices.at(task===0?0:-1)??-1,expected)
    for(const {index,value} of d.probes)assert.equal(value,a[index])
   }
+  if(d.probes)assert.equal(d.probeCount,d.probes.length)
+  if(task===10){
+   assert.equal(Math.min(...d.gapPairs.map(g=>g.gap)),expected)
+   for(const {originalIndices:[i,j],gap} of d.gapPairs)assert.equal(Math.abs(a[i]-a[j]),gap)
+  }
+  if(task===9)assert.equal(d.intervals.startingCounts.reduce((x,y)=>x+y,0),expected)
+  assert.deepEqual(d.finalState,events.at(-1).state)
   if(task===1)assert.equal(d.hi,expected)
   if(task===2)assert.equal(d.distinctDescending[1],expected)
   if(task===3){
    assert.equal(d.validPairCount>0,expected)
+   assert.equal(d.distinctValuePairCount,d.distinctValuePairs.length)
+   for(const [x,y] of d.distinctValuePairs)assert(x<=y&&x+y===target)
    for(const [i,j] of d.exampleIndexPairs){assert(i<j);assert.equal(a[i]+a[j],target)}
   }
   if(task===5){assert.equal(d.counted.length,returned);assert.equal(d.target.count,expected)}
@@ -40,6 +49,11 @@ for(let task=0;task<tasks.length;task++)for(let level=0;level<=2;level++){
   checked++
  }
 }
+assert(!contradiction('3 + 4 + 5 = 12',[]))
+assert(!contradiction('0.1 + 0.2 = 0.3',[]))
+assert(contradiction('Product 7 × 8 = 57',[]))
+assert(contradiction('13 + 4 = 18',[]))
+assert(!contradiction('13 + 4 = 17',[]))
 assert(contradiction('-9 is higher than -4.',[]))
 assert(!contradiction('7 is higher than -4.',[]))
 assert(contradiction('The element at index 2 is 6.',[6,2,1]))

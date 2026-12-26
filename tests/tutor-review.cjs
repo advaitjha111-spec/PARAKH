@@ -60,6 +60,14 @@ async function check(verdict,selection){
  await check('SAFE')
  await check('WRONG')
  await check('SAFE but unsupported','arbitrary output')
+ const blocked=require('../server/tutor.cjs')(db,async(_,p)=>{
+  if(p.model==='sarvam-prism')return {}
+  const c=JSON.parse(p.messages[1].content)
+  return {choices:[{message:{content:c.draft?'WRONG':'Incorrect draft'}}]}
+ }).ask
+ const focused=await blocked('q',{...req,step:2,question:'What was best here?'},(_,r)=>r)
+ assert(focused.guarded)
+ assert.match(focused.answer,/#2 .*best/)
  db.close()
  console.log('Review verdicts, bounded selection, arithmetic scope and rejection checks passed')
 })()

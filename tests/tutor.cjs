@@ -75,6 +75,9 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  await post('tutor',{...ask,id:lock.id,question:'Is the result a boolean?'})
  assert.equal(seen.at(-1).measured.validPairCount,1)
  assert(!seen.at(-1).repair)
+ await post('tutor',{...ask,id:lock.id,question:'Does a solution use the same position twice?'})
+ assert.equal(seen.at(-1).measured.validPairCount,1)
+ assert(seen.at(-1).locked&&!seen.at(-1).repair)
  console.log('Tutor ownership, grounding, follow-ups, replay and pass lock passed')
  }finally{server.close()}
 })()

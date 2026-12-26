@@ -30,6 +30,7 @@ async function test(){
    assert.equal(p.state.returned,0)
    return Response.json(response(++reviews===1?'WRONG':'SAFE'))
   }
+  if(JSON.parse(p.messages[1].content).draft)return Response.json({choices:[{message:{content:'SAFE'}}]})
   const content=++drafts===1?'Zero.':'The greatest number is -8.'
   return Response.json({choices:[{message:{content}}]})
  }})

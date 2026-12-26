@@ -52,7 +52,7 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 | [Local setup](#run-locally) | Use your own Node.js server and SQLite database. Configure a Sarvam key for live tutoring. |
 | [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Write a full C++ program, supply input and compare the output with your prediction. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
 
-The hosted Lab supports typed tutoring. Speech input and playback have mock test coverage and still need a live end-to-end check. The C++ playground runs locally in your browser from the same public site.
+The hosted Lab passed a Chrome voice check with synthetic microphone input, English and Hindi follow-ups, and pause, resume and stop. [Try the C++ debugging walkthrough](#debug-your-own-c-program) to test your own code.
 
 ## Verify the project in two minutes
 
@@ -233,11 +233,35 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
-### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phase 33
+### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–35
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
-The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. The tab keeps those compiler files for repeat runs. Each program uses a fresh browser worker. The server serves an explicit list of files. Source, stdin and output stay in the tab and are not saved to Neon or sent to Sarvam. Copy your work before leaving.
+The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. The tab keeps those compiler files for repeat runs. Each program uses a fresh browser worker. The server serves an explicit list of files. **Run test** keeps the source, input and output in the tab. Copy your work before leaving. Optional assistance shares data as described below.
+
+#### Debug your own C++ program
+
+Paste this program into the [playground](https://parakh-lab-wkzo.onrender.com/playground).
+
+```cpp
+#include <iostream>
+int main() {
+    int n, best = 0;
+    while (std::cin >> n) {
+        if (n > best) best = n;
+    }
+    std::cout << best;
+}
+```
+
+1. Type or dictate **-9 -13 -4**. Enter **-4** as your prediction. Review the transcript before running. For spoken numbers you can choose space-separated input.
+2. Run the test. The program prints **0**. Select **Listen** to hear the mismatch or a compiler error. You can pause, resume and stop.
+3. Choose **Ask Gargi** and type or dictate *“Why did zero survive every comparison?”* Ask a follow-up in English or Hindi. Gargi checks a draft against the supplied source and browser report. She cannot execute the program or guarantee a correct explanation. Test her advice.
+4. Try initializing the maximum from the first successful read and rerun with the same input. Then try a single value.
+
+**Privacy and limits.** Dictation sends up to ten seconds of audio to Sarvam. Listen sends up to 400 characters of the selected text. Send in Gargi shares your code, input, prediction, browser report, question and last exchange through PARAKH with Sarvam. Remove secrets first. The standalone compiler works without a provider key. Optional speech and tutoring need the integrated server and available quota.
+
+**Sample check.** [13 C++ programs](tests/cpp-samples.cjs) produced **130/130 matching outputs** on the public runner, ten distinct inputs per algorithm checked against the JavaScript reference engine. This measures those executions only. It does not score Gargi or establish that arbitrary submissions are correct. Run `node tests/cpp-samples.cjs` against the local server, or set `CHECK_SITE` to the deployed origin. The [voice test](tests/cpp-voice.cjs) uses synthetic audio and live provider credits.
 
 - Standard headers, batch input and WebAssembly are supported. Use trusted programs. This is a practice tool with no hidden grading, interactive terminal or guaranteed memory isolation.
 - Compiler startup has a separate two-minute timeout. Compilation and execution share ten seconds. The editor accepts 16,000 source characters and 8,192 input characters. Output display is capped at 4,096 characters. Expected output ignores trailing whitespace at the end of the whole answer.

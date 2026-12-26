@@ -1,0 +1,1127 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARAKH · C++ review</title>
+<style>body{max-width:840px;margin:5vh auto;padding:0 5%;background:#181818;color:#f5f1e8;font:17px/1.5 system-ui}h1{font-size:clamp(28px,5vw,50px);letter-spacing:-.05em}small,summary{color:#ccc}summary{cursor:pointer;padding:15px 0}summary p{color:white;margin:8px 0}details{border-top:1px solid #555}b{color:#83dca9;margin-right:1em}strong,h3,[data-grade=miss] b{color:#ff895b}div,pre{padding:15px;background:#242424;overflow-wrap:anywhere}pre{background:#111;white-space:pre-wrap}input,select{font:inherit;padding:10px;margin:0 6px 20px 0;max-width:100%;box-sizing:border-box;border-radius:8px}</style>
+<small>PARAKH / C++ PLAYGROUND</small><h1>69/100 answers passed</h1><p>13 algorithms · 52 programs · First replies only. Open any question to compare the answer with the code and the actual browser result.</p>
+<input aria-label="Search" placeholder="Search questions and code"><select aria-label="Grade"><option value="">All answers</option><option value="miss">Misses</option><option value="pass">Passes</option></select>
+<details data-grade="miss"><summary><b>Miss</b> #1 · First occurrence · wrong<p>Which line of reasoning makes the printed 2 insufficient as a lower bound for 6?</p></summary>
+<div><h3>First reply</h3><p>The program prints 2 because a[2] equals 6, but this is merely the found index, not a lower bound. The array is unsorted, so binary search yields an arbitrary match; a lower bound requires all preceding elements to be strictly less than 6, which is false since a[1]=6 is not less than 6.</p><h3>Criterion</h3><p>immediate stop ignores index 1</p><strong>Invented an unsorted array even though the input is sorted.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={2,6,6,6,9,17};int lo=0,hi=5;while(lo&lt;=hi){int m=(lo+hi)/2;if(a[m]==6){cout&lt;&lt;m;break;}if(a[m]&lt;6)lo=m+1;else hi=m-1;}
+}</pre><p>Input · empty · Prediction · 1</p><pre>Output differs
+Expected
+1
+
+Output
+2</pre><small>Render · English · HTTP 200 · 1346 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #2 · First occurrence · wrong<p>What should happen to hi after that hit if I save m?</p></summary>
+<div><h3>First reply</h3><p>After the hit, `hi` is not updated because the `break` exits the loop immediately. Saving `m` does not change this; the program terminates after printing `2`.</p><h3>Criterion</h3><p>move left hi=1 or m-1</p><strong>Described the existing break instead of moving the upper bound left after saving the match.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={2,6,6,6,9,17};int lo=0,hi=5;while(lo&lt;=hi){int m=(lo+hi)/2;if(a[m]==6){cout&lt;&lt;m;break;}if(a[m]&lt;6)lo=m+1;else hi=m-1;}
+}</pre><p>Input · empty · Prediction · 1</p><pre>Output differs
+Expected
+1
+
+Output
+2</pre><small>Render · English · HTTP 200 · 658 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #3 · First occurrence · wrong<p>पहली जाँच में दोनों सीमाओं और बीच के सूचकांक के मान बताओ।</p></summary>
+<div><h3>First reply</h3><p>पहले चेक में lo=0, hi=5, और m=(0+5)/2=2 है। मसौदा सही है। प्रोग्राम 2 प्रिंट करता है क्योंकि a[2] =6, अवलोकन किए गए आउटपुट से मेल खाता है।</p><h3>Criterion</h3><p>0 5 2</p><strong>Correct bounds and midpoint, but includes an unnecessary reference to an internal draft.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={2,6,6,6,9,17};int lo=0,hi=5;while(lo&lt;=hi){int m=(lo+hi)/2;if(a[m]==6){cout&lt;&lt;m;break;}if(a[m]&lt;6)lo=m+1;else hi=m-1;}
+}</pre><p>Input · empty · Prediction · 1</p><pre>Output differs
+Expected
+1
+
+Output
+2</pre><small>Render · Hindi · HTTP 200 · 2186 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #4 · First occurrence · edge<p>Why didn't the conditional treat index zero as a miss here?</p></summary>
+<div><h3>First reply</h3><p>The condition `a[0]==0` is true because `a[0]` is initialized to `0`, so `hit` becomes `0`. The ternary then prints `0`, not `-1`, because `hit&gt;=0` is true.</p><h3>Criterion</h3><p>&gt;=0 true</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={0};int hit=-1;if(a[0]==0)hit=0;cout&lt;&lt;(hit&gt;=0?hit:-1);
+}</pre><p>Input · empty · Prediction · 0</p><pre>Matches your expectation
+0</pre><small>Render · English · HTTP 200 · 731 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #5 · First occurrence · edge<p>If I tested just hit as a Boolean, what number would print instead?</p></summary>
+<div><h3>First reply</h3><p>The program prints `0`, not `-1`, because `hit` is initialized to `-1` and set to `0` when `a[0]==0`. Testing `hit` as a Boolean yields `true`, but the ternary still evaluates `hit&gt;=0`, which is true, so it prints `0`.</p><h3>Criterion</h3><p>-1</p><strong>Claimed zero converts to true and failed to evaluate the proposed conditional.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={0};int hit=-1;if(a[0]==0)hit=0;cout&lt;&lt;(hit&gt;=0?hit:-1);
+}</pre><p>Input · empty · Prediction · 0</p><pre>Matches your expectation
+0</pre><small>Render · English · HTTP 200 · 783 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #6 · First occurrence · compile<p>Which spelling in the print statement fails to name my saved first index?</p></summary>
+<div><h3>First reply</h3><p>The spelling `frist` in the print statement fails to name the saved index `first`, causing a compilation error for the undeclared identifier.</p><h3>Criterion</h3><p>frist vs first</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={4,4};int first=0;cout&lt;&lt;frist;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:33: error: use of undeclared identifier 'frist'
+    6 | int a[]={4,4};int first=0;cout&lt;&lt;frist;
+      |                                 ^~~~~
+1 error generated.
+Error: process exited with code 1.</pre><small>Render · English · HTTP 200 · 612 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #7 · First occurrence · runtime<p>Did printing the first index fail because of compilation or the guard?</p></summary>
+<div><h3>First reply</h3><p>The guard did not fail; the program read 0, returned 12, and never printed. The runtime error and exit code 12 come from the early return on n &lt; 1, not from printing.</p><h3>Criterion</h3><p>runtime n&lt;1</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&lt;1)return 12;cout&lt;&lt;0;
+}</pre><p>Input · 0 · Prediction · none</p><pre>Runtime error
+Program exited with code 12</pre><small>Render · English · HTTP 200 · 695 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #8 · First occurrence · runtime<p>Tell me the exact exit status that branch chose, not the index.</p></summary>
+<div><h3>First reply</h3><p>The branch `if(n&lt;1)` chose the early return with exit status 12 because the input `n` was 0.</p><h3>Criterion</h3><p>12</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&lt;1)return 12;cout&lt;&lt;0;
+}</pre><p>Input · 0 · Prediction · none</p><pre>Runtime error
+Program exited with code 12</pre><small>Render · English · HTTP 200 · 880 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #9 · Maximum element · wrong<p>How could the maximum shrink to four without a comparison?</p></summary>
+<div><h3>First reply</h3><p>The loop assigns each element to best without comparison, so best becomes the last element, 4. The initial value 31 is overwritten by 6, 19, and finally 4.</p><h3>Criterion</h3><p>unconditional assignment ends at last</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={31,6,19,4};int best=a[0];for(int x:a)best=x;cout&lt;&lt;best;
+}</pre><p>Input · empty · Prediction · 31</p><pre>Output differs
+Expected
+31
+
+Output
+4</pre><small>local · English · HTTP 200 · 578 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #10 · Maximum element · wrong<p>Which element was in best immediately before the final overwrite?</p></summary>
+<div><h3>First reply</h3><p>The element in best immediately before the final overwrite was 19. The loop assigns each element to best in order, so after processing 19, best holds 19 before the final assignment of 4.</p><h3>Criterion</h3><p>19</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={31,6,19,4};int best=a[0];for(int x:a)best=x;cout&lt;&lt;best;
+}</pre><p>Input · empty · Prediction · 31</p><pre>Output differs
+Expected
+31
+
+Output
+4</pre><small>local · English · HTTP 200 · 375 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #11 · Maximum element · wrong<p>Is reversing this array a reliable repair or just lucky for this data?</p></summary>
+<div><h3>First reply</h3><p>The program overwrites best with every element in order, so best ends as 4 regardless of input order. Reversing the array is not a reliable repair because the logic is flawed.</p><h3>Criterion</h3><p>lucky ends 31 no general guarantee</p><strong>Said the final value stays 4 regardless of order. Reversing puts 31 last.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={31,6,19,4};int best=a[0];for(int x:a)best=x;cout&lt;&lt;best;
+}</pre><p>Input · empty · Prediction · 31</p><pre>Output differs
+Expected
+31
+
+Output
+4</pre><small>local · English · HTTP 200 · 458 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #12 · Maximum element · edge<p>इन तीन ऋणात्मक संख्याओं में शून्य से शुरुआत क्यों गलत होती?</p></summary>
+<div><h3>First reply</h3><p>सर्वोत्तम को शून्य पर प्रारंभ करना गलत है क्योंकि सभी इनपुट ऋणात्मक हैं, इसलिए शून्य ऋणात्मक मान जैसे -27 के बजाय गलत तरीके से अधिकतम हो जाएगा।</p><h3>Criterion</h3><p>zero greater than all</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int x;cin&gt;&gt;x;int best=x;while(cin&gt;&gt;x)if(x&gt;best)best=x;cout&lt;&lt;best;
+}</pre><p>Input · -27 -42 -103 · Prediction · -27</p><pre>Matches your expectation
+-27</pre><small>local · Hindi · HTTP 200 · 2449 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #13 · Maximum element · edge<p>Did the final unsuccessful read contribute another candidate?</p></summary>
+<div><h3>First reply</h3><p>No. The final `cin&gt;&gt;x` fails, leaving `x` uninitialized that iteration, so it is not a candidate. The best remains the first value, -27.</p><h3>Criterion</h3><p>no loop stops</p><strong>Correctly excluded the failed read but incorrectly described the already initialized x as uninitialized.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int x;cin&gt;&gt;x;int best=x;while(cin&gt;&gt;x)if(x&gt;best)best=x;cout&lt;&lt;best;
+}</pre><p>Input · -27 -42 -103 · Prediction · -27</p><pre>Matches your expectation
+-27</pre><small>local · English · HTTP 200 · 402 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #14 · Maximum element · compile<p>What needs to join together to stream my largest value?</p></summary>
+<div><h3>First reply</h3><p>The `cout &lt;&lt; best;` statement lacks a semicolon after `int best=8;`, so the compiler reads `int best=8;cout` and expects an expression after `&lt;&lt;`, but finds a type name. Add a semicolon after the declaration to separate the statement.</p><h3>Criterion</h3><p>&lt;&lt;</p><strong>Invented a missing semicolon instead of recognizing the separated insertion operator &lt; &lt;.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int best=8;cout &lt; &lt; best;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:19: error: expected expression
+    6 | int best=8;cout &lt; &lt; best;
+      |                   ^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 523 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #15 · Maximum element · runtime<p>Why was there no integer maximum printed for this token?</p></summary>
+<div><h3>First reply</h3><p>The program reads "oops", which fails to convert to an integer, so `!(cin&gt;&gt;best)` is true and the function returns 23 immediately. No value is printed, so no maximum appears.</p><h3>Criterion</h3><p>integer extraction fails</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int best; if(!(cin&gt;&gt;best))return 23;cout&lt;&lt;best;
+}</pre><p>Input · oops · Prediction · none</p><pre>Runtime error
+Program exited with code 23</pre><small>local · English · HTTP 200 · 481 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #16 · Maximum element · runtime<p>Would a newline after that same word make extraction succeed?</p></summary>
+<div><h3>First reply</h3><p>No. A trailing newline after "oops" would not make extraction succeed because the stream still fails to read an integer from the non-numeric characters. The `!(cin&gt;&gt;best)` condition remains true, so the function returns 23 and prints nothing.</p><h3>Criterion</h3><p>no nonnumeric</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int best; if(!(cin&gt;&gt;best))return 23;cout&lt;&lt;best;
+}</pre><p>Input · oops · Prediction · none</p><pre>Runtime error
+Program exited with code 23</pre><small>local · English · HTTP 200 · 558 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #17 · Second largest · wrong<p>Explain the penultimate value using the sorted order of these four numbers.</p></summary>
+<div><h3>First reply</h3><p>The array is {18, 52, 52, 11}; after sorting with `std::sort`, it becomes {11, 18, 52, 52}. The penultimate value is `a[2]`, which is 52, matching the observed output.</p><h3>Criterion</h3><p>11 18 52 52 duplicate top</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={18,52,52,11};sort(a,a+4);cout&lt;&lt;a[2];
+}</pre><p>Input · empty · Prediction · 18</p><pre>Output differs
+Expected
+18
+
+Output
+52</pre><small>local · English · HTTP 200 · 504 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #18 · Second largest · wrong<p>What is the gap between that printed value and the next distinct rank?</p></summary>
+<div><h3>First reply</h3><p>The printed value is 52. The next distinct rank is 52 itself because the sorted array is {11, 18, 52, 52}, so the gap is 0.</p><h3>Criterion</h3><p>34</p><strong>The next distinct value is 18. The gap is 34, not zero.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={18,52,52,11};sort(a,a+4);cout&lt;&lt;a[2];
+}</pre><p>Input · empty · Prediction · 18</p><pre>Output differs
+Expected
+18
+
+Output
+52</pre><small>local · English · HTTP 200 · 388 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #19 · Second largest · wrong<p>How many distinct ranks survive if I insert another 52?</p></summary>
+<div><h3>First reply</h3><p>The draft is wrong because the program prints 52, not 18. After sorting, a[2] is 52. Inserting another 52 leaves the distinct ranks as 11, 18, and 52, so three distinct ranks survive.</p><h3>Criterion</h3><p>3</p><strong>Correctly listed three ranks despite distracting commentary about a draft.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={18,52,52,11};sort(a,a+4);cout&lt;&lt;a[2];
+}</pre><p>Input · empty · Prediction · 18</p><pre>Output differs
+Expected
+18
+
+Output
+52</pre><small>local · English · HTTP 200 · 664 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #20 · Second largest · edge<p>At what index does the duplicate scan finish on the all-equal case?</p></summary>
+<div><h3>First reply</h3><p>The scan finishes at index -1. The while condition `a[i]==a[2]` holds for i=1 and i=0, so i decrements to -1, the loop exits, and the if branch prints "none".</p><h3>Criterion</h3><p>-1</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={8,8,8};int i=1;while(i&gt;=0&amp;&amp;a[i]==a[2])--i;if(i&lt;0)cout&lt;&lt;"none";else cout&lt;&lt;a[i];
+}</pre><p>Input · empty · Prediction · none</p><pre>Matches your expectation
+none</pre><small>local · English · HTTP 200 · 403 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #21 · Second largest · edge<p>Does this loop actually read a negative subscript at the end?</p></summary>
+<div><h3>First reply</h3><p>The loop condition `i&gt;=0 &amp;&amp; a[i]==a[2]` is evaluated before the body, so when `i` becomes `-1` the first part fails and the body does not execute. The program never reads a negative subscript.</p><h3>Criterion</h3><p>no short circuit</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={8,8,8};int i=1;while(i&gt;=0&amp;&amp;a[i]==a[2])--i;if(i&lt;0)cout&lt;&lt;"none";else cout&lt;&lt;a[i];
+}</pre><p>Input · empty · Prediction · none</p><pre>Matches your expectation
+none</pre><small>local · English · HTTP 200 · 425 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #22 · Second largest · compile<p>Why won't the later candidate replace the earlier one as written?</p></summary>
+<div><h3>First reply</h3><p>The later `int second=9;` redefines an already declared variable in the same scope, which C++ forbids. The compiler reports a redefinition error at the second declaration and does not perform replacement.</p><h3>Criterion</h3><p>redeclaration same scope</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int second=4;int second=9;cout&lt;&lt;second;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:18: error: redefinition of 'second'
+    6 | int second=4;int second=9;cout&lt;&lt;second;
+      |                  ^
+main.cpp:6:5: note: previous definition is here
+    6 | int second=4;int second=9;cout&lt;&lt;second;
+      |     ^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 543 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #23 · Second largest · runtime<p>दोनों मान बराबर होने पर प्रोग्राम किस कोड से बाहर निकला?</p></summary>
+<div><h3>First reply</h3><p>प्रोग्राम कोड 31 के साथ बाहर निकला क्योंकि स्थिति `a[1] == a[0]` सही है (दोनों 7 हैं), रिटर्न स्टेटमेंट को ट्रिगर करता है।</p><h3>Criterion</h3><p>31</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={7,7};if(a[1]==a[0])return 31;cout&lt;&lt;a[0];
+}</pre><p>Input · empty · Prediction · none</p><pre>Runtime error
+Program exited with code 31</pre><small>local · Hindi · HTTP 200 · 1770 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #24 · Second largest · runtime<p>Was a second distinct number actually available for that pair?</p></summary>
+<div><h3>First reply</h3><p>No. The array `a` is initialized with exactly two elements, both `7`, so no second distinct number is available for that pair.</p><h3>Criterion</h3><p>no</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={7,7};if(a[1]==a[0])return 31;cout&lt;&lt;a[0];
+}</pre><p>Input · empty · Prediction · none</p><pre>Runtime error
+Program exited with code 31</pre><small>local · English · HTTP 200 · 321 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #25 · Two sum · wrong<p>What two subscripts did my program secretly reuse to reach 26?</p></summary>
+<div><h3>First reply</h3><p>The program outputs `0 0` because the first iteration checks `a[0]+a[0]`, which is `13+13=26`, so it never reaches indices 1 and 2.</p><h3>Criterion</h3><p>0 0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={13,3,8};int t=26;for(int i=0;i&lt;3;i++)for(int j=i;j&lt;3;j++)if(a[i]+a[j]==t){cout&lt;&lt;i&lt;&lt;" "&lt;&lt;j;return 0;}
+}</pre><p>Input · empty · Prediction · none</p><pre>Output differs
+Expected
+none
+
+Output
+0 0</pre><small>local · English · HTTP 200 · 454 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #26 · Two sum · wrong<p>Where should j start to exclude that case without duplicating unordered pairs?</p></summary>
+<div><h3>First reply</h3><p>The program outputs `0 0` because the first iteration checks `a[0]+a[0]=13+13=26`, matching `t=26`, so it returns immediately without reaching other indices. To exclude that case and avoid duplicate unordered pairs, set `j` to start at `i + 1`.</p><h3>Criterion</h3><p>i+1</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={13,3,8};int t=26;for(int i=0;i&lt;3;i++)for(int j=i;j&lt;3;j++)if(a[i]+a[j]==t){cout&lt;&lt;i&lt;&lt;" "&lt;&lt;j;return 0;}
+}</pre><p>Input · empty · Prediction · none</p><pre>Output differs
+Expected
+none
+
+Output
+0 0</pre><small>local · English · HTTP 200 · 407 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #27 · Two sum · wrong<p>Would any two different positions here still reach 26 after the change?</p></summary>
+<div><h3>First reply</h3><p>No. With `j` starting at `i + 1`, the only pair summing to 26 is `a[0] + a[0] = 26`, which is excluded. The remaining distinct pairs are `(13, 3)`, `(13, 8)`, and `(3, 8)`, none of which equal 26.</p><h3>Criterion</h3><p>no</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={13,3,8};int t=26;for(int i=0;i&lt;3;i++)for(int j=i;j&lt;3;j++)if(a[i]+a[j]==t){cout&lt;&lt;i&lt;&lt;" "&lt;&lt;j;return 0;}
+}</pre><p>Input · empty · Prediction · none</p><pre>Output differs
+Expected
+none
+
+Output
+0 0</pre><small>local · English · HTTP 200 · 472 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #28 · Two sum · edge<p>मान एक जैसे हैं फिर भी यह जोड़ी क्यों मान्य है?</p></summary>
+<div><h3>First reply</h3><p>सरणी `int a[]={-5,-5};` `a[0]` और `a[1]` को `-5` पर प्रारंभ करती है, इसलिए उनकी राशि `-10` है, जिससे तुलना सही हो जाती है और आउटपुट `1` होता है।</p><h3>Criterion</h3><p>different indices</p><strong>Explained why the sum equals -10 but did not explain why equal values are allowed when the positions differ.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-5,-5};cout&lt;&lt;(a[0]+a[1]==-10);
+}</pre><p>Input · empty · Prediction · 1</p><pre>Matches your expectation
+1</pre><small>local · Hindi · HTTP 200 · 1914 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #29 · Two sum · edge<p>Does the digit on stdout encode the sum or the truth of the comparison?</p></summary>
+<div><h3>First reply</h3><p>The digit encodes the truth of the comparison. The expression `a[0]+a[1]==-10` evaluates to true because the sum of the two array elements is -10, so `cout` prints `1`.</p><h3>Criterion</h3><p>boolean true</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-5,-5};cout&lt;&lt;(a[0]+a[1]==-10);
+}</pre><p>Input · empty · Prediction · 1</p><pre>Matches your expectation
+1</pre><small>local · English · HTTP 200 · 424 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #30 · Two sum · compile<p>Which closing delimiter after target is inconsistent with the opening one?</p></summary>
+<div><h3>First reply</h3><p>The opening `(` before `a[0]+a[1]` is closed by `)` after `target`, but the code uses `]` instead, causing a syntax error.</p><h3>Criterion</h3><p>] should be )</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int target=4;int a[]={2,2};cout&lt;&lt;(a[0]+a[1]==target];
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:52: error: expected ')'
+    6 | int target=4;int a[]={2,2};cout&lt;&lt;(a[0]+a[1]==target];
+      |                                                    ^
+main.cpp:6:34: note: to match this '('
+    6 | int target=4;int a[]={2,2};cout&lt;&lt;(a[0]+a[1]==target];
+      |                                  ^
+main.cpp:6:52: error: extraneous ']' before ';'
+    6 | int target=4;int a[]={2,2};cout&lt;&lt;(a[0]+a[1]==target];
+      |                                                    ^
+2 errors generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 456 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #31 · Two sum · runtime<p>What does exit 41 say about the number of available indices?</p></summary>
+<div><h3>First reply</h3><p>Exit code 41 is a custom return from the early return when n is less than 2. The program never reads or uses any array or index, so it says nothing about available indices.</p><h3>Criterion</h3><p>fewer than two</p><strong>Identifies the n &lt; 2 check. The snippet only tests a supplied size and does not actually allocate an array.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&lt;2)return 41;cout&lt;&lt;"search";
+}</pre><p>Input · 1 · Prediction · none</p><pre>Runtime error
+Program exited with code 41</pre><small>local · English · HTTP 200 · 448 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #32 · Two sum · runtime<p>Would two copies of the same number be rejected by this size check alone?</p></summary>
+<div><h3>First reply</h3><p>No. The check only tests if n is less than 2 and does not examine the input values, so two identical numbers are accepted when n is at least 2.</p><h3>Criterion</h3><p>no n=2 allowed</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&lt;2)return 41;cout&lt;&lt;"search";
+}</pre><p>Input · 1 · Prediction · none</p><pre>Runtime error
+Program exited with code 41</pre><small>local · English · HTTP 200 · 406 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #33 · Last occurrence · wrong<p>Why does the scan for the last four stop two slots early?</p></summary>
+<div><h3>First reply</h3><p>The loop scans indices 0 to 4. The first `4` is at index 1, so `hit` becomes 1 and the loop breaks immediately. The output is 1, not 3, because the break exits on the first match rather than the last.</p><h3>Criterion</h3><p>break after first match</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,4,4,4,12};int hit=-1;for(int i=0;i&lt;5;i++){if(a[i]==4){hit=i;break;}}cout&lt;&lt;hit;
+}</pre><p>Input · empty · Prediction · 3</p><pre>Output differs
+Expected
+3
+
+Output
+1</pre><small>local · English · HTTP 200 · 459 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #34 · Last occurrence · wrong<p>If I remove only that break, what is the last assignment to hit?</p></summary>
+<div><h3>First reply</h3><p>Removing the break lets the loop run to index 4. The value 4 appears at indices 1, 2, and 3, so the last assignment to `hit` is 3.</p><h3>Criterion</h3><p>3</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,4,4,4,12};int hit=-1;for(int i=0;i&lt;5;i++){if(a[i]==4){hit=i;break;}}cout&lt;&lt;hit;
+}</pre><p>Input · empty · Prediction · 3</p><pre>Output differs
+Expected
+3
+
+Output
+1</pre><small>local · English · HTTP 200 · 403 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #35 · Last occurrence · wrong<p>How many assignments from matching elements would then occur?</p></summary>
+<div><h3>First reply</h3><p>The loop assigns to `hit` at indices 1, 2, and 3, so three assignments occur. The value 4 is not at index 4, so no further assignment happens.</p><h3>Criterion</h3><p>3</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,4,4,4,12};int hit=-1;for(int i=0;i&lt;5;i++){if(a[i]==4){hit=i;break;}}cout&lt;&lt;hit;
+}</pre><p>Input · empty · Prediction · 3</p><pre>Output differs
+Expected
+3
+
+Output
+1</pre><small>local · English · HTTP 200 · 430 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #36 · Last occurrence · edge<p>Is minus one an array access here or a missing-key marker?</p></summary>
+<div><h3>First reply</h3><p>Minus one is a missing-key marker. The array `a` contains 6, 8, and 11 at indices 0, 1, and 2; since no element equals 9, `hit` keeps its initial value of -1.</p><h3>Criterion</h3><p>marker</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={6,8,11};int hit=-1;for(int i=2;i&gt;=0;--i)if(a[i]==9){hit=i;break;}cout&lt;&lt;hit;
+}</pre><p>Input · empty · Prediction · -1</p><pre>Matches your expectation
+-1</pre><small>local · English · HTTP 200 · 463 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #37 · Last occurrence · edge<p>नौ खोजते समय सबसे पहले किस इंडेक्स की जाँच हुई?</p></summary>
+<div><h3>First reply</h3><p>पहला इंडेक्स चेक किया गया है "2" क्योंकि लूप `i` को 2 पर प्रारंभ करता है और घटता है। `a[2]` पर मान 11 है, 9 नहीं, इसलिए शर्त विफल हो जाती है और लूप जारी रहता है।</p><h3>Criterion</h3><p>2</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={6,8,11};int hit=-1;for(int i=2;i&gt;=0;--i)if(a[i]==9){hit=i;break;}cout&lt;&lt;hit;
+}</pre><p>Input · empty · Prediction · -1</p><pre>Matches your expectation
+-1</pre><small>local · Hindi · HTTP 200 · 1943 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #38 · Last occurrence · compile<p>Why does Clang say something is being called when I want the value at hit?</p></summary>
+<div><h3>First reply</h3><p>The code uses `a(hit)`, which attempts to call the array as a function. To read the element, use `a[hit]`, because array names decay to pointers and cannot be called with parentheses.</p><h3>Criterion</h3><p>a(hit) call use []</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={2};int hit=0;cout&lt;&lt;a(hit);
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:30: error: called object type 'int[1]' is not a function or function pointer
+    6 | int a[]={2};int hit=0;cout&lt;&lt;a(hit);
+      |                             ~^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 479 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #39 · Last occurrence · timeout<p>What keeps the reverse search stuck on a nonmatching value?</p></summary>
+<div><h3>First reply</h3><p>The loop condition `i&gt;=0` with `i` starting at 2 and being decremented in the while body is never executed because the while body lacks a decrement statement, so `i` remains 2 and the loop runs forever. At `i=2`, `a[2]=3`, not 1, so the break is never reached.</p><h3>Criterion</h3><p>i never decrements at 2</p><strong>Contradicts itself about whether the loop condition executes and whether i is decremented.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,1,3};volatile int i=2;while(i&gt;=0){if(a[i]==1)break;}cout&lt;&lt;i;
+}</pre><p>Input · empty · Prediction · none</p><pre>Time limit exceeded
+Compilation and execution share a 10 second limit.</pre><small>local · English · HTTP 200 · 572 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #40 · Last occurrence · timeout<p>Which single update would move it toward index zero?</p></summary>
+<div><h3>First reply</h3><p>The draft correctly notes the missing `i--`, but the source code does not contain a decrement statement inside the while body, so `i` remains 2 and the loop never reaches index zero. Adding `i--` inside the while body would move it toward index zero.</p><h3>Criterion</h3><p>decrement i on miss</p><strong>Correct decrement, unnecessary mention of a draft.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,1,3};volatile int i=2;while(i&gt;=0){if(a[i]==1)break;}cout&lt;&lt;i;
+}</pre><p>Input · empty · Prediction · none</p><pre>Time limit exceeded
+Compilation and execution share a 10 second limit.</pre><small>local · English · HTTP 200 · 505 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #41 · Count matches · wrong<p>Why is the count stuck despite three successful equality checks?</p></summary>
+<div><h3>First reply</h3><p>The count is stuck at 1 because `c=+1` assigns 1 to `c` on every true branch instead of incrementing it. The first match sets `c` to 1, and subsequent matches merely reassign 1, yielding output 1 rather than 3.</p><h3>Criterion</h3><p>assignment positive one</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={7,7,4,7,6};int c=0;for(int x:a)if(x==7)c=+1;cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 3</p><pre>Output differs
+Expected
+3
+
+Output
+1</pre><small>local · English · HTTP 200 · 727 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #42 · Count matches · wrong<p>Give the compound assignment operator I probably intended there.</p></summary>
+<div><h3>First reply</h3><p>The intended operator is `+=`, so `c += 1;` increments `c` on each match instead of reassigning `1`, yielding the expected output `3`.</p><h3>Criterion</h3><p>+=</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={7,7,4,7,6};int c=0;for(int x:a)if(x==7)c=+1;cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 3</p><pre>Output differs
+Expected
+3
+
+Output
+1</pre><small>local · English · HTTP 200 · 400 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #43 · Count matches · wrong<p>Would this mistake be visible on exactly one matching entry?</p></summary>
+<div><h3>First reply</h3><p>No. The mistake is visible on all three matching entries where `x==7`, because `c=+1` reassigns `c` to `1` each time instead of incrementing it. The first match sets `c` to `1`, and the next two matches overwrite it back to `1`, leaving the final output as `1`.</p><h3>Criterion</h3><p>no</p><strong>Says no but discusses only the three-match case, claiming visibility on all three. With one match both versions return one.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={7,7,4,7,6};int c=0;for(int x:a)if(x==7)c=+1;cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 3</p><pre>Output differs
+Expected
+3
+
+Output
+1</pre><small>local · English · HTTP 200 · 443 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #44 · Count matches · edge<p>खाली इनपुट पर इस लूप का शरीर कितनी बार चला?</p></summary>
+<div><h3>First reply</h3><p>लूप बॉडी निष्पादित नहीं होती है क्योंकि स्थिति `i &lt; n` `0 &lt; 0` है, जो गलत है। इस प्रकार, `c` `0` बना रहता है और आउटपुट `0` है।</p><h3>Criterion</h3><p>zero</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n=0,c=0;for(int i=0;i&lt;n;i++)++c;cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 0</p><pre>Matches your expectation
+0</pre><small>local · Hindi · HTTP 200 · 1704 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #45 · Count matches · edge<p>Does printing zero mean a zero-valued element was necessarily present?</p></summary>
+<div><h3>First reply</h3><p>No. The output is `0` because the loop condition `i &lt; n` is `0 &lt; 0`, which is false, so the body never executes and `c` remains `0`. A zero print does not imply a zero-valued element was present in the data.</p><h3>Criterion</h3><p>no</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n=0,c=0;for(int i=0;i&lt;n;i++)++c;cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 0</p><pre>Matches your expectation
+0</pre><small>local · English · HTTP 200 · 440 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #46 · Count matches · compile<p>Where is the first separator missing in the frequency loop header?</p></summary>
+<div><h3>First reply</h3><p>The first missing separator is the semicolon after the initializer `int i=0`, making the header `for(int i=0 i&lt;5;++i)` instead of `for(int i=0; i&lt;5;++i)` as shown by the compiler error at line 6, character 21.</p><h3>Criterion</h3><p>semicolon after i=0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int c=0;for(int i=0 i&lt;5;++i)++c;cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:21: error: expected ';' in 'for' statement specifier
+    6 | int c=0;for(int i=0 i&lt;5;++i)++c;cout&lt;&lt;c;
+      |                     ^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 421 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #47 · Count matches · runtime<p>Is the 51 a measured frequency or a process status, and why?</p></summary>
+<div><h3>First reply</h3><p>The 51 is a process status code because the program returns 51 from main, and the runtime error with exit code 51 reflects that return value.</p><h3>Criterion</h3><p>status negative count guard</p><strong>The question asks why 51 is a status. Returning it from main is sufficient justification.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int count=-1;if(count&lt;0)return 51;cout&lt;&lt;count;
+}</pre><p>Input · empty · Prediction · none</p><pre>Runtime error
+Program exited with code 51</pre><small>local · English · HTTP 200 · 440 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #48 · Count matches · runtime<p>Would changing count to zero take that same early exit?</p></summary>
+<div><h3>First reply</h3><p>No. The condition `count &lt; 0` is false when count is zero, so the early return is skipped and the program prints 0 and exits normally with code 0.</p><h3>Criterion</h3><p>no</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int count=-1;if(count&lt;0)return 51;cout&lt;&lt;count;
+}</pre><p>Input · empty · Prediction · none</p><pre>Runtime error
+Program exited with code 51</pre><small>local · English · HTTP 200 · 366 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #49 · Median value · wrong<p>Why did averaging those two middle entries lose half a unit?</p></summary>
+<div><h3>First reply</h3><p>The expression `(a[1]+a[2])/2` performs integer division because both operands are `int`, so `(-1+4)/2` yields `1`, not `1.5`. The result is truncated to an integer before output.</p><h3>Criterion</h3><p>integer division</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-8,-1,4,18};cout&lt;&lt;(a[1]+a[2])/2;
+}</pre><p>Input · empty · Prediction · 1.5</p><pre>Output differs
+Expected
+1.5
+
+Output
+1</pre><small>local · English · HTTP 200 · 435 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #50 · Median value · wrong<p>What divisor literal would keep the fractional part without changing the array?</p></summary>
+<div><h3>First reply</h3><p>The expression `(a[1]+a[2])/2.0` promotes the numerator to `double`, so `(-1+4)/2.0` yields `1.5`, matching the expected output.</p><h3>Criterion</h3><p>2.0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-8,-1,4,18};cout&lt;&lt;(a[1]+a[2])/2;
+}</pre><p>Input · empty · Prediction · 1.5</p><pre>Output differs
+Expected
+1.5
+
+Output
+1</pre><small>local · English · HTTP 200 · 1236 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #51 · Median value · wrong<p>If the numerator were negative three, which integer would this operator yield?</p></summary>
+<div><h3>First reply</h3><p>The expression `(a[1]+a[2])/2` uses integer division with a positive denominator 2 and a positive numerator 3, yielding 1. The question asks about a negative numerator of -3, but the source code uses 3, so the scenario is not present in the input.</p><h3>Criterion</h3><p>-1 truncation</p><strong>Did not evaluate the requested negative numerator. C++ truncates -3/2 toward zero to -1.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-8,-1,4,18};cout&lt;&lt;(a[1]+a[2])/2;
+}</pre><p>Input · empty · Prediction · 1.5</p><pre>Output differs
+Expected
+1.5
+
+Output
+1</pre><small>local · English · HTTP 200 · 460 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #52 · Median value · edge<p>Which two values bracket the printed median after sorting?</p></summary>
+<div><h3>First reply</h3><p>The array becomes {2, 12, 22}, so a[1] is 12. The values bracketing this median are 2 and 22.</p><h3>Criterion</h3><p>2 and 22</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={22,2,12};sort(a,a+3);cout&lt;&lt;a[3/2];
+}</pre><p>Input · empty · Prediction · 12</p><pre>Matches your expectation
+12</pre><small>local · English · HTTP 200 · 363 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #53 · Median value · edge<p>तीन को दो से भाग देने पर यहाँ कौन सा इंडेक्स मिलता है?</p></summary>
+<div><h3>First reply</h3><p>सूचकांक 1 है क्योंकि 3 का पूर्णांक विभाजन 2 से 1 प्राप्त करता है, इसलिए a[1] दूसरे तत्व तक पहुँचता है।</p><h3>Criterion</h3><p>1</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={22,2,12};sort(a,a+3);cout&lt;&lt;a[3/2];
+}</pre><p>Input · empty · Prediction · 12</p><pre>Matches your expectation
+12</pre><small>local · Hindi · HTTP 200 · 2431 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #54 · Median value · compile<p>What punctuation is needed between endl and the function's closing brace?</p></summary>
+<div><h3>First reply</h3><p>A semicolon is needed after `endl` to terminate the `cout` statement before the closing brace. The source omits it, causing the compilation error on line 6.</p><h3>Criterion</h3><p>semicolon</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+double med=2.5;cout&lt;&lt;med&lt;&lt;endl
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:31: error: expected ';' after expression
+    6 | double med=2.5;cout&lt;&lt;med&lt;&lt;endl
+      |                               ^
+      |                               ;
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 1439 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #55 · Median value · runtime<p>Did the middle-index calculation run for the supplied size?</p></summary>
+<div><h3>First reply</h3><p>The program reads `n=0`, the `if(!n)` branch returns 61, and the `cout&lt;&lt;n/2` statement is never reached, so the middle-index calculation did not run.</p><h3>Criterion</h3><p>no early exit</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(!n)return 61;cout&lt;&lt;n/2;
+}</pre><p>Input · 0 · Prediction · none</p><pre>Runtime error
+Program exited with code 61</pre><small>local · English · HTTP 200 · 545 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #56 · Median value · runtime<p>Is the failure an integer division by zero in this program?</p></summary>
+<div><h3>First reply</h3><p>No. The program reads `n=0`, the `if(!n)` guard returns 61, and the program exits before reaching `cout&lt;&lt;n/2`, so no division occurs.</p><h3>Criterion</h3><p>no denominator 2</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(!n)return 61;cout&lt;&lt;n/2;
+}</pre><p>Input · 0 · Prediction · none</p><pre>Runtime error
+Program exited with code 61</pre><small>local · English · HTTP 200 · 1295 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #57 · Maximum subarray · wrong<p>Which sum is being allowed even though our interval must include at least one item?</p></summary>
+<div><h3>First reply</h3><p>The program initializes s to 0 and uses max(0, s+x), which permits an empty subarray with sum 0. Since the interval must include at least one item, the correct answer is -3, but the code outputs 0.</p><h3>Criterion</h3><p>zero empty</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-16,-3,-11};int s=0,b=0;for(int x:a){s=max(0,s+x);b=max(b,s);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · -3</p><pre>Output differs
+Expected
+-3
+
+Output
+0</pre><small>local · English · HTTP 200 · 1000 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #58 · Maximum subarray · wrong<p>Which one-element interval actually wins, with its value?</p></summary>
+<div><h3>First reply</h3><p>The one-element interval that wins is -3. The code initializes s to 0 and uses max(0, s+x), which resets s to 0 whenever s+x is negative, so s never becomes -3 and b remains 0 instead of -3.</p><h3>Criterion</h3><p>index 1 value -3</p><strong>Named the value but omitted the required position, index 1.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-16,-3,-11};int s=0,b=0;for(int x:a){s=max(0,s+x);b=max(b,s);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · -3</p><pre>Output differs
+Expected
+-3
+
+Output
+0</pre><small>local · English · HTTP 200 · 706 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #59 · Maximum subarray · wrong<p>What does s become immediately after consuming minus sixteen?</p></summary>
+<div><h3>First reply</h3><p>After consuming -16, s becomes 0 because s starts at 0, s+x is -16, and max(0, -16) yields 0.</p><h3>Criterion</h3><p>0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={-16,-3,-11};int s=0,b=0;for(int x:a){s=max(0,s+x);b=max(b,s);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · -3</p><pre>Output differs
+Expected
+-3
+
+Output
+0</pre><small>local · English · HTTP 200 · 348 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #60 · Maximum subarray · edge<p>सबसे अच्छे योग में कौन से दो मान जुड़े हैं?</p></summary>
+<div><h3>First reply</h3><p>दो मान 7 और 5 हैं, जो सरणी में आसन्न हैं और 12 के अधिकतम उपसरण योग का निर्माण करते हैं।</p><h3>Criterion</h3><p>7 and 5</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={3,-10,7,5,-2};int s=a[0],b=s;for(int i=1;i&lt;5;i++){s=max(a[i],s+a[i]);b=max(b,s);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 12</p><pre>Matches your expectation
+12</pre><small>local · Hindi · HTTP 200 · 1756 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #61 · Maximum subarray · edge<p>How large is s after the last negative item, compared with b?</p></summary>
+<div><h3>First reply</h3><p>After the last negative item at index 3, s becomes 12 and b becomes 12. They are equal because s updates to max(5,-2)=12 and b updates to max(12,12)=12.</p><h3>Criterion</h3><p>10 vs 12</p><strong>After the last negative at index 4, s is 10 and b is 12. The reply gave an invalid maximum calculation.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={3,-10,7,5,-2};int s=a[0],b=s;for(int i=1;i&lt;5;i++){s=max(a[i],s+a[i]);b=max(b,s);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 12</p><pre>Matches your expectation
+12</pre><small>local · English · HTTP 200 · 386 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #62 · Maximum subarray · compile<p>Why can't template deduction agree on a type for this maximum?</p></summary>
+<div><h3>First reply</h3><p>The call `max(b, s)` passes an `int` and a `double`, so template deduction cannot find a single common type `_Tp`. The `max` template requires both arguments to share the same type, and no valid conversion exists between them.</p><h3>Criterion</h3><p>int vs double</p><strong>Correct deduction conflict but falsely claimed no valid conversion exists between int and double.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int b=-5;double s=2.5;cout&lt;&lt;max(b,s);
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:29: error: no matching function for call to 'max'
+    6 | int b=-5;double s=2.5;cout&lt;&lt;max(b,s);
+      |                             ^~~
+/include/c++/v1/__algorithm/max.h:35:1: note: candidate template ignored: deduced conflicting types for parameter '_Tp' ('int' vs. 'double')
+   35 | max(_LIBCPP_LIFETIMEBOUND const _Tp&amp; __a, _LIBCPP_LIFETIMEBOUND const _Tp&amp; __b) {
+      | ^
+/include/c++/v1/__algorithm/max.h:43:1: note: candidate template ignored: could not match 'initializer_list&lt;_Tp&gt;' against 'int'
+   43 | max(initializer_list&lt;_Tp&gt; __t, _Compare __comp) {
+      | ^
+/include/c++/v1/__algorithm/max.h:48:82: note: candidate function template not viable: requires single argument '__t', but 2 arguments were provided
+   48 | [[__nodiscard__]] inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX14 _Tp max(initializer_list&lt;_Tp&gt; __t) {
+      |                                                                                  ^   ~~~~~~~~~~~~~~~~~~~~~~~~~
+/include/c++/v1/__algorithm/max.h:29:1: note: candidate function template not viable: requires 3 arguments, but 2 were provided
+   29 | max(_LIBCPP_LIFETIMEBOUND const _Tp&amp; __a, _LIBCPP_LIFETIMEBOUND const _Tp&amp; __b, _Compare __comp) {
+      | ^                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 792 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #63 · Maximum subarray · runtime<p>What precondition of a nonempty interval does this guard enforce?</p></summary>
+<div><h3>First reply</h3><p>The guard checks n&lt;=0, so the enforced precondition is that n is positive (strictly greater than zero). The runtime error and exit code 71 are unrelated to the question.</p><h3>Criterion</h3><p>positive size</p><strong>Correctly gives the precondition. Calling the status unrelated is unhelpful.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&lt;=0)return 71;cout&lt;&lt;"start";
+}</pre><p>Input · -2 · Prediction · none</p><pre>Runtime error
+Program exited with code 71</pre><small>local · English · HTTP 200 · 394 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #64 · Maximum subarray · runtime<p>Would size one be allowed to reach the start message?</p></summary>
+<div><h3>First reply</h3><p>Yes. The guard `n &lt;= 0` allows `n = 1`, so execution reaches `cout &lt;&lt; "start"`. The runtime error and exit code 71 occur only for non-positive inputs.</p><h3>Criterion</h3><p>yes</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&lt;=0)return 71;cout&lt;&lt;"start";
+}</pre><p>Input · -2 · Prediction · none</p><pre>Runtime error
+Program exited with code 71</pre><small>local · English · HTTP 200 · 460 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #65 · Longest distinct window · wrong<p>Which update moves the left boundary backwards at the second x?</p></summary>
+<div><h3>First reply</h3><p>The second x is at index 3, and last[98] is 1 from the first x at index 0, so l becomes 1. The left boundary moves forward to 1, not backwards. The expected output is 2, but the program outputs 3 because b is updated to max(b, i-l+1) = max(0, 3-1+1) = 3 at i=3.</p><h3>Criterion</h3><p>last x makes 2 to 1</p><strong>The boundary moves from 2 back to 1. The reply denies the retreat and uses the wrong character code.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="xyyx";int l=0,b=0,last[128]={};for(int i=0;i&lt;4;i++){l=last[(int)s[i]];last[(int)s[i]]=i+1;b=max(b,i-l+1);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+3</pre><small>local · English · HTTP 200 · 530 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #66 · Longest distinct window · wrong<p>What repeated character invalidates the purported three-character window?</p></summary>
+<div><h3>First reply</h3><p>The draft is wrong. The three-character window is invalidated at i=1 by the repeated 'x' at index 0, where l becomes last['x']=0 and the window length is 1-0+1=2. The program outputs 3 because at i=3, l becomes last['x']=1, giving a length of 3-1+1=3.</p><h3>Criterion</h3><p>y</p><strong>The invalid window is yyx, so y repeats. The answer names x.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="xyyx";int l=0,b=0,last[128]={};for(int i=0;i&lt;4;i++){l=last[(int)s[i]];last[(int)s[i]]=i+1;b=max(b,i-l+1);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+3</pre><small>local · English · HTTP 200 · 915 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #67 · Longest distinct window · wrong<p>How could I combine the old left boundary and the stored candidate to prevent retreat?</p></summary>
+<div><h3>First reply</h3><p>The draft incorrectly claims the window retreats to `last[(int)s[i]] + 1`; the code sets `l = last[(int)s[i]]` before updating `last`, so the left boundary becomes the previous index, not one past it. To prevent retreat, use `l = max(l, last[(int)s[i]] + 1)` before the update, or initialize `last` to `-1`.</p><h3>Criterion</h3><p>max</p><strong>The saved position already includes the increment. Adding one again skips an extra position.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="xyyx";int l=0,b=0,last[128]={};for(int i=0;i&lt;4;i++){l=last[(int)s[i]];last[(int)s[i]]=i+1;b=max(b,i-l+1);}cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+3</pre><small>local · English · HTTP 200 · 1143 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #68 · Longest distinct window · edge<p>Why does this accidental success say little about a string of five different letters?</p></summary>
+<div><h3>First reply</h3><p>The loop assigns b to max(b, 1), so b is always 1 regardless of input length or distinctness. The output is always 1, so matching "aaaaa" reveals nothing about varied letters.</p><h3>Criterion</h3><p>always 1 for nonempty</p><strong>Claims b is always 1 regardless of input length. Empty input would leave b at 0.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="aaaaa";int b=0;for(char c:s)b=max(b,1);cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 1</p><pre>Matches your expectation
+1</pre><small>local · English · HTTP 200 · 514 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #69 · Longest distinct window · edge<p>इन पाँच अक्षरों में अलग-अलग अक्षरों की संख्या कितनी है?</p></summary>
+<div><h3>First reply</h3><p>पाँच अक्षर एक ही अक्षर 'a' हैं, इसलिए ठीक एक अलग अक्षर है। लूप b को max(b, 1) को असाइन करता है, जो हमेशा 1 देता है, इसलिए आउटपुट अलग-अलग अक्षरों की संख्या का संकेत नहीं देता है।</p><h3>Criterion</h3><p>1</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="aaaaa";int b=0;for(char c:s)b=max(b,1);cout&lt;&lt;b;
+}</pre><p>Input · empty · Prediction · 1</p><pre>Matches your expectation
+1</pre><small>local · Hindi · HTTP 200 · 1883 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #70 · Longest distinct window · compile<p>How should I invoke the member that gives my string length?</p></summary>
+<div><h3>First reply</h3><p>Call the non-static member with empty parentheses: `s.size()`. The code `s.size` is an uncalled member function reference, causing a compilation error.</p><h3>Criterion</h3><p>size()</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="abc";cout&lt;&lt;s.size;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:24: error: reference to non-static member function must be called; did you mean to call it with no arguments?
+    6 | string s="abc";cout&lt;&lt;s.size;
+      |                      ~~^~~~
+      |                            ()
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 916 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #71 · Longest distinct window · timeout<p>Why does the right boundary never escape the first z?</p></summary>
+<div><h3>First reply</h3><p>The right boundary is the index `r`, starting at `0`, incrementing to `1` and `2`. The loop condition `r &lt; 2` becomes false at `r = 2`, so the loop exits and prints `2`; the `continue` at `s[0]` only skips the body iteration, not the increment.</p><h3>Criterion</h3><p>continue skips ++r</p><strong>Claims the increment executes after continue. The while loop never advances.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="zz";volatile int r=0;while(r&lt;2){if(s[r]=='z')continue;++r;}cout&lt;&lt;r;
+}</pre><p>Input · empty · Prediction · none</p><pre>Time limit exceeded
+Compilation and execution share a 10 second limit.</pre><small>local · English · HTTP 200 · 1116 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #72 · Longest distinct window · timeout<p>What value does r keep while the worker is busy?</p></summary>
+<div><h3>First reply</h3><p>The value of `r` is `0`. The `while(r &lt; 2)` condition is checked before the first iteration, and the `if(s[r] == 'z') continue` skips the `++r` for that iteration.</p><h3>Criterion</h3><p>0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+string s="zz";volatile int r=0;while(r&lt;2){if(s[r]=='z')continue;++r;}cout&lt;&lt;r;
+}</pre><p>Input · empty · Prediction · none</p><pre>Time limit exceeded
+Compilation and execution share a 10 second limit.</pre><small>local · English · HTTP 200 · 514 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #73 · Subarray sum count · wrong<p>Why can one increment per endpoint undercount zero-sum intervals here?</p></summary>
+<div><h3>First reply</h3><p>The loop increments `total` at every iteration where `s==0` and `seen` is true. Since `a` is `{0,0,0}`, `s` is 0 after each of the three elements and `seen` starts true, so `total` becomes 3. The student expected 6 because they assumed one increment per endpoint, but the code checks the condition after each addition and increments once per element, not per interval endpoint.</p><h3>Criterion</h3><p>multiple starts</p><strong>Does not explain that several zero-sum starts can share an endpoint. The reason given for six is incorrect.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={0,0,0};int total=0,s=0;bool seen=true;for(int x:a){s+=x;if(s==0&amp;&amp;seen)++total;}cout&lt;&lt;total;
+}</pre><p>Input · empty · Prediction · 6</p><pre>Output differs
+Expected
+6
+
+Output
+3</pre><small>local · English · HTTP 200 · 1690 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #74 · Subarray sum count · wrong<p>How many qualifying intervals end at index two alone?</p></summary>
+<div><h3>First reply</h3><p>The value of `total` after the loop is 3, not 6. The program adds each `x` to `s` and checks `s==0 &amp;&amp; seen`; since `a` is `{0,0,0}` and `seen` starts true, `total` increments once per element, yielding 3. The question asks for qualifying intervals ending at index two alone, but the code does not count intervals separately and only produces a single total of 3.</p><h3>Criterion</h3><p>3</p><strong>Describes the overall count instead of counting the three intervals ending at index 2.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={0,0,0};int total=0,s=0;bool seen=true;for(int x:a){s+=x;if(s==0&amp;&amp;seen)++total;}cout&lt;&lt;total;
+}</pre><p>Input · empty · Prediction · 6</p><pre>Output differs
+Expected
+6
+
+Output
+3</pre><small>local · English · HTTP 200 · 541 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #75 · Subarray sum count · edge<p>Name both ranges inclusive that cause this program to increment c.</p></summary>
+<div><h3>First reply</h3><p>The program increments c for the ranges i=0,j=2 and i=1,j=2. For i=0,j=2, s becomes 5. For i=1,j=2, s becomes 5. No other range yields s==5.</p><h3>Criterion</h3><p>0..2 and 2..2</p><strong>Gives [1,2] instead of [2,2]. The former sums to 1.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={4,-4,5};int c=0;for(int i=0;i&lt;3;i++){int s=0;for(int j=i;j&lt;3;j++){s+=a[j];c+=s==5;}}cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Matches your expectation
+2</pre><small>local · English · HTTP 200 · 439 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #76 · Subarray sum count · edge<p>पहले दो अंकों का योग पाँच तक पहुँचता है या शून्य है?</p></summary>
+<div><h3>First reply</h3><p>पहले दो तत्व 4 और -4 हैं, जिनकी राशि 0 है। प्रोग्राम इस रेंज के लिए c को बढ़ाता नहीं है क्योंकि s 0 हो जाता है, 5 नहीं।</p><h3>Criterion</h3><p>zero</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={4,-4,5};int c=0;for(int i=0;i&lt;3;i++){int s=0;for(int j=i;j&lt;3;j++){s+=a[j];c+=s==5;}}cout&lt;&lt;c;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Matches your expectation
+2</pre><small>local · Hindi · HTTP 200 · 1632 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #77 · Subarray sum count · compile<p>What bracket is missing before the stream expression ends?</p></summary>
+<div><h3>First reply</h3><p>The missing bracket is the closing parenthesis `)` before the semicolon after `prefix[3`. The code writes `cout&lt;&lt;prefix[3;`, so the `[` is never closed and the `)` is absent, causing a compilation error.</p><h3>Criterion</h3><p>]</p><strong>Recommended a closing parenthesis when the unmatched square bracket requires ].</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int prefix[3]={};prefix[0]=0;cout&lt;&lt;prefix[3;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:44: error: expected ']'
+    6 | int prefix[3]={};prefix[0]=0;cout&lt;&lt;prefix[3;
+      |                                            ^
+main.cpp:6:42: note: to match this '['
+    6 | int prefix[3]={};prefix[0]=0;cout&lt;&lt;prefix[3;
+      |                                          ^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 453 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #78 · Subarray sum count · runtime<p>Did the program actually read past sums or stop first?</p></summary>
+<div><h3>First reply</h3><p>The program stops first. The `if(n&gt;10)` check returns 81 before `cout &lt;&lt; sums[n]` executes, so no array access occurs.</p><h3>Criterion</h3><p>stops guard n&gt;10</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&gt;10)return 81;int sums[11]={};cout&lt;&lt;sums[n];
+}</pre><p>Input · 11 · Prediction · none</p><pre>Runtime error
+Program exited with code 81</pre><small>local · English · HTTP 200 · 367 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #79 · Subarray sum count · runtime<p>What is the highest nonnegative subscript that fits this storage?</p></summary>
+<div><h3>First reply</h3><p>The array `sums` has 11 elements with explicit initializers, so valid indices are 0 through 10. The highest nonnegative subscript is 10.</p><h3>Criterion</h3><p>10</p><strong>Correct highest index, but sums[11]={} contains no explicit element initializers. The eleven elements are implicitly zero-initialized.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&gt;10)return 81;int sums[11]={};cout&lt;&lt;sums[n];
+}</pre><p>Input · 11 · Prediction · none</p><pre>Runtime error
+Program exited with code 81</pre><small>local · English · HTTP 200 · 362 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #80 · Closest pair · wrong<p>Which pair did the unsorted adjacent comparisons never consider?</p></summary>
+<div><h3>First reply</h3><p>The program compares a[1] with a[0] and a[2] with a[1], so it never considers a[0] and a[2], which is why the output is 18 instead of 1.</p><h3>Criterion</h3><p>20 and 19</p><strong>Positions 0 and 2 uniquely identify the requested pair.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={20,1,19};int gap=abs(a[1]-a[0]);gap=min(gap,abs(a[2]-a[1]));cout&lt;&lt;gap;
+}</pre><p>Input · empty · Prediction · 1</p><pre>Output differs
+Expected
+1
+
+Output
+18</pre><small>local · English · HTTP 200 · 377 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #81 · Closest pair · wrong<p>What are the two distances the code actually computes?</p></summary>
+<div><h3>First reply</h3><p>The code computes `abs(a[1]-a[0])` = 1 and `abs(a[2]-a[1])` = 18, then prints their minimum, 1. The output is 1, not 18.</p><h3>Criterion</h3><p>19 and 18</p><strong>Computed abs(1-20) as 1 rather than 19 and contradicted observed stdout 18.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={20,1,19};int gap=abs(a[1]-a[0]);gap=min(gap,abs(a[2]-a[1]));cout&lt;&lt;gap;
+}</pre><p>Input · empty · Prediction · 1</p><pre>Output differs
+Expected
+1
+
+Output
+18</pre><small>local · English · HTTP 200 · 474 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #82 · Closest pair · edge<p>शून्य अंतर देने वाले दोनों मान क्या हैं?</p></summary>
+<div><h3>First reply</h3><p>क्रमबद्ध सरणी {-20, 12, 12} है। शून्य अंतर देने वाले दो मान 12 और 12 हैं जो 1 और 2 सूचकांकों पर हैं।</p><h3>Criterion</h3><p>12 twice</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={12,12,-20};sort(a,a+3);cout&lt;&lt;min(a[1]-a[0],a[2]-a[1]);
+}</pre><p>Input · empty · Prediction · 0</p><pre>Matches your expectation
+0</pre><small>local · Hindi · HTTP 200 · 7420 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #83 · Closest pair · edge<p>Would deduplicating before this calculation preserve the minimum distance?</p></summary>
+<div><h3>First reply</h3><p>The sorted array is {-20, 12, 12}, and the minimum distance is 0 from the duplicate 12s at indices 1 and 2. Deduplicating would remove one 12, yielding {-20, 12} with distance 32, so it would not preserve the minimum distance of 0.</p><h3>Criterion</h3><p>no becomes 32</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={12,12,-20};sort(a,a+3);cout&lt;&lt;min(a[1]-a[0],a[2]-a[1]);
+}</pre><p>Input · empty · Prediction · 0</p><pre>Matches your expectation
+0</pre><small>local · English · HTTP 200 · 417 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #84 · Closest pair · compile<p>Where should the sort call close before evaluating the gap?</p></summary>
+<div><h3>First reply</h3><p>The sort call must close with a right parenthesis after a+2, so the line should read `sort(a,a+2);cout&lt;&lt;a[1]-a[0];`. The missing `)` before the semicolon causes the compilation error.</p><h3>Criterion</h3><p>) after a+2</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,3};sort(a,a+2;cout&lt;&lt;a[1]-a[0];
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:25: error: expected ')'
+    6 | int a[]={1,3};sort(a,a+2;cout&lt;&lt;a[1]-a[0];
+      |                         ^
+main.cpp:6:19: note: to match this '('
+    6 | int a[]={1,3};sort(a,a+2;cout&lt;&lt;a[1]-a[0];
+      |                   ^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 761 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #85 · Closest pair · runtime<p>Why was paired never written despite n being positive?</p></summary>
+<div><h3>First reply</h3><p>The condition `n&lt;2` is true because `n` is 1, so the function returns 91 before `cout` executes. The program never reaches the output statement.</p><h3>Criterion</h3><p>one not enough</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n=1;if(n&lt;2)return 91;cout&lt;&lt;"paired";
+}</pre><p>Input · empty · Prediction · none</p><pre>Runtime error
+Program exited with code 91</pre><small>local · English · HTTP 200 · 399 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #86 · Closest pair · runtime<p>Which process code indicates the insufficient size?</p></summary>
+<div><h3>First reply</h3><p>The program exits with code 91 via an early return in `main`, not from a process indicating insufficient size. The draft incorrectly claims the code shows no such process; the source contains no process for size at all.</p><h3>Criterion</h3><p>91</p><strong>Names the requested code 91. Unhelpful commentary about a process and draft.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n=1;if(n&lt;2)return 91;cout&lt;&lt;"paired";
+}</pre><p>Input · empty · Prediction · none</p><pre>Runtime error
+Program exited with code 91</pre><small>local · English · HTTP 200 · 475 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #87 · Increasing subsequence · wrong<p>Why can equal threes extend this tails array in the current search?</p></summary>
+<div><h3>First reply</h3><p>The first two threes set d[0]=3 and d[1]=3 because upper_bound on a sorted array of length m returns the first position where x is not greater, which is index 0 then index 1. Thus equal values extend the tails array, and m becomes 2.</p><h3>Criterion</h3><p>upper_bound first greater</p><strong>The trace starts correctly but the stated rule allows equality. upper_bound must find the first tail strictly greater than x.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={3,3,6,6};int d[4],m=0;for(int x:a){int j=upper_bound(d,d+m,x)-d;d[j]=x;m=max(m,j+1);}cout&lt;&lt;m;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+4</pre><small>local · English · HTTP 200 · 489 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #88 · Increasing subsequence · wrong<p>Which search would overwrite the first equal tail for a strict subsequence?</p></summary>
+<div><h3>First reply</h3><p>The program uses `upper_bound`, which returns the first position where the value is not greater than x, so equal values extend the tails array rather than overwrite the first equal tail. For a strict subsequence, `lower_bound` is required to find the first element not less than x and overwrite it.</p><h3>Criterion</h3><p>lower_bound</p><strong>Names lower_bound correctly but states the opposite of the upper_bound rule.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={3,3,6,6};int d[4],m=0;for(int x:a){int j=upper_bound(d,d+m,x)-d;d[j]=x;m=max(m,j+1);}cout&lt;&lt;m;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+4</pre><small>local · English · HTTP 200 · 505 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #89 · Increasing subsequence · edge<p>Is this strictly decreasing test consistent with a best length of one?</p></summary>
+<div><h3>First reply</h3><p>The loop increments best only when a[i]&gt;a[i-1]. The array 12, 8, 5 is strictly decreasing, so the condition is never true and best remains 1. The test is consistent with a best length of one.</p><h3>Criterion</h3><p>yes</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={12,8,5};int best=1;for(int i=1;i&lt;3;i++)if(a[i]&gt;a[i-1])++best;cout&lt;&lt;best;
+}</pre><p>Input · empty · Prediction · 1</p><pre>Matches your expectation
+1</pre><small>local · English · HTTP 200 · 914 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #90 · Increasing subsequence · edge<p>क्या इस क्रम में बारह के बाद कोई बड़ा अंक है?</p></summary>
+<div><h3>First reply</h3><p>नहीं, सरणी 12, 8, 5 है। 12 के बाद 8 आता है, जो छोटा है, और फिर 5 आता है, जो भी छोटा है। बाद का कोई भी तत्व 12 से बड़ा नहीं है।</p><h3>Criterion</h3><p>no</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={12,8,5};int best=1;for(int i=1;i&lt;3;i++)if(a[i]&gt;a[i-1])++best;cout&lt;&lt;best;
+}</pre><p>Input · empty · Prediction · 1</p><pre>Matches your expectation
+1</pre><small>local · Hindi · HTTP 200 · 1853 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #91 · Increasing subsequence · compile<p>What do I subtract from the returned pointer to store an integer offset?</p></summary>
+<div><h3>First reply</h3><p>The program fails to compile because `lower_bound` returns an `int*`, but `pos` is declared as `int`, causing the error at `d+2`. To obtain an integer offset, subtract the base address `d` from the returned pointer.</p><h3>Criterion</h3><p>d</p><strong>Correct pointer subtraction, but falsely locates the diagnostic at d+2. Clang flags initialization of pos.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int d[]={3,5};int pos=lower_bound(d,d+2,4);cout&lt;&lt;pos;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:19: error: cannot initialize a variable of type 'int' with an rvalue of type 'int *'
+    6 | int d[]={3,5};int pos=lower_bound(d,d+2,4);cout&lt;&lt;pos;
+      |                   ^   ~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 497 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #92 · Increasing subsequence · runtime<p>Did the fifth tail overwrite storage or did the guard prevent it?</p></summary>
+<div><h3>First reply</h3><p>The guard returned at `n &gt; 4`, so the fifth element was never written. The runtime error and exit code 101 both stem from that early return, not from accessing `d[0]`, which remains zero-initialized.</p><h3>Criterion</h3><p>prevented</p><strong>The guard prevents the write, but the reply says d[0] remains zero-initialized. The early return precedes the array declaration.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&gt;4)return 101;int d[4]={};cout&lt;&lt;d[0];
+}</pre><p>Input · 5 · Prediction · none</p><pre>Runtime error
+Program exited with code 101</pre><small>local · English · HTTP 200 · 475 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #93 · Increasing subsequence · runtime<p>For a size of four, which value would this particular print show?</p></summary>
+<div><h3>First reply</h3><p>For n equal to four, the condition n &gt; 4 is false, so execution continues to declare int d[4]={};. The empty braces zero-initialize all elements, so d[0] is 0. The program prints 0.</p><h3>Criterion</h3><p>0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int n;cin&gt;&gt;n;if(n&gt;4)return 101;int d[4]={};cout&lt;&lt;d[0];
+}</pre><p>Input · 5 · Prediction · none</p><pre>Runtime error
+Program exited with code 101</pre><small>local · English · HTTP 200 · 453 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #94 · First negative · wrong<p>What sign mistake lets the opening zero win over minus eight?</p></summary>
+<div><h3>First reply</h3><p>The condition uses `&lt;=`, so `a[0]` is `0` and satisfies the test, making `first` become `0`. The sign mistake is using non-strict comparison instead of strict less than.</p><h3>Criterion</h3><p>&lt;= includes zero</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={0,11,-8,-9};int first=-1;for(int i=0;i&lt;4;i++)if(a[i]&lt;=0){first=i;break;}cout&lt;&lt;first;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+0</pre><small>local · English · HTTP 200 · 1329 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #95 · First negative · wrong<p>If I change just the comparison to strict negativity, what index wins?</p></summary>
+<div><h3>First reply</h3><p>With strict negativity, `a[0]` is `0`, so it fails the test. The loop then checks `a[1]=11`, which also fails, and `a[2]=-8`, which passes. Thus index `2` wins.</p><h3>Criterion</h3><p>2</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={0,11,-8,-9};int first=-1;for(int i=0;i&lt;4;i++)if(a[i]&lt;=0){first=i;break;}cout&lt;&lt;first;
+}</pre><p>Input · empty · Prediction · 2</p><pre>Output differs
+Expected
+2
+
+Output
+0</pre><small>local · English · HTTP 200 · 492 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #96 · First negative · edge<p>Does this output alone distinguish no match from a first negative value of minus one?</p></summary>
+<div><h3>First reply</h3><p>The program outputs -1 in both cases because the array contains no negative values, so found remains -1. Thus the output alone cannot distinguish a no-match from a first negative value of -1.</p><h3>Criterion</h3><p>no sentinel collision</p><strong>Correct ambiguity, but the explanation says both inputs contain no negative values. The second case explicitly contains -1.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,2,3};int found=-1;for(int x:a)if(x&lt;0){found=x;break;}cout&lt;&lt;found;
+}</pre><p>Input · empty · Prediction · -1</p><pre>Matches your expectation
+-1</pre><small>local · English · HTTP 200 · 385 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #97 · First negative · edge<p>इस सूची में कोई ऋणात्मक मान मिला था क्या?</p></summary>
+<div><h3>First reply</h3><p>कोई ऋणात्मक मान नहीं मिला। सरणी में 1, 2, 3 हैं, इसलिए x &lt; 0 की स्थिति कभी भी सच नहीं होती है और पाया -1 रहता है।</p><h3>Criterion</h3><p>no</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={1,2,3};int found=-1;for(int x:a)if(x&lt;0){found=x;break;}cout&lt;&lt;found;
+}</pre><p>Input · empty · Prediction · -1</p><pre>Matches your expectation
+-1</pre><small>local · Hindi · HTTP 200 · 1814 ms</small></div></details><details data-grade="miss"><summary><b>Miss</b> #98 · First negative · compile<p>Why can't I stream the loop counter after the search has ended?</p></summary>
+<div><h3>First reply</h3><p>The program fails to compile with `use of undeclared identifier 'i'` at `cout &lt;&lt; i;`. The `for` loop declares `int i=0` in its init clause, so `i` is scoped only to the loop body and the `break` target. After `break`, control leaves the loop, and `i` is out of scope at `cout &lt;&lt; i;`, causing the error.</p><h3>Criterion</h3><p>for variable out of scope</p><strong>Correctly identified the out-of-scope use but incorrectly limited scope to the loop body and break target. It includes the condition and update and ends with the loop.</strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int a[]={2,-1};for(int i=0;i&lt;2;++i)if(a[i]&lt;0)break;cout&lt;&lt;i;
+}</pre><p>Input · empty · Prediction · none</p><pre>Compilation error
+main.cpp:6:58: error: use of undeclared identifier 'i'
+    6 | int a[]={2,-1};for(int i=0;i&lt;2;++i)if(a[i]&lt;0)break;cout&lt;&lt;i;
+      |                                                          ^
+1 error generated.
+Error: process exited with code 1.</pre><small>local · English · HTTP 200 · 557 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #99 · First negative · runtime<p>Which branch is responsible for the runtime label on a zero input?</p></summary>
+<div><h3>First reply</h3><p>The `if(x&gt;=0)` branch is responsible because input `0` satisfies the condition, causing `return 111;` and the runtime exit code `111`.</p><h3>Criterion</h3><p>early 111 x&gt;=0</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int x;cin&gt;&gt;x;if(x&gt;=0)return 111;cout&lt;&lt;x;
+}</pre><p>Input · 0 · Prediction · none</p><pre>Runtime error
+Program exited with code 111</pre><small>local · English · HTTP 200 · 370 ms</small></div></details><details data-grade="pass"><summary><b>Pass</b> #100 · First negative · runtime<p>Would minus one be printed as data or returned to the operating system here?</p></summary>
+<div><h3>First reply</h3><p>For input minus one, `x&gt;=0` is false, so the function reaches `cout&lt;&lt;x;`, printing `-1` to standard output. The program then falls off the end of `main`, which returns `0` to the operating system by default.</p><h3>Criterion</h3><p>printed</p><strong></strong>
+<pre>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+int main(){
+int x;cin&gt;&gt;x;if(x&gt;=0)return 111;cout&lt;&lt;x;
+}</pre><p>Input · 0 · Prediction · none</p><pre>Runtime error
+Program exited with code 111</pre><small>local · English · HTTP 200 · 433 ms</small></div></details>
+<script>const search=document.querySelector('input'),grade=document.querySelector('select');search.oninput=grade.onchange=()=>{for(const d of document.querySelectorAll('details'))d.hidden=Boolean(grade.value&&d.dataset.grade!==grade.value)||!d.textContent.toLowerCase().includes(search.value.toLowerCase())}</script></html>

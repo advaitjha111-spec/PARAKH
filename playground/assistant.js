@@ -1,4 +1,22 @@
 // Running a program never invokes a provider. Each shared action is explicit.
+function voiceAction(button,label){
+ const paths={
+  Listen:'M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14',
+  Pause:'M8 5v14M16 5v14',
+  Stop:'M6 6h12v12H6z',
+  Play:'M6 4l13 8-13 8z',
+  Loading:'M12 3a9 9 0 1 0 9 9'
+ }
+ const action=label.split(' ')[0].replace('…','')
+ const icon=paths[action]||paths.Play
+ const target=button.id.includes('Output')||button.id==='readResult'?'program result':
+  button.id.startsWith('step')?'step narration':'Gargi reply'
+ button.title=action+(action==='Listen'?' to ':' ')+target
+ button.setAttribute('aria-label',button.title)
+ button.classList.add('voiceAction')
+ button.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+icon+'"/></svg>'
+ button.append(label)
+}
 ;(async()=>{
  if(location.pathname==='/')return
  const dialog=el('helper'),state=el('state'),result=el('result')
@@ -98,33 +116,38 @@
  }
  function reader(button,halt,getText){
   let audio
-  halt.onclick=stopAll
+  voiceAction(button,'Listen')
+  voiceAction(halt,'Stop')
+  halt.onclick=()=>{stopAll();button.focus({preventScroll:true})}
   button.onclick=async()=>{
-   if(audio&&!audio.paused){audio.pause();button.textContent='Resume';return}
-   if(audio){try{await audio.play();if(audio)button.textContent='Pause'}catch{stopAll();note('Playback unavailable.')}return}
+   if(audio&&!audio.paused){audio.pause();voiceAction(button,'Resume');return}
+   if(audio){try{await audio.play();if(audio)voiceAction(button,'Pause')}catch{stopAll();note('Playback unavailable.')}return}
    const text=getText()
    if(!text||!confirm('Send '+(text.length>400?'the first 400 characters of ':'')+'this text to Sarvam for playback?'))return
    stopAll()
    const id=epoch
+   const controller=new AbortController()
    button.disabled=true
    halt.hidden=false
-   button.textContent='Loading…'
+   voiceAction(button,'Loading…')
    cleanup=()=>{
-    if(audio){audio.pause();URL.revokeObjectURL(audio.src);audio=null}
+    controller.abort()
+    if(audio){audio.onended=null;audio.onerror=null;audio.pause();URL.revokeObjectURL(audio.src);audio=null}
     halt.hidden=true
     button.disabled=false
-    button.textContent='Listen'
+    voiceAction(button,'Listen')
    }
    try{
-    const data=await api('cpp/listen',{text:text.slice(0,400),language:dialog.open?answerLanguage:'English'})
+    const data=await api('cpp/listen',{text:text.slice(0,400),language:dialog.open?answerLanguage:'English'},controller.signal)
     if(id!==epoch)return
     const bytes=Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0))
     audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})))
     audio.onended=()=>{if(id===epoch)stopAll()}
+    audio.onerror=()=>{if(id===epoch){stopAll();note('Playback unavailable. Try again.')}}
     button.disabled=false
-    button.textContent='Play'
+    voiceAction(button,'Play')
     await audio.play()
-    if(id===epoch)button.textContent='Pause'
+    if(id===epoch)voiceAction(button,'Pause')
    }catch(e){if(id===epoch){if(e.name==='NotAllowedError')note('Press Play to listen.');else{stopAll();note(e.message)}}}
   }
  }
@@ -136,16 +159,17 @@
   field.before(wrap)
   wrap.append(field,mic)
   mic.id=name+'Mic'
-  const label='Dictate '+field.labels[0].textContent
+  const label='Dictate '+field.labels[0].firstChild.textContent.trim()
   const paint=on=>{
    mic.setAttribute('aria-pressed',String(on))
    mic.setAttribute('aria-label',mic.title=on?'Stop recording':label)
-   mic.innerHTML=on?'■':'<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>'
+   mic.innerHTML=on?'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" fill="currentColor"/></svg>':'<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>'
   }
   paint(false)
   let recorder
   mic.onclick=async()=>{
    if(recorder?.state==='recording'){recorder.stop();return}
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return note('Microphone unavailable. Type your answer instead.')
    if(!confirm(name==='question'?'Send up to 10 seconds to Sarvam Dictate? Review your question before sending.':'Send up to 10 seconds of audio to Sarvam? Review the transcript before running or sending.'))return
    stopAll()
    const id=epoch,draft=field.value
@@ -209,7 +233,7 @@ function setupStepVoice(languages,api){
   if(player){player.onended=null;player.onerror=null;player.pause();URL.revokeObjectURL(player.src);player=null}
   caption.textContent=''
   button.disabled=false
-  button.textContent='Listen to step'
+  voiceAction(button,'Listen to step')
   stop.hidden=true
  }
  modal.addEventListener('stepchange',cancel)
@@ -218,12 +242,14 @@ function setupStepVoice(languages,api){
  window.addEventListener('pagehide',cancel)
  el('askSnapshot').addEventListener('click',cancel)
  language.onchange=cancel
- stop.onclick=cancel
+ voiceAction(button,'Listen to step')
+ voiceAction(stop,'Stop')
+ stop.onclick=()=>{cancel();button.focus({preventScroll:true})}
  button.onclick=async()=>{
   modal.onpauseTrace()
   if(player&&!player.paused){
    player.pause()
-   button.textContent='Resume'
+   voiceAction(button,'Resume')
    return
   }
   const target=language.value,cppStep=modal.dataset.summary
@@ -232,6 +258,7 @@ function setupStepVoice(languages,api){
   const {signal}=controller
   stop.hidden=false
   button.disabled=true
+  voiceAction(button,'Loading…')
   try{
    if(!player){
     let item=cache.get(key)
@@ -255,17 +282,17 @@ function setupStepVoice(languages,api){
     caption.textContent=item.text
     const bytes=Uint8Array.from(atob(item.audio),c=>c.charCodeAt(0))
     player=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})))
-    player.onended=()=>{URL.revokeObjectURL(player.src);player=null;button.textContent='Replay voice';stop.hidden=true}
+    player.onended=()=>{URL.revokeObjectURL(player.src);player=null;voiceAction(button,'Replay voice');stop.hidden=true}
     player.onerror=()=>{cancel();caption.textContent='Audio unavailable. Try again.'}
    }
    await player.play()
-   if(!signal.aborted){button.disabled=false;button.textContent='Pause voice'}
+   if(!signal.aborted){button.disabled=false;voiceAction(button,'Pause voice')}
   }catch(e){
    if(signal.aborted)return
    const ready=player
    if(!ready)cancel()
    button.disabled=false
-   button.textContent=ready?'Play voice':'Listen to step'
+   voiceAction(button,ready?'Play voice':'Listen to step')
    caption.textContent=ready?'Select Play voice to start audio.':e.message
   }
  }

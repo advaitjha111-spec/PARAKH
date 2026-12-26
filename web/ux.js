@@ -730,8 +730,8 @@ async function speakReply(replyId,button){
   await playing.play()
   if(epoch===mediaEpoch){
    const end=document.createElement('button')
-   end.type='button';end.className='replyStop';end.textContent='Stop'
-   end.onclick=cancelMedia
+   end.type='button';end.className='replyStop';end.innerHTML=stopIcon+'Stop'
+   end.onclick=()=>{cancelMedia();button.focus({preventScroll:true})}
    button.parentElement.append(end)
    paintReply(button)
   }
@@ -739,6 +739,7 @@ async function speakReply(replyId,button){
   if(epoch===mediaEpoch){cancelMedia();$('tutorStatus').textContent=error.name==='NotAllowedError'?'Tap the speaker to play this reply.':'Audio unavailable. Try again.'}
  }
 }
+const stopIcon='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>'
 const speakerIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>'
 const transportIcon=paused=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="'+(paused?'M6 3L21 12L6 21Z':'M5 4h5v16H5zM14 4h5v16h-5z')+'"/></svg>'
 function paintReply(button){
@@ -761,7 +762,7 @@ function attachReader(button){
  const end=document.createElement('button')
  end.type='button';end.className='endReader';end.hidden=true
  end.title='Stop audio';end.setAttribute('aria-label',end.title)
- end.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>'
+ end.innerHTML=stopIcon
  button.before(group)
  group.append(translate,button,end)
  const open=button.onclick
@@ -774,7 +775,7 @@ function attachReader(button){
    $('translateNow').focus()
   }
  }
- end.onclick=()=>reading?.stop()
+ end.onclick=()=>{reading?.stop();button.focus({preventScroll:true})}
 }
 function addHintReader(){
  if(reading?.anchor.id==='translateHint')cancelReading()
@@ -808,14 +809,14 @@ function openTranslation(source,original){
  const end=$('stopReading')
  const outsideStop=isReply?document.createElement('button'):anchor.parentElement.querySelector('.endReader')
  if(isReply){
-  outsideStop.type='button';outsideStop.className='replyStop';outsideStop.textContent='Stop'
-  outsideStop.onclick=reset;anchor.after(outsideStop)
+  outsideStop.type='button';outsideStop.className='replyStop';outsideStop.innerHTML=stopIcon+'Stop'
+  outsideStop.onclick=()=>{reset();anchor.focus({preventScroll:true})};anchor.after(outsideStop)
  }
  let version=0,audio=null,preparing=false
  function paint(){
   const active=!!audio||preparing
   const label=audio?(audio.paused?'Resume':'Pause'):preparing?'Cancel':'Play'
-  const icon=audio?transportIcon(audio.paused):preparing?'…':transportIcon(true)
+  const icon=audio?transportIcon(audio.paused):preparing?stopIcon:transportIcon(true)
   listen.innerHTML=icon+label
   end.hidden=!audio
   outsideStop.hidden=!audio
@@ -889,7 +890,8 @@ function openTranslation(source,original){
  }
  submit.onclick=()=>read(false)
  listen.onclick=()=>read(true)
- end.onclick=reset
+ end.innerHTML=stopIcon+'Stop'
+ end.onclick=()=>{reset();listen.focus({preventScroll:true})}
  const click=anchor.onclick
  if(isReply)anchor.onclick=()=>audio||preparing?read(true):click()
  reading={identity,anchor,active:()=>!!audio||preparing,toggle:()=>read(true),stop:reset,

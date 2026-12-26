@@ -98,7 +98,13 @@ function showTrace(frames,source){
   label.append(select)
   controls.append(label)
  }
- function pause(){clearInterval(clock);clock=null;play.textContent='Play'}
+ function setPlayback(running){
+  play.textContent=running?'Pause':'Play'
+  play.dataset.running=String(running)
+  play.setAttribute('aria-label',play.textContent+' execution trace')
+ }
+ setPlayback(false)
+ function pause(){clearInterval(clock);clock=null;setPlayback(false)}
  function draw(i){
   index=i
   seek.value=i
@@ -209,7 +215,7 @@ function showTrace(frames,source){
   if(clock)return pause()
   modal.dispatchEvent(new Event('stepchange'))
   if(index===frames.length-1)draw(0)
-  play.textContent='Pause'
+  setPlayback(true)
   clock=setInterval(()=>draw(index+1),850)
  }
  el('closeTrace').onclick=()=>modal.close()

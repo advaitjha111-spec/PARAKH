@@ -700,3 +700,19 @@ body>header{position:relative}
  main:not([hidden],#landing)>:is(div,section,form,article):not(.head,.ghead,.intro,.crumb,.titlerow,[hidden],[popover]){animation:parakhEnter .29s cubic-bezier(.2,.7,.2,1) .025s backwards}
  body>header nav button{transition:color .18s ease,border-color .2s ease}
 }
+
+/* Keep secondary actions easy to reach without moving the Lab workspace. */
+body>header nav button{min-width:32px}
+#landing .snav button,#landing button[onclick="tour()"],#landing button[onclick="storyTop()"],
+#desk footer button,.resetGen,button.link{min-height:30px}
+#landing .track{min-height:30px;display:grid;align-items:center}
+@media(max-width:760px),(pointer:coarse){
+ body>header nav button{min-width:36px}
+ #landing .snav button,#landing button[onclick="tour()"],#landing button[onclick="storyTop()"],
+ #desk footer button,.resetGen,button.link{min-height:42px}
+}
+
+.replyStop:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:36px}
+
+/* Route changes move focus to the title. Keep its indicator next to the text. */
+main h1[tabindex="-1"]:focus-visible{outline:none;text-decoration:underline;text-decoration-color:var(--focus-ring);text-decoration-thickness:2px;text-underline-offset:.12em}

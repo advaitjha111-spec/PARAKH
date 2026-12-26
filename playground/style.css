@@ -162,3 +162,34 @@ main{grid-template-columns:1fr;height:auto;gap:12px}
 #timeline .transport{padding-block:9px}
 .traceHelp summary{cursor:pointer;font-size:13px;color:#ddd4c5;padding:2px 20px 10px}
 #stepListen{border:1px solid currentColor;padding:8px 14px;border-radius:20px}
+
+/* Voice controls use the same shapes as the Lab, with a label for each action. */
+.voiceAction{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;white-space:nowrap}
+.voiceAction svg{flex:none}
+.output .bar button:enabled:hover{color:inherit;text-decoration:underline}
+#helper .actions:has(#readAnswer){justify-content:flex-start}
+#helper .actions:has(#readAnswer[hidden]){display:none}
+#helper .actions:has(#send){border-top:1px solid #ffffff23;padding-top:12px}
+#answer:not(:empty){padding:12px;background:#151515;border-radius:10px;line-height:1.55}
+#answer:focus-visible,select:focus-visible{outline:2px solid #ff9065;outline-offset:2px}
+#helper #question{min-height:88px}
+.dictate button{display:grid;place-items:center;top:1px;right:2px;width:40px;height:40px;border-radius:50%}
+.dictate button:enabled:hover{background:#ffffff14}
+.dictate button[aria-pressed=true]:hover{color:inherit}
+#dismiss,#closeTrace,#reset,#suite,#tryExample,#stop,#reopen{min-height:40px}
+#notice:not(:empty){padding:8px 0}
+@media(max-width:520px){
+ .voiceAction{min-height:44px;font-size:14px}
+ #helper{padding:14px}
+ #helper p{margin-block:10px}
+ .speechTools{gap:4px 8px}
+ .output .bar{gap:2px 8px}
+ .output .bar h2{font-size:17px}
+ #readResult,#haltOutput{font-size:0;gap:0;width:40px}
+ #readResult svg,#haltOutput svg{width:21px;height:21px}
+ #lang,#stepLanguage{min-height:44px;font-size:16px}
+}
+
+#timeline #play{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding-inline:6px}
+#play::before{content:"";width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#play[data-running=true]::before{clip-path:none;background:linear-gradient(to right,currentColor 36%,transparent 36% 64%,currentColor 64%)}

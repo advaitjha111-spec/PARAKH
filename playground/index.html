@@ -13,9 +13,9 @@
 </section>
 <div class="side">
 <section class="cases"><label for="values">Standard input</label>
-<textarea id="values" placeholder="Enter the data your program reads" spellcheck="false" maxlength="8192"></textarea>
+<textarea id="values" placeholder="Enter input for your program" spellcheck="false" maxlength="8192"></textarea>
 <label for="goal">Expected output <span>Optional</span></label>
-<textarea id="goal" placeholder="Leave blank to just run the program" spellcheck="false" maxlength="4096"></textarea></section>
+<textarea id="goal" placeholder="Leave blank to skip comparison" spellcheck="false" maxlength="4096"></textarea></section>
 <section class="output"><div class="bar"><h2>Result</h2><button id="reopen" hidden>Replay ↗</button><button class="assist" id="readResult" hidden disabled>Listen</button><button id="haltOutput" hidden>Stop</button><output id="state" role="status">Ready</output></div><pre id="result" tabindex="0"></pre></section>
 </div>
 </main>
@@ -23,10 +23,10 @@
 <div class="bar"><h2 id="helperTitle">Ask Gargi</h2><button id="dismiss">Close</button></div>
 <p>Send shares your program, input, prediction, result and up to three recent exchanges with Sarvam. Remove private information first. Gargi can make mistakes.</p>
 <div id="stepContext" hidden></div>
-<div id="answer" role="status"></div>
+<div id="answer" role="status" tabindex="0"></div>
 <div class="actions"><button id="readAnswer" hidden>Listen</button><button id="haltAnswer" hidden>Stop</button></div>
 <label for="question">Question</label>
-<textarea id="question" rows="3" maxlength="400" placeholder="Ask about your code or result"></textarea>
+<textarea id="question" aria-describedby="askStatus" rows="3" maxlength="400" placeholder="Ask about your code or result"></textarea>
 <div class="actions"><select id="lang" aria-label="Voice and reply language"><option>English</option><option>Hindi</option></select><button id="send">Send ↗</button></div>
 <small id="askStatus" role="status"></small>
 </dialog>

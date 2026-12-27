@@ -1,6 +1,6 @@
 # Talk to Gargi · Phase 45
 
-The local server can connect to a real agent. The public release still needs configuration, deployment and a separate smoke test. Graded Viva and editable Dictate answers work independently of this feature.
+Use [the public Lab](https://parakh-lab-wkzo.onrender.com/lab) or configure your own server with the settings below. Graded Viva and editable Dictate answers work independently of this feature.
 
 ## Set up one agent for all 13 algorithms
 
@@ -39,3 +39,7 @@ node --env-file=.env tests/voice45-live.cjs --live 0 13
 ```
 
 The two numbers select an inclusive starting task index and exclusive ending index. Rerunning skips existing results. Append --retry-failed to repeat only incomplete calls while retaining earlier attempts. The test writes generated student audio, incoming PCM, captions and event timing in the private folder. The normal app does not record these files. Check each transcript against the server's returned and expected values. Accent variety and timing on physical devices need separate tests.
+
+## Public smoke test
+
+After deploying, run `npm run test:deployed` for the guest flow on desktop and mobile. For one metered English call, set VIVA_TEST_DIR to the private directory of generated synthetic fixtures from the live check, then run `node tests/voice45-deployed.cjs --live English`. Substitute Hindi or Hinglish to check that mode. The test submits a guest attempt and sends the two selected audio clips to the public demo. It checks the verdict, microphone controls, reply timing, captions and call teardown. Review the printed transcript against the verdict.

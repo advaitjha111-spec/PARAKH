@@ -24,6 +24,7 @@ PARAKH gives students working code with a hidden mistake. Their job is to invent
 
 | Feature | Try it | What to check |
 | --- | --- | --- |
+| **Phase 45 · [Talk to Gargi](#talk-to-gargi)** | Break First occurrence with `5, 5, 5` and target `5`. Open Gargi Viva and choose **Talk to Gargi**. | Pause mid-sentence, then finish your reasoning. Ask Gargi to compare the two indices in English, Hindi or Hinglish. |
 | Phase 43 · Input review | Speak a negative number or [scan a worksheet](#scan-a-worksheet--phase-29). | Check signs, repeated values and the target before applying the input. |
 | Phase 44 · Gargi Viva | Find a failing input and explain the mistake. | The follow-up uses your first answer. If a grade is uncertain, revisit the cited step and its values. |
 | Phase 44.1 · [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) | Choose **Try example**, then **Trace**. Advance one step and ask why the sum changed. | Compare Gargi’s explanation with the two snapshots. Ask a follow-up without retyping the program. |
@@ -89,6 +90,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
+| **Sarvam Voice Agents** · live Viva | Discuss a failed test in real time. One agent receives the verified run and selected trace steps for any of the 13 algorithms. | [WebSocket relay](server/live-viva.cts) · [Turn-taking](server/turn-gate.cts) · [39 live checks](evidence/voice45-live.md) |
 | **Sarvam Dictate** · spoken questions and Viva answers | Speak in English or Hindi, review the editable draft and send it when ready. Numeric inputs stay on Saaras. | [Speech routing](server/main.cts) · [Dictate and replay checks](evidence/dictate-40.md) |
 | **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L216-L225) · [Mock API tests](tests/api.cjs) |
 | **Sarvam 105B and 105B Conversations** · language models | Describe a topic or ask about a run. The C++ tutor uses 105B to explain compiler output and selected snapshots. | [Topic selection](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L241-L249) · [Tutor](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/tutor.cjs#L170-L177) · [Live text results](evidence/phase-14-4.md) |
@@ -178,7 +180,19 @@ GitHub Actions runs `npm run review` on pull requests and pushes to main. To ena
 
 ## Gargi Viva · Phase 30
 
-**Optional live practice · Phase 45** — [Set up Sarvam Voice Agents](docs/VOICE-AGENTS.md) for a two-minute conversation about a failed run. Live practice is ungraded. The button appears only on configured servers. Local tests use simulated provider responses.
+### Talk to Gargi
+
+In the [Lab](https://parakh-lab-wkzo.onrender.com/lab), choose guest access or sign in. Open **First occurrence**, enter `5, 5, 5` with target `5` and select **Run test**. The function stops at index 1. The first match is at index 0.
+
+1. Choose **Gargi Viva**, select English, Hindi or Hinglish, then **Talk to Gargi**. Allow microphone access.
+2. Explain what you saw. Try pausing after “I think it stopped early” before asking which index was missed. You can interrupt, mute or end the call.
+3. Choose **Start viva** for a separate graded exercise. Live conversations are ungraded and last up to two minutes. If voice is unavailable, you can still type your reasoning.
+
+**What we measured.** We tested one two-part output question per algorithm in each language mode through a local server connected to Sarvam. Of 39 calls, 36 returned an answer on the first attempt. Three connection failures succeeded on retry. All 39 final transcripts matched both engine values. Median reply onset was 1.73 seconds after the synthetic student finished. The test measures output recall and pacing. Follow-up questions were often generic, and Hindi replies used some English terms. [Read the transcripts and timing data](evidence/voice45-live.md).
+
+**Privacy and setup.** The live session sends microphone audio, the failed run and selected trace steps to Sarvam. PARAKH keeps the Voice Agents key on the server. The live control appears only when configured. [Set up live practice](docs/VOICE-AGENTS.md).
+
+### Graded Viva
 
 In the [connected Lab](https://parakh-lab-wkzo.onrender.com/lab), find a counterexample on any of the 13 algorithms and choose **Gargi Viva** below the verdict. For example, try First occurrence with `5, 5, 5` and target `5`. Why does the search return index 1 when the first match is at 0?
 

@@ -7,12 +7,16 @@ async function test(){
  const env={PARAKH_ORIGIN:'https://lab.example.org',PARAKH_DB:path.join(dir,'lab.db'),SARVAM_API_KEY:'fixture'}
  let app,calls=0,cookie
  async function start(remoteQuota){
-  app=hosted(env,async()=>{calls++;return Response.json({choices:[{message:{content:'3'}}]})},remoteQuota)
+  app=hosted(env,async(url,options)=>{
+   calls++
+   const review=JSON.parse(options.body).model==='deepseekv4.1-flash-1214'
+   return Response.json({choices:[{finish_reason:'stop',message:{content:review?'SUPPORT':'3'}}]})
+  },remoteQuota)
   app.listen(0,'127.0.0.1')
   await once(app,'listening')
  }
  const stop=()=>new Promise(resolve=>app.close(resolve))
- function call(route,method='GET',extra={}){
+ function call(route,method='GET',extra={},payload={topic:'pairs'}){
   const headers={host:'lab.example.org','content-type':'application/json',...extra}
   return new Promise((resolve,reject)=>{
    const req=http.request({hostname:'127.0.0.1',port:app.address().port,path:route,method,headers},res=>{
@@ -21,7 +25,7 @@ async function test(){
     res.on('end',()=>resolve({code:res.statusCode,headers:res.headers,body:JSON.parse(body)}))
    })
    req.on('error',reject)
-   req.end(method==='POST'?JSON.stringify({topic:'pairs'}):undefined)
+   req.end(method==='POST'?JSON.stringify(payload):undefined)
   })
  }
  try{
@@ -56,6 +60,7 @@ async function test(){
   assert.throws(()=>hosted(env),/persistent quota/)
   let reservations=0
   await start(async()=>{reservations++;return false})
+  assert.equal((await call('/api/health')).body.cppReview,true)
   assert.equal((await call('/readyz')).code,200)
   assert.equal(await post({cookie,origin}),429)
   assert.equal(reservations,1)
@@ -68,6 +73,25 @@ async function test(){
   await start(async()=>true)
   assert.equal(await post({cookie,origin}),200)
   assert.equal(calls,2)
+  await stop()
+  let remaining=3
+  await start(async()=>remaining-->0)
+  const cpp=()=>call('/api/cpp/ask','POST',{cookie,origin},{
+   source:'int main(){return 3;}',question:'What is the exit code?',result:'No run yet',
+   stdin:'',expected:'',language:'English',previous:''
+  })
+  assert.equal((await cpp()).body.review,'supported')
+  assert.equal(calls,4)
+  const limited=await cpp()
+  assert.equal(limited.body.review,'unavailable')
+  assert.equal(limited.body.guarded,true)
+  assert.equal(calls,5)
+  await stop()
+  env.PARAKH_CPP_REVIEW='0'
+  await start(async()=>true)
+  assert.equal((await call('/api/health')).body.cppReview,false)
+  assert.equal((await cpp()).body.review,undefined)
+  assert.equal(calls,6)
   console.log('Render URL, remote call cap and quota outage handling passed')
   console.log('Hosted origin, session, disabled-by-default provider and persistent quota passed')
  }finally{

@@ -22,6 +22,7 @@ function hosted(env: NodeJS.ProcessEnv, request = fetch, remoteQuota?: () => Pro
   return create({
     dbFile,
     voiceEnv:env,
+    cppReview:require('./cpp-tutor.cjs').enabled(env),
     accounts: env.GOOGLE_CLIENT_ID&&env.DATABASE_URL?{clientId:env.GOOGLE_CLIENT_ID,url:env.DATABASE_URL}:undefined,
     request,
     key: limit ? env.SARVAM_API_KEY : '',

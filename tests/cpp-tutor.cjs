@@ -13,6 +13,24 @@ assert.ok(!conflict('At step 2, a[1] was 4.',t))
 assert.ok(!conflict('For C++ integers, 7 / 2 = 3.',t))
 const reply=content=>({choices:[{message:{content}}]})
 async function check(){
+ const {enabled}=require('../server/cpp-tutor.cjs')
+ assert.equal(enabled({RENDER:'true'}),true)
+ assert.equal(enabled({RENDER:'true',PARAKH_CPP_REVIEW:'0'}),false)
+ assert.equal(enabled({PARAKH_CPP_REVIEW:' 1 '}),true)
+ assert.equal(enabled({}),false)
+ for(const label of ['SUPPORT','REJECT','CORRECT\nrecursive']){
+  const calls=[]
+  const revise=create(async(_,p)=>{
+   calls.push(p.model)
+   const content=calls.length===1?'original':calls.length===2?'CORRECT\nnew explanation':label
+   return {choices:[{finish_reason:'stop',message:{content}}]}
+  },null,true)
+  const {body}=await revise('one',input)
+  assert.deepEqual(calls,['sarvam-105b','deepseekv4.1-flash-1214','gemma4'])
+  assert.equal(body.answer==='new explanation',label==='SUPPORT')
+  assert.equal(body.guarded,label!=='SUPPORT')
+  assert.doesNotMatch(body.answer,/original/)
+ }
  for(const [label,review] of [['SUPPORT','supported'],['REJECT','withheld'],['UNSURE','withheld'],
   ['SUPPORT plus extra','unavailable'],['length','unavailable'],['quota','unavailable'],['timeout','unavailable']]){
   const models=[]
@@ -28,14 +46,14 @@ async function check(){
    return {choices:[{finish_reason:label==='length'?'length':'stop',message:{content:label==='length'?'SUPPORT':label}}]}
   },null,true)
   const [first,second]=await Promise.all([reviewed('one',input),reviewed('one',input)])
-  assert.deepEqual(models,['sarvam-105b','gemma4'])
+  assert.deepEqual(models,['sarvam-105b','deepseekv4.1-flash-1214'])
   assert.deepEqual(first,second)
   assert.equal(first.body.review,review)
   assert.equal(first.body.guarded,review!=='supported')
   assert.equal(first.body.answer.includes('Draft explanation'),review==='supported')
   if(first.body.guarded)assert.match(first.body.answer,/from 4 to -3/)
  }
- const rejected=create(async(_,p)=>p.model==='gemma4'
+ const rejected=create(async(_,p)=>p.model==='deepseekv4.1-flash-1214'
   ?{choices:[{finish_reason:'stop',message:{content:'REJECT'}}]}:reply('Bad draft'),
   async text=>'translated '+text,true)
  const fallback=await rejected('one',{...input,language:'Hindi',snapshot:null})

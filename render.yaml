@@ -25,6 +25,8 @@ services:
         value: "100"
       - key: SARVAM_API_KEY
         sync: false
+      - key: PARAKH_CPP_REVIEW
+        value: "1"
 
 databases:
   - name: parakh-quota

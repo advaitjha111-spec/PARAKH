@@ -10,6 +10,7 @@ export type Hosting = {
 export type ServerOptions = {
   voiceStart?: import('./live-viva.cts').Start
   voiceEnv?: NodeJS.ProcessEnv
+  cppReview?: boolean
   accounts?: import('./accounts.cts').AccountOptions
   key?: string
   dbFile?: string

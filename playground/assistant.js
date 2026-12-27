@@ -134,7 +134,7 @@ function voiceAction(button,label){
    el('answer').scrollTop=0
    if(el('question').value.trim()===question)el('question').value=''
    el('readAnswer').hidden=false
-   note([review==='supported'?'A second model reviewed the English explanation.':'',
+   note([review==='corrected'?'Gargi revised the explanation and another model checked it.':review==='supported'?'A second model reviewed the English explanation.':'',
     originalLanguage&&language==='Hindi'?'Showing the English reply.':''].filter(Boolean).join(' '))
   }catch(e){if(id===epoch)note(e.message)}
   finally{if(id===epoch)el('send').disabled=false}

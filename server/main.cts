@@ -31,6 +31,7 @@ function create({
   hosting = null,
   accounts: accountOptions,
   voiceEnv=process.env,voiceStart,
+  cppReview=require('./cpp-tutor.cjs').enabled(process.env),
 }: ServerOptions = {}) {
   const db = new DatabaseSync(dbFile)
   const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
@@ -91,7 +92,7 @@ function create({
   }
   const { translate } = require('./mayura.cts') as {translate: import('./mayura.cts').Translate}
   const askCpp: (owner:string,b:Input)=>Promise<{status:number;body:unknown}> =
-    require('./cpp-tutor.cjs').create(provider,translate,process.env.PARAKH_CPP_REVIEW === '1')
+    require('./cpp-tutor.cjs').create(provider,translate,cppReview)
   const {validStep,resultSpeech}=require('./cpp-reading.cts')
   function issueReading(owner:string,text:string,target:string){
     const ticket=randomUUID()
@@ -189,7 +190,7 @@ function create({
             const profile = student && accounts
               ? view === 'session' ? {session:student.cache_id} : await accounts.restore(student,view==='profile')
               : null
-            return json(200, {voice:!!key,...(liveViva?{liveViva:true}:{}),version:2,traceLanguages:engine.translationLanguages,
+            return json(200, {voice:!!key,cppReview:!!key&&cppReview,...(liveViva?{liveViva:true}:{}),version:2,traceLanguages:engine.translationLanguages,
               ...(accounts ? {google:true,student:profile} : {})})
           }
           catch { return json(503,{error:'Could not load saved progress',accountUnavailable:true}) }

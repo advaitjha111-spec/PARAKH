@@ -10,7 +10,10 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:live?proce
   p.setDefaultTimeout(35000)
   const bodies=[]
   p.on('request',r=>{if(r.url().endsWith('/api/cpp/ask'))bodies.push(r.postDataJSON())})
-  if(!live)await p.route('**/api/cpp/ask',r=>r.fulfill({json:{answer:'Test response'}}))
+  let withheld=false
+  if(!live)await p.route('**/api/cpp/ask',r=>r.fulfill({json:withheld
+   ?{answer:'Review the trace.',guarded:true,review:'withheld'}
+   :{answer:'Test response',guarded:false,review:'supported'}}))
   await p.goto('http://127.0.0.1:'+app.address().port+'/playground/')
   await p.waitForSelector('#askCpp')
   async function ask(q){
@@ -45,6 +48,11 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:live?proce
    assert.equal(prior[0].question,bodies.at(-2).question)
    assert.ok(prior[0].answer)
    if(!live){
+    assert.match(await p.innerText('#askStatus'),/second model/)
+    withheld=true
+    await ask('Is this change guaranteed?')
+    assert.doesNotMatch(await p.innerText('#askStatus'),/second model/)
+    withheld=false
     await ask('Can you explain the earlier change again?')
     assert.equal(JSON.parse(bodies.at(-1).previous).length,2)
    }

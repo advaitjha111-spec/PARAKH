@@ -13,6 +13,35 @@ assert.ok(!conflict('At step 2, a[1] was 4.',t))
 assert.ok(!conflict('For C++ integers, 7 / 2 = 3.',t))
 const reply=content=>({choices:[{message:{content}}]})
 async function check(){
+ for(const [label,review] of [['SUPPORT','supported'],['REJECT','withheld'],['UNSURE','withheld'],
+  ['SUPPORT plus extra','unavailable'],['length','unavailable'],['quota','unavailable'],['timeout','unavailable']]){
+  const models=[]
+  const reviewed=create(async(route,payload,signal)=>{
+   models.push(payload.model)
+   if(payload.model==='sarvam-105b')return reply('Draft explanation')
+   assert.equal(route,'v2/chat/completions')
+   assert.ok(signal instanceof AbortSignal)
+   const {draft,evidence}=JSON.parse(payload.messages[1].content)
+   assert.equal(draft,'Draft explanation')
+   assert.deepEqual(evidence.trace,t)
+   if(['timeout','quota'].includes(label))throw Error(label)
+   return {choices:[{finish_reason:label==='length'?'length':'stop',message:{content:label==='length'?'SUPPORT':label}}]}
+  },null,true)
+  const [first,second]=await Promise.all([reviewed('one',input),reviewed('one',input)])
+  assert.deepEqual(models,['sarvam-105b','gemma4'])
+  assert.deepEqual(first,second)
+  assert.equal(first.body.review,review)
+  assert.equal(first.body.guarded,review!=='supported')
+  assert.equal(first.body.answer.includes('Draft explanation'),review==='supported')
+  if(first.body.guarded)assert.match(first.body.answer,/from 4 to -3/)
+ }
+ const rejected=create(async(_,p)=>p.model==='gemma4'
+  ?{choices:[{finish_reason:'stop',message:{content:'REJECT'}}]}:reply('Bad draft'),
+  async text=>'translated '+text,true)
+ const fallback=await rejected('one',{...input,language:'Hindi',snapshot:null})
+ assert.equal(fallback.body.guarded,true)
+ assert.match(fallback.body.answer,/^translated /)
+ assert.doesNotMatch(fallback.body.answer,/Bad draft/)
  let calls=0
  const ask=create(async(_,body)=>{
   calls++

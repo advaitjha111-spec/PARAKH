@@ -122,7 +122,7 @@ function voiceAction(button,label){
   note('Reading your program…')
   try{
    const previous=history.length?JSON.stringify(history):''
-   const {answer,guarded,ticket,originalLanguage}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
+   const {answer,guarded,ticket,originalLanguage,review}=await api('cpp/ask',{question,language,source:code.value,stdin:el('values').value,expected:el('goal').value,
     result:state.textContent==='Ready'?'No run yet':state.textContent+'\n'+result.textContent,snapshot,previous})
    if(id!==epoch)return
    if(!guarded){
@@ -134,7 +134,8 @@ function voiceAction(button,label){
    el('answer').scrollTop=0
    if(el('question').value.trim()===question)el('question').value=''
    el('readAnswer').hidden=false
-   note(originalLanguage?'Hindi translation unavailable. Showing the original English reply.':'')
+   note([review==='supported'?'A second model reviewed the English explanation.':'',
+    originalLanguage&&language==='Hindi'?'Showing the English reply.':''].filter(Boolean).join(' '))
   }catch(e){if(id===epoch)note(e.message)}
   finally{if(id===epoch)el('send').disabled=false}
  }

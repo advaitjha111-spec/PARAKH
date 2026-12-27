@@ -388,3 +388,11 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 PARAKH builds on the PARAKH v2 starter kit. The [baseline](evidence/phase-01.md) documents the starting point. See the [reuse ledger](ops/notices.csv), [Inter license](web/inter-license.txt) and [DM Mono license](web/dm-mono-license.txt).
 
 </details>
+
+## Phase 46 · Optional C++ answer review
+
+Set `PARAKH_CPP_REVIEW=1` in the server environment and restart PARAKH. Use **Ask Gargi** after running a program or selecting a trace step. The reviewer uses the existing `SARVAM_API_KEY`.
+
+After local checks, [Gemma 4 on Sarvam Token Factory](https://docs.sarvam.ai/api/token-factory/models) receives the same program, question, recent exchanges and run evidence plus Gargi’s draft. Each review uses one additional metered call. A disagreement, unclear response or timeout hides the draft and keeps it out of follow-up history. When possible, Gargi shows the recorded trace change instead.
+
+The review covers the English draft before Hindi translation. The second model can make mistakes and relies on the browser’s report. It never reruns a student’s code. The feature defaults to off. See the [live review checks](evidence/phase-46.md).

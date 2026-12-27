@@ -91,7 +91,7 @@ function create({
   }
   const { translate } = require('./mayura.cts') as {translate: import('./mayura.cts').Translate}
   const askCpp: (owner:string,b:Input)=>Promise<{status:number;body:unknown}> =
-    require('./cpp-tutor.cjs').create(provider,translate)
+    require('./cpp-tutor.cjs').create(provider,translate,process.env.PARAKH_CPP_REVIEW === '1')
   const {validStep,resultSpeech}=require('./cpp-reading.cts')
   function issueReading(owner:string,text:string,target:string){
     const ticket=randomUUID()

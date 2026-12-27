@@ -37,9 +37,16 @@ function install(server:Server,db:DatabaseSync,env:NodeJS.ProcessEnv,hosted:bool
   sockets.handleUpgrade(req,socket,head,ws=>{
    let worker:import('node:worker_threads').Worker|undefined,owner='',ready=false,closed=false
    let windowStart=Date.now(),bytes=0
+   const {turnGate}=require('./turn-gate.cts') as {turnGate:import('./turn-gate.cts').TurnGate}
+   const gate=turnGate(msg=>{
+    if(closed)return
+    if(ws.bufferedAmount>192000)return close('slow')
+    ws.send(msg instanceof Uint8Array?msg:JSON.stringify(msg))
+   })
    const close=(reason='end')=>{
     if(closed)return
     closed=true
+    gate.clear()
     clearTimeout(timer)
     if(owner)active.delete(owner)
     if(worker){
@@ -59,6 +66,7 @@ function install(server:Server,db:DatabaseSync,env:NodeJS.ProcessEnv,hosted:bool
      if(Date.now()-windowStart>=1000){windowStart=Date.now();bytes=0}
      bytes+=data.byteLength
      if(!binary||!ready||!data.byteLength||data.byteLength%2||bytes>64000)return close('invalid')
+     gate.microphone(data)
      worker?.postMessage(data)
      return
     }
@@ -84,8 +92,7 @@ function install(server:Server,db:DatabaseSync,env:NodeJS.ProcessEnv,hosted:bool
        clearTimeout(timer)
        timer=setTimeout(()=>close('limit'),120000)
       }
-      if(ws.bufferedAmount>192000)return close('slow')
-      ws.send(msg instanceof Uint8Array?msg:JSON.stringify(msg))
+      gate.receive(msg)
      })
     }catch{close('error')}
    })

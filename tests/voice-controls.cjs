@@ -9,7 +9,6 @@ const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',
   page.setDefaultTimeout(5000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('dialog',d=>d.accept())
   let transcript='2, 5, 5, 8 target 5',sends=0,speech=0
   await page.route('**/api/speech?*',r=>{speech++;const purpose=new URL(r.request().url()).searchParams.get('purpose');assert.equal(purpose,speech===2?'question':null);return r.fulfill({json:{transcript,raw:purpose?'Which index did we just check':transcript,degraded:false}})})
   await page.route('**/api/tutor',r=>{sends++;return r.fulfill({json:{replyId:'stub',answer:'The midpoint is index 2.'}})})
@@ -48,6 +47,7 @@ const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',
     assert(btn.x>=input.x&&btn.y>=input.y&&btn.x+btn.width<=input.x+input.width&&btn.y+btn.height<=input.y+input.height,id+' at '+width)
    }
    await page.click(id)
+   await page.click('#continueDecision')
    await page.waitForSelector(id+'[aria-pressed=true]')
    await page.click(id)
    await page.waitForFunction(([field,text])=>document.querySelector(field).value===text,[field,transcript])
@@ -90,6 +90,7 @@ const server=require('../server/main.cts').create({key:'mock',dbFile:':memory:',
   assert.equal(await page.locator('.replyAudio[title="Pause reply"]').count(),0)
   assert.equal(sends,2)
   await page.click('#questionMic')
+  await page.click('#continueDecision')
   await page.waitForSelector('#questionMic[aria-pressed=true]')
   await page.keyboard.press('Escape')
   await page.waitForFunction(()=>!busyMic)

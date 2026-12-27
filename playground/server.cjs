@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const clang='../node_modules/@live-codes/clang-wasm/'
-const files=new Map([['/','index.html'],['/cases.js','cases.js'],['/trace.js','trace.js'],['/app.js','app.js'],['/assistant.js','assistant.js'],['/worker.js','worker.js'],
+const files=new Map([['/decision.css','../web/decision.css'],['/decision.js','../web/decision.js'],['/','index.html'],['/cases.js','cases.js'],['/trace.js','trace.js'],['/app.js','app.js'],['/assistant.js','assistant.js'],['/worker.js','worker.js'],
  ['/style.css','style.css'],['/clang.js',clang+'dist/clang-wasm.global.js'],
  ['/license.txt',clang+'LICENSE'],['/notices.txt',clang+'THIRD-PARTY-NOTICES.md']])
 for(const name of ['runtime-manifest.v1.json','bin/clang.wasm.gz','bin/lld.wasm.gz','bin/memfs.wasm.gz','bin/sysroot.tar.gz']) files.set('/clang/'+name,clang+'assets/'+name)

@@ -22,7 +22,7 @@ assert.equal(judge(1,[-4,-2]).divergence,0)
 assert.equal(judge(0,[2,5,5,5,8],5).returned,2)
 assert(!judge(0,[2,5,5,5,8],5,2).fail)
 assert(judge(0,[5,5,8],5,2).fail)
-for(let args of [[0,[2,1],5],[1,[]],[1,[true]],[1,[10001]],[1,Array(21).fill(2)],[2,[2,2]],[10,[3]],[1,[1],0,2],[3,[1]]])assert.throws(()=>judge(...args))
+for(let args of [[0,[2,1],5],[1,[]],[1,[true]],[1,[10001]],[1,Array(21).fill(2)],[2,[2,2]],[10,[3]],[5,[1],0,2],[3,[1]]])assert.throws(()=>judge(...args))
 assert.deepEqual(parseUtterance('Teen 5 dalo, target 5'),{array:[5,5,5],target:5})
 assert.throws(()=>parseUtterance('999999 5 dalo'))
 console.log('Round transitions, invalid inputs and speech parser passed')
@@ -32,7 +32,7 @@ function walk(a){
  if(a.length){
  for(let i=0;i<tasks.length;i++)for(let t of usesTarget.includes(i)?[-1,0,1,2]:[0]){
  if(!validGen(i,a,t))continue
- for(let round of [0,12].includes(i)?[1,2]:[1]){
+ for(let round of require('../web/engine').hasRepair(i)?[1,2]:[1]){
  let before=a.slice(),r=judge(i,a,t,round)
  assert.equal(r.expected,r.ref.value)
  if(i===12&&round===1&&r.fail)assert(!judge(i,a,t,2).fail)

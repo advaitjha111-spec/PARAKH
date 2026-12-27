@@ -43,7 +43,6 @@ const server = hosted ? null : require('../server/main.cts').create({
     const p = await browser.newPage({ viewport: { width: 1020, height: 615 }, reducedMotion: 'reduce' })
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
-    p.on('dialog', (d) => d.accept())
     p.setDefaultTimeout(live ? 44000 : 4500)
     const root = hosted ? 'https://parakh-lab-wkzo.onrender.com' : 'http://127.0.0.1:' + server.address().port
     const missing = await p.goto(root + '/unknown-page', {timeout:90000})
@@ -95,6 +94,7 @@ const server = hosted ? null : require('../server/main.cts').create({
     const first = await p.innerText('#vivaPrompt')
     console.log(first)
     await p.click('#vivaMic')
+    await p.click('#continueDecision')
     await p.waitForSelector('#vivaMic[aria-pressed=true]')
     if (!live) await p.click('#vivaMic')
     await p.waitForFunction(() => document.querySelector('#vivaAnswer').value.length > 0)

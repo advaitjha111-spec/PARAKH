@@ -20,9 +20,9 @@ function plain(x: unknown, max: number): x is string {
   )
 }
 type Observation = { step:number; line:number; state:Record<string,unknown>; note:string }
-const {contradiction}: {contradiction:(text:string,array:number[],frames:Frame[])=>string|undefined}=require('./tutor-evidence.cjs')
-function consistent(text:string, array:number[], frames:Frame[]) {
-  if (contradiction(text,array,frames) || /`|=>|\b(?:function|while|if)\s*\(/i.test(text)) return false
+const {contradiction}: {contradiction:(text:string,array:number[],frames:Frame[],outcome:{expected:unknown;returned:unknown})=>string|undefined}=require('./tutor-evidence.cjs')
+function consistent(text:string, array:number[], frames:Frame[],outcome:{expected:unknown;returned:unknown}) {
+  if (contradiction(text,array,frames,outcome) || /`|=>|\b(?:function|while|if)\s*\(/i.test(text)) return false
   for(const match of text.matchAll(/\[([−+\d\s,.-]*,[−+\d\s,.-]*)\]/g)){
     const tokens=match[1].replaceAll('−','-').split(',').map(s=>s.trim())
     if(tokens.some(t=>!/^[-+]?\d+$/.test(t)))return false
@@ -83,7 +83,8 @@ async function confirmReasoning(provider: Provider, input: Input) {
 }
 function createViva(db: DatabaseSync, provider: Provider) {
   const saved = db.prepare('SELECT body,revision FROM attempt WHERE owner=? AND id=?')
-  const sessions = new Map<string, Session>(),
+  const {temporary}:{temporary:import('./temporary.cts').Temporary}=require('./temporary.cts')
+  const sessions = temporary<Session>(db,'viva',512),
     busy = new Set<string>()
   return async (owner: string, b: Input, json: Json) => {
     const { id, language, answer, ticket } = b
@@ -98,8 +99,7 @@ function createViva(db: DatabaseSync, provider: Provider) {
     const { task, array, target, round } = JSON.parse(String(row.body))
     const { bug, ref, divergence, expected, returned, fail } = judge(task, array, target, round)
     if (!fail) return json(409, { error: 'Find a counterexample first.' })
-    for (const [key, s] of sessions) if (s.until < Date.now()) sessions.delete(key)
-    const current = sessions.get(owner)
+    const current = sessions.get(owner,owner)
     const start = ticket === undefined && answer === undefined
     if (
       !start &&
@@ -185,7 +185,7 @@ function createViva(db: DatabaseSync, provider: Provider) {
               !trace[data.step - 1]))
         )
           continue
-        if (!prior && !consistent(data.question,array,frames))continue
+        if (!prior && !consistent(data.question,array,frames,{expected,returned}))continue
         if (!start && !prior && data.question.trim().toLowerCase()===current?.question.trim().toLowerCase())continue
         const assessment = start
           ? undefined
@@ -198,23 +198,23 @@ function createViva(db: DatabaseSync, provider: Provider) {
             }
         if (
           assessment?.level === 'supported' &&
-          !(await confirmReasoning(provider, {
+          (!!contradiction(String(answer),array,frames,{expected,returned}) || !(await confirmReasoning(provider, {
             ...evidence,
             turn: prior ? 'follow-up' : 'explain the mismatch',
-          }).catch(()=>false))
+          }).catch(()=>false)))
         ) {
           assessment.level = 'unconfirmed'
         }
-        if(assessment && (['retry','unconfirmed'].includes(assessment.level) ||
-          !plain(assessment.feedback,600) || !consistent(assessment.feedback,array,frames))){
+        if(assessment && (assessment.level==='unconfirmed' ||
+          !plain(assessment.feedback,600) || !consistent(assessment.feedback,array,frames,{expected,returned}))){
           assessment.feedback=coaching(trace,assessment.step,language,expected,returned)
         }
         if (prior) {
-          sessions.delete(owner)
+          sessions.delete(owner,owner)
           return json(200, { assessment, done: true })
         }
         const next = randomUUID()
-        sessions.set(owner, {
+        sessions.set(owner,owner, {
           id: next,
           run: id,
           language,

@@ -84,10 +84,10 @@ int main() {
 `, '3 -2 5 4', '10']
 const fields = [code, el('values'), el('goal')]
 let draft
-el('tryExample').onclick = () => {
+el('tryExample').onclick = async () => {
  const restoring = !!draft
  if (restoring && fields.some((field,i)=>field.value!==example[i]) &&
-     !confirm('Discard your example edits and restore your previous program and inputs?')) return
+     !await decide('Restore your draft?', 'This discards changes to the example and restores your program and inputs.', 'Restore draft')) return
  const next = draft || example
  draft = restoring ? null : fields.map(field=>field.value)
  fields.forEach((field,i)=>{ field.value = next[i] })
@@ -107,8 +107,8 @@ function reset(){
  lines()
  finish('Ready','Write your program, add input if needed, then run the test.')
 }
-el('reset').onclick=()=>{
- if((draft||code.value!==starter||el('values').value||el('goal').value)&&!confirm(draft ? 'Clear the example and your saved draft?' : 'Clear this program, input and expected output?'))return
+el('reset').onclick=async()=>{
+ if((draft||code.value!==starter||el('values').value||el('goal').value)&&!await decide('Clear the editor?',draft ? 'The example and your saved draft will be removed.' : 'The program, input and expected output will be removed.', 'Clear editor'))return
  reset()
  code.focus()
  code.setSelectionRange(starter.indexOf('    \n')+4,starter.indexOf('    \n')+4)

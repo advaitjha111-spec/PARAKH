@@ -298,6 +298,45 @@ function correctincreasing(a, unused, record) {
 }
 const fixes=[correctpatched,correctmaximum,correctrunnerUp,correctpair,correctlastMatch,correctcountTarget,correctmedian,correctbestSum,correctdistinctRun,correctcountSums,correctminGap,correctincreasing,correctNegative]
 
+// A second attempt fixes one fault but still violates the original contract.
+function repairMaximum(a, unused, record) {
+  let best = a[0]; record(1,{best},'Begin with the first value.')
+  for (let i = 1; i < a.length - 1; i++) {
+    best = Math.max(best, a[i]); record(3,{i,best},'Compare with '+a[i]+'.')
+  }
+  return best;
+}
+function repairPair(a, target, record) {
+  for (let i = 0; i < a.length; i++) {
+    let need = target - a[i]; record(2,{i,need},'Look for the complement '+need+'.')
+    if (need !== a[i] && a.includes(need)) { record(3,{i,need},'Found the complement at index '+a.indexOf(need)+'.')
+      return true;
+    }
+  }
+  return false;
+}
+function repairCount(a, target, record) {
+  let sum = 0, total = 0; record(1,{sum,total},'Start counting intervals.')
+  const seen = new Map([[0, 1]]);
+  for (let i = 0; i < a.length; i++) {
+    sum += a[i]; record(4,{i,sum,total},'Add the next value to the prefix sum.')
+    seen.set(sum, (seen.get(sum) || 0) + 1); record(5,{i,sum,total},'Record the current prefix.')
+    total += seen.get(sum - target) || 0; record(6,{i,sum,total},'Count matches for '+(sum-target)+'.')
+  }
+  return total;
+}
+const repairs=new Map([
+ [0,{fn:patched,hint:'What happens when the target comes first?',lesson:lessonsForFirst}],
+ [1,{fn:repairMaximum,hint:'Does every position get compared?',lesson:()=>['Check the last position','The loop ends before the final value is compared.',2,2,[-5,-2],0,'Where is the largest value?']}],
+ [3,{fn:repairPair,hint:'How do positions differ from values?',lesson:()=>['Distinct indices','Different positions can hold equal values. Search after the current index.',3,3,[4,4],8,'Which positions could form a pair?']}],
+ [9,{fn:repairCount,hint:'Which prefixes existed before this step?',lesson:()=>['Count before inserting','Recording the current prefix first counts an empty interval when the target is zero.',5,5,[2,-2],0,'Can an interval end before it starts?']}],
+ [12,{fn:repairNegative,hint:'Check the boundary indices.',lesson:()=>['Zero is an index','Return the saved index directly.',6,6,[-1,0],0,'What if the first value is negative?']}]
+])
+function lessonsForFirst(){return lessons[12]}
+function hasRepair(i){return repairs.has(i)}
+function implementation(i,second){
+ return second?repairs.get(i).fn:specs[i][4]||[first,maximum,runnerUp,pair][i]
+}
 function runCase(fn,a,t){
  const trace=snapshot(fn,a,t)
  frames=trace.frames;input=a;target=t;lines=trace.lines
@@ -311,11 +350,11 @@ function snapshot(fn,a,t){
  }
  let got=fn(a,t,record),last=frames.at(-1)
  if(!last)return {frames,lines,value:got,revision:REVISION}
- record(lines.findIndex(l=>l.trim().startsWith('return ')&&(![first,pair,correctpair].includes(fn)||(got===-1||got===false?l.includes('-1')||l.includes('false'):l.includes('mid')||l.includes('true')))),last.v,'Return '+got+'.',last.a)
+ record(lines.findIndex(l=>l.trim().startsWith('return ')&&(![first,pair,repairPair,correctpair].includes(fn)||(got===-1||got===false?l.includes('-1')||l.includes('false'):l.includes('mid')||l.includes('true')))),last.v,'Return '+got+'.',last.a)
  return {frames,lines,value:got,revision:REVISION}
 }
 function reduceCase(id,a,t,round=1){
- const fn=round===2?(id===12?repairNegative:patched):specs[id][4]||[first,maximum,runnerUp,pair][id]
+ const fn=implementation(id,round===2)
  return compact({id,a,t,fn})
 }
 function compact(r){
@@ -467,10 +506,10 @@ function divergence(bug,ref){
  return -1
 }
 function judge(i,a,t,round=1){
- if(!Number.isInteger(i)||!specs[i]||!Array.isArray(a)||![1,2].includes(round)||round===2&&![0,12].includes(i))throw Error('Invalid challenge')
+ if(!Number.isInteger(i)||!specs[i]||!Array.isArray(a)||![1,2].includes(round)||round===2&&!hasRepair(i))throw Error('Invalid challenge')
  if(!usesTarget.includes(i))t=0
  if(!validGen(i,a,t))throw Error('Invalid input')
- const fn=round===2?(i===12?repairNegative:patched):specs[i][4]||[first,maximum,runnerUp,pair][i]
+ const fn=implementation(i,round===2)
  const bug=snapshot(fn,a,t),ref=snapshot(i===0&&round===1?correctFirst:fixes[i],a,t),expected=oracleGen(i,a,t)
  if(ref.value!==expected)throw Error('Reference mismatch')
  return {expected,returned:bug.value,fail:bug.value!==expected,bug,ref,divergence:divergence(bug,ref)}
@@ -527,8 +566,14 @@ const lessons=[
 ['Keep growth strict','Replace the first tail greater than or equal to the new value. Equal values cannot lengthen a strictly increasing sequence.',6,6,[1,1],5,'Can two equal values form an increasing sequence?'],
 ['Zero is a valid index','The search already uses −1 for a missing target. Returning the saved index directly preserves matches at zero.',12,12,[5,5,8],5,'What if the target starts at index zero?']
 ]
-function reviewLesson(i,second){return i===12?(second?['Zero is an index','Return the saved index directly.',6,6,[-1,0],0,'What if the first value is negative?']:['Inspect the tail','Visit every position until a match.',2,2,[0,-1],0,'Where does the loop stop?']):lessons[second?12:i]}
-function practiceHint(task,second){return (specs[task][8]||[second?'What happens when the target comes first?':'Put the target at more than one index.','Try an array with no positive numbers or zero.','Repeat the largest number.','Try one value equal to half the target.'][task])}
+function reviewLesson(i,second){
+ if(second)return repairs.get(i).lesson()
+ return lessons[i]&&i!==12?lessons[i]:['Inspect the tail','Visit every position until a match.',2,2,[0,-1],0,'Where does the loop stop?']
+}
+function practiceHint(task,second){
+ if(second)return repairs.get(task).hint
+ return specs[task][8]||['Put the target at more than one index.','Try an array with no positive numbers or zero.','Repeat the largest number.','Try one value equal to half the target.'][task]
+}
 function readChallenge(i,step,message){
  return tasks[i]+'. '+challengeBrief(i)+(message?' Step '+step+'. '+message:'')
 }
@@ -555,4 +600,4 @@ function readReport(i,round,expected,returned,unlocked){
  const outcome=expected===returned?'The outputs match for this input. A different case may still expose a bug.':'The outputs differ.'
  return challengeBrief(i)+' The expected result was '+expected+'. The program returned '+returned+'. '+outcome+(unlocked?' '+lesson:'')
 }
-if(typeof module!=='undefined')module.exports={tutorialScript,integerParts,normalizeDigits,readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}
+if(typeof module!=='undefined')module.exports={hasRepair,tutorialScript,integerParts,normalizeDigits,readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}

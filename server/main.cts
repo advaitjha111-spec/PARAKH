@@ -56,13 +56,17 @@ function create({
     BEGIN DELETE FROM verification WHERE rowid <= NEW.rowid - 1000; END`)
   const logJob = db.prepare('INSERT INTO verification VALUES(?,?,?,?,?,?)')
   const store = (require('./store.cts') as import('./store.cts').StoreFactory)(db)
-  async function provider(endpoint: string, body: FormData | Input, cancel?:AbortSignal): Promise<ProviderReply> {
+  async function charge(cancel?:AbortSignal){
     cancel?.throwIfAborted()
     if (!key) throw Error('offline')
     // Admission covers the first call. Charge follow-ups to the same request owner.
     const usage=metering.getStore()
     if(hosting&&usage?.owner&&usage.calls++>0&&!admit(usage.owner))throw Error('quota')
     if (reserve && !(await reserve())) throw Error('quota')
+    cancel?.throwIfAborted()
+  }
+  async function provider(endpoint: string, body: FormData | Input, cancel?:AbortSignal): Promise<ProviderReply> {
+    await charge(cancel)
     const multipart = body instanceof FormData
     const r = await request('https://api.sarvam.ai/' + endpoint, {
       method: 'POST',
@@ -99,17 +103,18 @@ function create({
   const {validStep,resultSpeech}=require('./cpp-reading.cts')
   function issueReading(owner:string,text:string,target:string){
     const ticket=randomUUID()
-    for (const [id,item] of readings) if (item.expires <= Date.now()) readings.delete(id)
-    if (readings.size >= 256) readings.delete(readings.keys().next().value!)
-    readings.set(ticket,{owner,text,target,expires:Date.now()+900000})
+    readings.set(owner,ticket,{owner,text,target,expires:Date.now()+900000})
     return ticket
   }
-  const readings = new Map<string,{ owner: string; text: string; target: string; expires: number }>()
+  const {temporary}:{temporary:import('./temporary.cts').Temporary}=require('./temporary.cts')
+  const readings = temporary<{owner:string;text:string;target:string;expires:number}>(db,'reading',256)
   const viva=(require('./viva.cts') as {createViva:import('./viva.cts').VivaFactory}).createViva(db,provider)
   const tutor: Tutor = require('./tutor.cjs')(db, provider, definitions)
   const files: Record<string, string> = {
     '/engine.js': 'text/javascript',
     '/capture.js': 'text/javascript',
+    '/decision.js': 'text/javascript',
+    '/decision.css': 'text/css',
     '/ux.js': 'text/javascript',
     '/polish.css': 'text/css',
     '/index.html': 'text/html',
@@ -324,14 +329,13 @@ function create({
         res.once('close',()=>abort.abort())
         scans.add(owner)
         try {
-          if (reserve && !(await reserve())) return json(429,{error:'quota'})
           const {extract}=require('./worksheet.cts') as {extract:import('./worksheet.cts').Extract}
-          const fields=await extract(buf.subarray(0,end+2),key,request,AbortSignal.any([abort.signal,AbortSignal.timeout(32000)]))
+          const fields=await extract(buf.subarray(0,end+2),key,request,AbortSignal.any([abort.signal,AbortSignal.timeout(32000)]),charge)
           return fields?json(200,fields):json(422,{error:'No clear input array'})
         } finally {scans.delete(owner)}
       }
       if (route === '/api/narrate') {
-        const reading = typeof b.ticket === 'string' ? readings.get(b.ticket) : null
+        const reading = typeof b.ticket === 'string' ? readings.get(owner,b.ticket) : null
         if (!reading || reading.owner !== owner || reading.expires <= Date.now())
           return json(422, { error: 'Open the translation again' })
         const result = await provider('text-to-speech', {
@@ -366,7 +370,7 @@ function create({
         } else if (lesson && typeof lesson === 'object') {
           const {kind,index,round} = lesson as Input
           if ((kind==='guide'||kind==='hint') && typeof index==='number' && Number.isInteger(index) &&
-              index>=0 && index<tasks.length && (round===1 || (round===2 && [0,12].includes(index))))
+              index>=0 && index<tasks.length && (round===1 || (round===2 && engine.hasRepair(index))))
             source = engine.readLesson(kind,index,round)
         } else if (typeof task === 'number' && Number.isInteger(task) && task >= 0 && task < tasks.length)
           source = engine.readChallenge(task)
@@ -456,7 +460,7 @@ function create({
         return json(reply.status,reply.body)
       }
       if (route === '/api/cpp/listen') {
-        const saved=typeof b.ticket==='string'?readings.get(b.ticket):null
+        const saved=typeof b.ticket==='string'?readings.get(owner,b.ticket):null
         const step=validStep(b.cppStep)
         if(typeof b.ticket==='string'&&(!saved||saved.owner!==owner||saved.expires<=Date.now()))return json(422,{error:'Reply expired'})
         const text=saved?.text||(step?String(b.cppStep).replaceAll('`',''):resultSpeech(b))
@@ -499,7 +503,8 @@ function create({
   }))
 
   const liveViva=key?(require('./live-viva.cts') as {install:import('./live-viva.cts').Install}).install(server,db,voiceEnv,!!hosting,reserve,voiceStart):null
-  server.on('close', () => {queue.close();db.close();void accounts?.close()})
+  const cleanup=setInterval(readings.purge,60000).unref()
+  server.on('close', () => {clearInterval(cleanup);queue.close();db.close();void accounts?.close()})
   return Object.assign(server, { queue })
 }
 if (require.main === module) {

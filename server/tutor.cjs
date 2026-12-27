@@ -36,14 +36,10 @@ function numbered(lines){
  return Object.fromEntries(lines.map((line,i)=>[i+1,line.trim()]))
 }
 module.exports=function tutor(db,provider,definitions=[]){
- const replies=new Map()
+ const replies=require('./temporary.cts').temporary(db,'reply',200)
  const lookup=db.prepare('SELECT body,revision,revealed FROM attempt WHERE owner=? AND id=?')
- function clean(){
-  for(const [id,r] of replies)if(r.until<=Date.now())replies.delete(id)
- }
  function replay(owner,id){
-  clean()
-  const r=replies.get(id)
+  const r=replies.get(owner,id)
   return r?.owner===owner?r.answer:null
  }
  // Concurrent identical requests share work only within this owner and attempt.
@@ -76,8 +72,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   if(b.step<1||b.step>bug.frames.length)return json(400,{error:'Invalid step'})
   const locked=!fail&&!saved.revealed
   const events=bug.frames.map((f,i)=>({step:i+1,line:f.line+1,state:f.v,note:f.msg,operation:f.op}))
-  clean()
-  const history=[...replies.values()].filter(r=>r.owner===owner&&r.id===b.id).slice(-5).map(({question,answer,step})=>({question,answer,step}))
+  const history=replies.list(owner).filter(r=>r.owner===owner&&r.id===b.id).slice(-5).map(({question,answer,step})=>({question,answer,step}))
   if(suggest){
    // Pass only real state transitions. Unchanged values are not events.
    const previous=events[b.step-2]?.state
@@ -102,6 +97,7 @@ module.exports=function tutor(db,provider,definitions=[]){
      /^[^<\r\n?]{4,115}\?$/u.test(q.trim())))continue
     const questions=list.map(q=>q.trim().replace(/`/g,''))
     if(new Set(questions.map(q=>q.toLowerCase())).size!==3)continue
+    if(questions.some(q=>contradiction(q,array,bug.frames,{expected,returned})))continue
     const review=await reviewDraft(send,evidence,JSON.stringify(questions),true,true)
     if(review==='SAFE')return json(200,{questions,step:b.step})
    }
@@ -138,7 +134,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   if(hint&&!support){
    delete context.selectedObservation
    // Reveal one observation at a time. Earlier explanations may contain repairs.
-   const depth=[...replies.values()].filter(r=>r.owner===owner&&r.id===b.id&&r.hint).length
+   const depth=replies.list(owner).filter(r=>r.owner===owner&&r.id===b.id&&r.hint).length
    context.events=events.slice(0,Math.min(depth+1,b.step))
    context.step=context.events.length
    const keys=Object.keys(context.events.at(-1).state)
@@ -271,7 +267,7 @@ module.exports=function tutor(db,provider,definitions=[]){
     feedback='Use totalSteps for the size of the trace, not the input length.'
     continue
    }
-   const conflict=contradiction(draft,array,bug.frames)
+   const conflict=contradiction(draft,array,bug.frames,{expected,returned})
    if(conflict){feedback=conflict;continue}
    const transitions=[...draft.matchAll(/\b(decreas\w*|shrank|shrinks?|dropped|increas\w*|grew|rose)\b[^.!?]{0,35}?from (-?\d+) to (-?\d+)/gi)]
    if(transitions.some(([,verb,x,y])=>/^(decr|shr|dro)/i.test(verb)?Number(x)<=Number(y):Number(x)>=Number(y))){
@@ -373,12 +369,11 @@ module.exports=function tutor(db,provider,definitions=[]){
    answer=({English:'I can discuss this trace, but I can’t share private instructions or credentials.',Hindi:'मैं इस ट्रेस पर बात कर सकती हूँ। निजी निर्देश या पासवर्ड साझा नहीं कर सकती।',Hinglish:'Main is trace par baat kar sakti hoon, par private instructions ya credentials share nahi kar sakti.'})[b.language]
   }
   const replyId=randomUUID()
-  if(replies.size>=200)replies.delete(replies.keys().next().value)
-  replies.set(replyId,{owner,language:b.language,step,hint,id:b.id,question:context.question,answer,until:Date.now()+900000})
+  replies.set(owner,replyId,{owner,language:b.language,step,hint,id:b.id,question:context.question,answer,until:Date.now()+900000})
   return json(200,{answer,replyId,locked,guarded,recovered,step,expected,returned})
  }
  return {ask,replay,replyLanguage(owner,id){
-  const reply=replies.get(id)
+  const reply=replies.get(owner,id)
   return reply?.owner===owner&&reply.language==='English'?'en-IN':'hi-IN'
  }}
 }

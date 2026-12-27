@@ -20,13 +20,14 @@ function parseFields(result: unknown){
   const t=normalizeDigits(String(target??'')).trim().replace(/^([+-])\s+(?=\d)/,'$1')
   return {array:tokens.map(Number),target:integer(t)?Number(t):null}
 }
-async function extract(image:Buffer,key:string,request:typeof fetch,signal:AbortSignal){
+async function extract(image:Buffer,key:string,request:typeof fetch,signal:AbortSignal,charge:(signal:AbortSignal)=>Promise<void>){
   const form=new FormData()
   form.append('file',new Blob([new Uint8Array(image)],{type:'image/jpeg'}),'input.jpg')
   form.append('schema',JSON.stringify(schema))
   form.append('language','en-IN')
   form.append('mode','basic')
   const call=async(path:string,body?:FormData):Promise<Input>=>{
+    await charge(signal)
     const response=await request('https://api.sarvam.ai/doc-ai/v1/job/'+path,{
       method:body?'POST':'GET',body,redirect:'error',signal,headers:{'api-subscription-key':key},
     })

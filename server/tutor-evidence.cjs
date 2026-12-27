@@ -112,7 +112,25 @@ function evidence(task,array,target,events,expected,returned){
 }
 
 // Reject arithmetic or index claims that contradict the input, regardless of the reviewer.
-function contradiction(text,array,frames){
+function contradiction(text,array,frames,outcome){
+ // Compare direct claims to the run. Leave counterfactuals and quoted alternatives to semantic review.
+ const normalized=normalizeDigits(text.replace(/\x60|\*\*/g,'')).replaceAll('−','-')
+ for(const clause of normalized.split(/(?<=[.!?।;])\s+/u)){
+  if(/\b(?:if|would|could|suppose|imagine|instead|unless|hypothetical|agar|should|might|not|never)\b|अगर|यदि|नहीं|[?？]$/iu.test(clause))continue
+  if(outcome){
+   const claim=/(?:\b(expected|actual|returned)\s+(?:output|answer|result|value)|\b(?:the\s+)?(?:program|code|algorithm|function)\s+return(?:s|ed)|(?:अपेक्षित|वास्तविक)\s+(?:परिणाम|मान))\s*(?:is|was|है|:|=)?\s*(true|false|-?\d+(?:\.\d+)?)(?![\w]|\.\d|\s*[+*/×-])/giu
+   for(const [phrase,kind,value] of clause.matchAll(claim)){
+    const expected=kind?.toLowerCase()==='expected'||phrase.startsWith('अपेक्षित')
+    const parsed=/true|false/i.test(value)?value.toLowerCase()==='true':Number(value)
+    if(parsed!==(expected?outcome.expected:outcome.returned))return 'Check the expected and actual outputs in this run.'
+   }
+  }
+  if(frames)for(const [,step,name,value] of clause.matchAll(/(?:\bstep|चरण)\s*#?(\d+)\s*(?:[:,]|पर|pe|par)?\s*([a-z_]\w*)\s*(?:=|was|is|है)\s*(-?\d+(?:\.\d+)?)(?!\w|\.\d|\s*[+*/×-])/giu)){
+   const frame=frames[Number(step)-1]
+   if(!frame||Object.hasOwn(frame.v,name)&&Number(frame.v[name])!==Number(value))
+    return 'Check the named variable against the recorded step.'
+  }
+ }
  // Match a claimed return to the actual return event, not the comparison that triggered it.
  if(frames?.length){
   const claims=[
@@ -124,7 +142,7 @@ function contradiction(text,array,frames){
     return 'The return is recorded at step '+frames.length+'. Distinguish it from earlier comparisons. Omit step numbers unless requested.'
   }
  }
- const clean=normalizeDigits(text.replace(/`|\*\*/g,''))
+ const clean=normalized
  // Validate explicit arithmetic identities without interpreting model text as code.
  for(const [,a,op,b,c] of clean.matchAll(/(?<![\d.])(?<![+*/()×\-\d]\s*)(-?\d+(?:\.\d+)?)\s*([+*×÷\/-])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|[\s]*[+*/×-])/gu)){
   const result=op==='+'?Number(a)+Number(b):op==='-'?Number(a)-Number(b):

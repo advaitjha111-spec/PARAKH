@@ -1,12 +1,25 @@
-// Live PostgreSQL integration. All writes use one connection and are rolled back.
+// Embedded PostgreSQL by default. --neon explicitly opts into the configured database. All writes use one connection and are rolled back.
 // Google identity is injected here only. No real learner or browser account is used.
 const assert=require('node:assert/strict')
 const pg=require('pg')
 const {randomUUID}=require('node:crypto')
 const {chromium}=require('playwright-core')
 const {REVISION}=require('../web/engine')
-assert(process.argv.includes('--neon')&&process.env.DATABASE_URL)
-const client=new pg.Client({connectionString:process.env.DATABASE_URL})
+const live=process.argv.includes('--neon')
+if(live)assert(process.env.DATABASE_URL)
+function localClient(){
+ const {PGlite}=require('@electric-sql/pglite')
+ const db=new PGlite()
+ return {
+  connect:()=>db.exec(fs.readFileSync(path.join(__dirname,'../db/031-accounts.sql'),'utf8')),
+  async query(sql,args){
+   const result=await db.query(sql,args)
+   return {...result,rowCount:result.rows.length||result.affectedRows||0}
+  },
+  end:()=>db.close()
+ }
+}
+const client=live?new pg.Client({connectionString:process.env.DATABASE_URL}):localClient()
 const fs=require('node:fs'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'parakh42-'))
 const file=path.join(dir,'cache.db')
@@ -34,7 +47,7 @@ async function start(){
   const question=JSON.parse(JSON.parse(options.body).messages[1].content)
   const content=question.answer?JSON.stringify({level:'partial',feedback:'Review this step.',question:'Which value was returned?',step:1}):'Where did the total change?'
   return Response.json({choices:[{message:{content}}]})
- },accounts:{clientId:'test',url:process.env.DATABASE_URL,
+ },accounts:{clientId:'test',url:live?process.env.DATABASE_URL:'local',
   verify:async token=>({sub:prefix+token.split('.')[0],nonce:token.split('.')[1],name:'Fixture'})}})
  await new Promise(ok=>app.listen(0,'127.0.0.1',ok))
  base='http://127.0.0.1:'+app.address().port
@@ -144,11 +157,11 @@ async function login(ctx,who){
   await page.evaluate(()=>localStorage.setItem('parakh.v2',JSON.stringify({runs:[{at:1,i:1,a:[-13,-11]}],done:[]})))
   const count=async()=>Number((await client.query('SELECT count(*) n FROM parakh.runs WHERE student=$1',[student])).rows[0].n)
   const original=await count()
-  page.on('dialog',d=>d.accept())
   for(let n=0;n<2;n++){
    await page.click('#avatar')
    const loaded=page.waitForEvent('load')
    await page.getByText(/Import guest tests/).click()
+   await page.click('#continueDecision')
    await loaded
    await page.waitForSelector('#avatar[aria-label="Profile · Fixture"]')
    assert.equal(await count(),original+1)
@@ -163,7 +176,7 @@ async function login(ctx,who){
   assert.equal((await post(a,'runs',data)).status(),200)
   assert.equal((await post(c,'auth/logout',{},second.session)).status(),200)
   assert.equal((await (await get(c)).json()).student,null)
-  console.log('Passed Neon restart, >50 replay, idempotency, conflicts, failed run/reveal, outage, cross-device isolation, session recovery and logout')
+  console.log(live?'Neon':'PGlite','passed restart, >50 replay, idempotency, conflicts, failed run/reveal, outage, cross-device isolation, session recovery and logout')
  }finally{
   if(browser)await browser.close()
   if(app?.listening)await stop()

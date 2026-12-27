@@ -297,7 +297,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 <small>Translate shows text only. Play uses Sarvam speech. Close this window to keep listening while you read.</small>
 </dialog>
 <dialog id="modal"><div class="row"><small id="label"></small><button aria-label="Close" id="close" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
-<script src="engine.js"></script><script src="ux.js"></script><script>
+<link rel="stylesheet" href="decision.css"><script src="decision.js"></script><script src="engine.js"></script><script src="ux.js"></script><script>
 
 
 
@@ -614,16 +614,16 @@ function execute(animate=false){ $('inputError').textContent='';
  stop();const parts=integerParts($('values').value),a=parts.map(Number),targetText=normalizeDigits($('goal').value).trim(),t=Number(targetText)
  let err=labInputError(parts,a,targetText)
  $('notice').textContent=err;$('report').hidden=!!err;if(err)return
- let fn=task===12&&second?repairNegative:specs[task][4]||[second?patched:first,maximum,runnerUp,pair][task]
+ let fn=implementation(task,second)
  let got=runCase(fn,a,t)
  let want=task>3?specs[task][7](a,t):[a.indexOf(t),Math.max(...a),[...new Set(a)].sort((x,y)=>y-x)[1],a.some((x,i)=>a.slice(i+1).includes(t-x))][task]
  $('src').innerHTML=lines.map((s,i)=>'<code><i>'+(i+1)+'</i>'+s.replaceAll('<','&lt;').replace(/\b(function|return|let|while|for|if|else|true|false)\b/g,'<b>$1</b>').replace(/\b(\d+)\b/g,'<u>$1</u>')+'</code>').join('')
  let fail=got!==want
  $('expected').textContent=want;$('actual').textContent=got;$('report').classList.toggle('fail',fail)
  $('verdict').textContent=fail?'Counterexample found':animate?'Passed this input':'Example run'
- $('reason').textContent=fail?task===12&&second?'Index zero is falsy.':specs[task][9]||[second?'The final check rejects index 0. Zero is a valid index.':'The search stops at index '+got+', but the first match is at index '+want+'.','The initial zero is larger than every input value.','Duplicate values can occupy both top positions.','A single element was paired with itself.'][task]:animate?'Both versions agree on this input. Try another case.':'Change the array and run a test to find a mismatch.'
+ $('reason').textContent=fail?second?reviewLesson(task,true)[1]:specs[task][9]||['The search stops at index '+got+', but the first match is at index '+want+'.','The initial zero is larger than every input value.','Duplicate values can occupy both top positions.','A single element was paired with itself.'][task]:animate?'Both versions agree on this input. Try another case.':'Change the array and run a test to find a mismatch.'
  let next=$('nextAction');next.hidden=false
- if(fail&&[0,12].includes(task)&&!second){next.textContent='Break the fix →';next.onclick=()=>lab(task,true,a,t)}
+ if(fail&&hasRepair(task)&&!second){next.textContent='Break the fix →';next.onclick=()=>lab(task,true,a,t)}
  else if(fail){if(animate&&(!second||statusOf(task)==='Round 2'))solved.add(task);next.textContent='More challenges ↗';next.onclick=library}
  else{next.textContent='Get a hint';next.onclick=()=>{learning(task).help=true;$('hintBox').hidden=false;$('hintBox').textContent='Gargi  /  Hint   ·   '+practiceHint(task,second);addHintReader()}}
  const entry=remember(animate,fail,a,t); saveRun(fn,a,t,got,want);latest.context=activeGenerated;
@@ -646,7 +646,7 @@ function lab(i=0,r=false,a,t=5,g=null){clearExtras();$('gen').hidden=true;active
  stop();closeVoice();modal.close();$('catalog').hidden=true;task=i;second=r;let meta=specs[i]
  document.querySelector('main:not(#desk)').hidden=true;$('desk').hidden=false
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===1))
- $('round').textContent=topics[i]+(i&&i!==12?'':r?' / Round 02':' / Round 01')
+ $('round').textContent=topics[i]+(!hasRepair(i)?'':r?' / Round 02':' / Round 01')
  $('nameLab').textContent=tasks[i];$('brief').textContent=challengeBrief(i)
  $('fileName').textContent=(meta[4]?.name||['first_match','maximum','second_largest','two_sum'][i])+(r?'_fix':'')+'.js'
  $('values').value=a?a.join(', '):meta[6]||[r?'2, 5, 5, 5, 8':'2, 4, 5, 7, 8','1, 3, 6, 2','3, 5, 8','3, 7, 9'][i]
@@ -766,7 +766,7 @@ function results(){clearExtras();
  let r=showing=latest,i=r.id
  document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='analysis')
  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===1))
- $('resultName').textContent=tasks[i]+([0,12].includes(i)?' / Round '+(r.round?'02':'01'):'')
+ $('resultName').textContent=tasks[i]+(hasRepair(i)?' / Round '+(r.round?'02':'01'):'')
  $('summary').classList.toggle('miss',r.fail)
  $('outcome').textContent=r.fail?'Counterexample found':'Outputs match'
  $('headline').textContent=r.fail?'You found a bug.':'This test passed.'
@@ -777,7 +777,7 @@ function results(){clearExtras();
  for(const id of ['issueLine','issueName','insight','minus','plus','practiceText','practiceTitle'])$(id).textContent=''
  $('follow').onclick=null
  let btn=$('continueRun')
- let nextRound=r.fail&&[0,12].includes(i)&&!r.round
+ let nextRound=r.fail&&hasRepair(i)&&!r.round
  btn.textContent=nextRound?'Break the fix →':r.fail?'Next challenge →':'Try another input →'
  btn.onclick=()=>nextRound?lab(i,true,r.a,r.t):r.fail?lab((i+1)%tasks.length):restoreRun()
  startDiff(r.fail);scrollTo(0,0)
@@ -908,9 +908,9 @@ async function verifyForm(e){
  e.preventDefault();invalidate()
  const serial=token,topic=$('custom').value.trim(),i=+$('pattern').value,d=mode
  if(topicOptions(topic).length){$('genError').textContent='Choose one of the two topics above.';return}
- if(topic&&$('pattern').value===''&&provider&&confirm('Send this topic to Sarvam 105B to find a supported algorithm?')){
+ if(topic&&$('pattern').value===''&&provider&&await decide('Find a matching algorithm?', 'Share your topic with Sarvam 105B to find a supported challenge.', 'Find match')){
  try{const choice=await api('topic',{topic});if(serial!==token)return
- if(confirm('Generate a '+choice.name+' challenge?')){suggest(choice.task);return verifyForm(e)}
+ if(await decide('Generate a challenge?',choice.name+' matches your topic.', 'Generate')){suggest(choice.task);return verifyForm(e)}
  }catch{if(serial===token)$('genError').textContent='Choose one of the suggested topics.'}
  return}
  if(!topic||$('pattern').value===''){$('genError').textContent='Choose a suggested topic or enter a challenge name.';return}

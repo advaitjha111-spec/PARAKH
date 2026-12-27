@@ -2,20 +2,20 @@
 
 ## Input and outcome
 
-Use integer arrays of length 1–20 with magnitudes up to 10,000. Targeted tasks require an integer target in the same range. IDs 0 and 4 require nondecreasing arrays. ID 2 needs two distinct values and ID 10 needs two entries. IDs are zero-based. Each of tasks 0 and 12 supports a second round. Output equality is exact on numbers or booleans. Median halves are exactly representable in this domain.
+Use integer arrays of length 1–20 with magnitudes up to 10,000. Targeted tasks require an integer target in the same range. IDs 0 and 4 require nondecreasing arrays. ID 2 needs two distinct values and ID 10 needs two entries. IDs are zero-based. Tasks 0, 1, 3, 9 and 12 support a second round. The repair registry in `web/engine.js` drives the Lab, hints, replay, progress and judge. Each attempt runs against the same independent oracle. Output equality is exact on numbers or booleans. Median halves are exactly representable in this domain.
 
 |ID|Family and deliberate fault|Independent check|Example that fails|
 |---|---|---|---|
 |0|Binary search returns on equality. Round two rejects saved index zero.|First index scan|[2,5,5,5,8] t=5 then [5,5,8] t=5|
-|1|Maximum begins at zero|Math.max|[-4,-2]|
+|1|Maximum begins at zero. Round two skips the tail.|Math.max|[-4,-2] then [1,3]|
 |2|Second largest counts duplicates|Distinct descending sort|[1,2,2]|
-|3|Complement can reuse the current index|Enumerate only pairs i < j|[5] t=10|
+|3|Complement can reuse the current index. Round two excludes equal values at distinct positions.|Enumerate only pairs i < j|[5] t=10 then [5,5] t=10|
 |4|Last match skips final candidate|lastIndexOf|[5] t=5|
 |5|Frequency skips position zero|Count all matching entries|[5] t=5|
 |6|Median uses the upper middle|Mean of both center indices|[1,2]|
 |7|Maximum subarray admits empty sums|Enumerate nonempty intervals|[-1]|
 |8|Distinct window moves left backward|Enumerate distinct intervals|[1,2,2,1]|
-|9|Prefix sum set loses multiplicity|Count intervals by actual sum|[0,0] t=0|
+|9|Prefix sum set loses multiplicity. Round two includes empty intervals.|Count intervals by actual sum|[0,5] t=5 then [2,-2] t=0|
 |10|Smallest gap misses final pair|All unordered absolute differences|[1,8,9]|
 |11|LIS accepts equal neighbors|Quadratic strict subsequence DP|[1,1]|
 |12|First negative skips the final element. Repair loses index zero in multi-value arrays.|findIndex below zero|[0,-1] then [-1,0]|
@@ -52,7 +52,13 @@ Run npm start. Use JSON requests except for audio. There is no public authentica
 
 For a targeted run add "target":5 to the JSON. GET health to obtain a 30-day HttpOnly session cookie before POST. Send revision 3.0.0 and a unique requestId for retry protection on runs. A successful counterexample unlocks round two where supported. GET /api/history/{id} returns owned input for replay. The generated witness stays private on the server. Local creator mode computes its own witness. Server reveal checks ownership. Unsupported topics receive 422, malformed inputs 400, missing provider configuration 503, quota 429, timeout 504 and other provider failures 502.
 
-## Suggested production tables
+## Storage in this release
+
+The [account migration](../db/031-accounts.sql) defines durable student, session, run and Viva tables. Guest history and the run cache use [SQLite](../server/store.cts). A first visit reserves a random cookie. Only a subsequent POST with that cookie creates a guest learner. The server retains up to 2,048 unused reservations. Active sessions are separate. If a guest loses the server session, the browser can resubmit a locally available counterexample before retrying a second-round save. The server judges both attempts.
+
+[Temporary data](../server/temporary.cts) includes owner-scoped tutor replies, reading text and unfinished Viva exchanges. The server checks expiry on each read and prunes old entries periodically. Limits are 200 replies, 256 readings and 512 Viva exchanges per database. Concurrent operations and microphone streams remain process-local.
+
+## Possible future schema
 
 - learner(id, locale, created_at, deletion_at)
 - challenge_version(id, family, seed, version, statement, constraints, mutation_id, oracle_version, state)
@@ -70,4 +76,4 @@ The thirteen guided challenges supply server-verifiable traces. [Voice practice]
 
 C++ runs separately in the browser. Its snapshots and output are student-provided observations, never evidence for an official score. A manual `// watch: a[i], best` records the array, index and best at a statement. Initialize the whole array first. The tracer does not evaluate arbitrary index expressions or prove that memory was initialized. Wrap complex branches in braces. Each trace supports up to 240 instrumentation sites, 100 recorded steps, ten variables per site and the first sixteen elements of an array.
 
-C++ playback accepts a server-issued reply ticket, a trace description in the engine's numeric grammar, or a known run status with numeric output. Free-form program text is not read aloud. Tickets expire after fifteen minutes or earlier if the shared 256-entry cache fills or the process restarts. A failed Hindi translation leaves the English reply available.
+C++ playback accepts a server-issued reply ticket, a trace description in the engine's numeric grammar, or a known run status with numeric output. Free-form program text is not read aloud. Tickets expire after fifteen minutes or earlier if the shared 256-entry cache fills or the SQLite file is replaced. A failed Hindi translation leaves the English reply available.

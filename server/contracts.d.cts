@@ -46,6 +46,7 @@ export type Proof = {
   samples: unknown[]
 }
 export type Engine = {
+  hasRepair(task:number):boolean
   REVISION: string
   tasks: string[]
   readChallenge(task: number, step?: number, message?: string): string

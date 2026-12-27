@@ -30,6 +30,10 @@ async function check(){
    })
   }
   await p.goto(base+'/guides',{timeout:90000})
+  if(!server){
+   await p.waitForSelector('#translateGuide:visible,#continueGuest:visible')
+   if(await p.isVisible('#continueGuest'))await p.click('#continueGuest')
+  }
   await p.waitForSelector('#translateGuide')
   for(const {index,id} of catalog){
    const prefix=base+'/tutorials/'+index+'/'+id+'/hi-IN'

@@ -10,10 +10,12 @@ function store(db: import('node:sqlite').DatabaseSync) {
   db.exec(`CREATE TABLE IF NOT EXISTS learner(id TEXT PRIMARY KEY,expires INTEGER);
  CREATE TABLE IF NOT EXISTS attempt(id TEXT PRIMARY KEY,owner TEXT,created INTEGER,revision TEXT,request TEXT,body TEXT,failed INTEGER,revealed INTEGER DEFAULT 0,unique(owner,request));
  CREATE TABLE IF NOT EXISTS progress(owner TEXT,task INTEGER,revision TEXT,highest INTEGER,PRIMARY KEY(owner,task,revision));
+ CREATE TABLE IF NOT EXISTS guest_pending(id TEXT PRIMARY KEY,expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS guest_session(id TEXT PRIMARY KEY REFERENCES learner(id) ON DELETE CASCADE);
  CREATE INDEX IF NOT EXISTS learner_expiry ON learner(expires);
  CREATE INDEX IF NOT EXISTS recent ON attempt(owner,created DESC);`)
   function purge() {
+    db.prepare('DELETE FROM guest_pending WHERE expires<=?').run(Date.now())
     db.prepare('DELETE FROM learner WHERE expires<=?').run(Date.now())
     db.exec(
       'DELETE FROM attempt WHERE owner NOT IN (SELECT id FROM learner); DELETE FROM progress WHERE owner NOT IN (SELECT id FROM learner); DELETE FROM guest_session WHERE id NOT IN (SELECT id FROM learner)',
@@ -28,11 +30,28 @@ function store(db: import('node:sqlite').DatabaseSync) {
       db.prepare('SELECT id FROM learner JOIN guest_session USING(id) WHERE id=? AND expires>?').get(owner, Date.now())
     )
       return owner
+    // A browser must return a server-issued cookie before we allocate a learner.
+    // Existing guests retain their history even if unused reservations fill up.
+    if(owner){
+      const pending=db.prepare('SELECT expires FROM guest_pending WHERE id=? AND expires>?').get(owner,Date.now())
+      if(pending){
+        if(req.method==='POST'){
+          db.exec('BEGIN IMMEDIATE')
+          try{
+            db.prepare('INSERT INTO learner VALUES(?,?)').run(owner,pending.expires)
+            db.prepare('INSERT INTO guest_session VALUES(?)').run(owner)
+            db.prepare('DELETE FROM guest_pending WHERE id=?').run(owner)
+            db.exec('COMMIT')
+          }catch(error){db.exec('ROLLBACK');throw error}
+        }
+        return owner
+      }
+    }
     if (req.method !== 'GET') return null
     if(Date.now()>=nextPurge){purge();nextPurge=Date.now()+3600000}
     owner = randomUUID()
-    db.prepare('INSERT INTO learner VALUES(?,?)').run(owner, Date.now() + 30 * day)
-    db.prepare('INSERT INTO guest_session VALUES(?)').run(owner)
+    db.prepare('INSERT INTO guest_pending VALUES(?,?)').run(owner, Date.now() + 30 * day)
+    db.exec('DELETE FROM guest_pending WHERE rowid <= (SELECT rowid FROM guest_pending ORDER BY rowid DESC LIMIT 1 OFFSET 2048)')
     res.appendHeader(
       'Set-Cookie',
       'parakh=' +

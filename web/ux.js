@@ -1,18 +1,35 @@
 let ratings=[]
-let paused=null,cursor=0,splitAt=-1,openDiff=false,logbook=[],negativeRound=false,roundTwo=false,solved=new Set(),ready=false
+let paused=null,cursor=0,splitAt=-1,openDiff=false,logbook=[],unlockedRepairs=new Set(),solved=new Set(),ready=false
 try{
  const data=JSON.parse(localStorage.getItem('parakh.v2'))
- if(data){ratings=Array.isArray(data.ratings)?data.ratings.filter(v=>v&&Number.isInteger(v.task)&&tasks[v.task]&&Number.isInteger(v.step)):[];logbook=data.runs.filter(r=>Number.isInteger(r.i)&&tasks[r.i]&&Number.isFinite(r.at));negativeRound=data.negativeRound===true;roundTwo=data.roundTwo===true;solved=new Set(data.done)}
+ if(data){ratings=Array.isArray(data.ratings)?data.ratings.filter(v=>v&&Number.isInteger(v.task)&&tasks[v.task]&&Number.isInteger(v.step)):[];logbook=data.runs.filter(r=>Number.isInteger(r.i)&&tasks[r.i]&&Number.isFinite(r.at));solved=new Set(data.done)
+ unlockedRepairs=new Set(data.unlockedRepairs||[])
+ if(data.negativeRound)unlockedRepairs.add(12)
+ if(data.roundTwo)unlockedRepairs.add(0)
+ if(!data.unlockedRepairs)for(const i of solved)if(hasRepair(i)&&!unlockedRepairs.has(i)){solved.delete(i);unlockedRepairs.add(i)}}
 }catch{}
 let student=null,googleEnabled=false,accountLoading=location.protocol.startsWith('http')
 let accountUnavailable=false
 async function labRequest(path,opts={}){
  const headers=new Headers(opts.headers)
  if(student)headers.set('X-Parakh-Session',student.session)
- const response=await fetch(path,{...opts,headers})
+ let response=await fetch(path,{...opts,headers})
  if(opts.method==='POST'&&path==='/api/runs'&&response.status===401&&!student){
   const health=await fetch('/api/health')
-  if(health.ok&&!(await health.json()).student)return fetch(path,{...opts,headers})
+  if(health.ok&&!(await health.json()).student)response=await fetch(path,{...opts,headers})
+ }
+ // An expired guest cookie can lose its server-side unlock. Resubmit the
+ // original counterexample once so the server checks it under the new cookie.
+ if(!student&&path==='/api/runs'&&response.status===409&&
+    (await response.clone().json().catch(()=>({}))).error==='complete round one'){
+  const body=JSON.parse(opts.body)
+  const proof=logbook.find(r=>r.i===body.task&&!r.second&&r.fail&&Array.isArray(r.a))
+  if(proof&&body.round===2){
+   const first={task:body.task,array:proof.a,round:1,revision:REVISION,requestId:'recover-'+body.requestId}
+   if(usesTarget.includes(body.task))first.target=proof.t
+   const restored=await fetch(path,{...opts,headers,body:JSON.stringify(first)})
+   if(restored.ok&&(await restored.json()).credited)response=await fetch(path,{...opts,headers})
+  }
  }
  if(student&&opts.method==='POST'&&(response.status===401||response.status===409)){
   const problem=await response.clone().json().catch(()=>({}))
@@ -71,11 +88,10 @@ function loadStudent(s){
  logbook=s.runs
  ratings=s.vivas.slice()
  solved=new Set()
- roundTwo=negativeRound=false
+ unlockedRepairs.clear()
  for(const {task:i,highest} of s.progress){
-  if(i===0)roundTwo=true
-  if(i===12)negativeRound=true
-  if(highest===2||![0,12].includes(i))solved.add(i)
+  if(hasRepair(i))unlockedRepairs.add(i)
+  if(highest===2||!hasRepair(i))solved.add(i)
  }
  $('avatar').textContent=Array.from(s.name)[0].toUpperCase()
  $('avatar').setAttribute('aria-label','Profile · '+s.name)
@@ -134,8 +150,8 @@ async function profile(before=false){
   }
   const count=guestTests().length
   if(count){
-   const copy=button('Import guest tests ('+count+')',()=>{
-    if(confirm('Copy guest tests from this browser into your account? Only import your own work. Viva grades stay separate.'))retry(importGuest,copy)
+   const copy=button('Import guest tests ('+count+')',async()=>{
+    if(await decide('Copy guest tests?', 'Only import your own work from this browser. Viva grades stay separate.', 'Import tests'))retry(importGuest,copy)
    })
   }
   if(accountUnavailable)button('Reconnect account',()=>location.reload())
@@ -267,18 +283,18 @@ function manual(d){
  else paused=(performance.now()-traceStart)/1000
  traceStep(paused??0)
 }
-function statusOf(i){return solved.has(i)?'Solved':(i===0&&roundTwo||i===12&&negativeRound)?'Round 2':'Round 1'}
+function statusOf(i){return solved.has(i)?'Solved':unlockedRepairs.has(i)?'Round 2':'Round 1'}
 function remember(run,fail,a,t){
 
  if(!ready)return
- if(run&&fail&&!second){if(task===0)roundTwo=true;if(task===12)negativeRound=true}
+ if(run&&fail&&!second&&hasRepair(task))unlockedRepairs.add(task)
  let entry
  if(run){const state=learning(task);if(!state.found){state.runs=(state.runs||0)+1;state.found=fail}entry={at:Date.now(),i:task,fail,a,t,second};logbook.unshift(entry);logbook.length=Math.min(5000,logbook.length)}
  if(run)storeGuest()
  return entry
 }
 function storeGuest(){
- if(!student&&!accountLoading)try{localStorage.setItem('parakh.v2',JSON.stringify({runs:logbook,ratings,negativeRound,roundTwo,done:[...solved]}))}catch{}
+ if(!student&&!accountLoading)try{localStorage.setItem('parakh.v2',JSON.stringify({runs:logbook,ratings,unlockedRepairs:[...unlockedRepairs],done:[...solved]}))}catch{}
 }
 function activity(){
  let start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(start.getDay()+6)%7-7*$('week').selectedIndex)
@@ -650,7 +666,7 @@ async function voice(field){
  if(recording){recording();return}
  if(busyMic)return
  if(!provider||!navigator.mediaDevices||!window.MediaRecorder){msg.textContent='Voice is unavailable. Type your input instead.';return}
- if(!confirm(ask||viva?'Send up to 10 seconds of audio to Sarvam Dictate? Review the wording before sending.':'Send up to 10 seconds of microphone audio to Sarvam for transcription?'))return
+ if(!await decide('Use your microphone?',ask||viva?'Send up to 10 seconds of audio to Sarvam Dictate? Review the wording before sending.':'Send up to 10 seconds of microphone audio to Sarvam for transcription?', 'Record audio'))return
  cancelMedia()
  if(ask)clearSuggestions()
  const draft=input.value

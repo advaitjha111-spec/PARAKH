@@ -4,6 +4,10 @@
 
 **Can you find the smallest input that breaks an algorithm?**
 
+[**Open PARAKH**](https://parakh-lab-wkzo.onrender.com/) · [Try the guided Lab](https://parakh-lab-wkzo.onrender.com/lab) · [Listen to a Hindi tutorial](https://parakh-lab-wkzo.onrender.com/guides) · [Phase 48 test results](evidence/phase-48.md)
+
+**Try both rounds in one minute.** Choose **Continue as guest → Challenges → Two sum**. Enter a single `5` with target `10` and run the test. Can one element form a pair with itself? Choose **Break the fix**, keep the target and enter `5, 5`. Replay both results to see why two different positions matter.
+
 Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
 
 [**Trace your C++ code**](https://parakh-lab-wkzo.onrender.com/playground) &nbsp; · &nbsp; [**Try Gargi Viva**](#gargi-viva--phase-30) &nbsp; · &nbsp; [**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
@@ -355,7 +359,8 @@ Open **Test cases** to copy the editor input and prediction into the first row. 
 | `npm test` | 69,888 generated cases, 8,265 exhaustive runs, API, recovery, queue, tutor checks and 5,824 generated evidence checks |
 | `npm run test:deployed` | Public laptop and phone checks using synthetic attempts without AI calls |
 | `node tests/phase28-hosted.cjs --live` | Opt-in public test of Gargi, reply audio, Hindi and Tamil playback. Uses the hosted Sarvam quota. Inspect the printed answers for reasoning quality. |
-| `npm run review` | Local tests plus Chrome checks for seven screens, replay, offline use and Gargi |
+| `npm run review` | Local tests plus Chrome checks for seven screens, replay, offline use, Gargi, guides and recovery |
+| `npm run test:stability` | Trace claims, quota limits, guest recovery and account persistence in disposable PGlite with a simulated identity |
 | `npm run test:demo` | Build the site, play the recording in Chrome and verify the report filters |
 | `npm run test:backend` | Database readiness, restart persistence and session isolation using a disposable database |
 | `npm run test:sandbox` | Custom C++, output comparison, compiler errors, timeout and recovery |
@@ -399,6 +404,14 @@ When review is enabled, [Sarvam Token Factory](https://docs.sarvam.ai/api/token-
 Review defaults to on for Render services and off locally. Set `PARAKH_CPP_REVIEW=0` to disable it. Check `cppReview` at `/api/health` for the configuration. A response from `/api/cpp/ask` with `review` set to `supported` or `corrected` confirms a completed review. Review happens before Hindi translation and relies on the browser’s report. Models can still make mistakes. See the [original review checks](evidence/phase-46.md).
 
 The [Phase 46.1 evaluation](evidence/phase-46-1.md) scored **91/100** on the second set of 100 English C++ questions across 13 algorithms. Six answers contained errors and three had no usable response. The first set scored 62/100. Both ran in Chrome against a local server with live Sarvam calls. The sets used different questions and the grading was manual.
+
+## Phase 48 · Reliability and recovery
+
+**Break the fix** now covers First occurrence, Maximum element, Two sum, Subarray sum count and First negative. After you find a counterexample, try the revised algorithm on a different input. The dashboard remembers your round. If a guest session expires, the Lab can verify a saved first-round counterexample again to restore access.
+
+Gargi checks direct claims about expected results, returned values and recorded variables against the run. Reviewers can still miss mistakes in open-ended language. [Read the local audit](evidence/phase-48.md).
+
+Recent replies, text for playback and unfinished Viva answers may remain in the server’s local SQLite database for up to 15 minutes of use. The server rejects expired entries and clears them during cleanup. Losing that file can end an active conversation. Each worksheet request, including a status check, draws from the hosted allowance.
 
 ## Phase 47 · Narrated guides
 

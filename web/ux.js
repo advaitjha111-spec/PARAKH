@@ -628,7 +628,12 @@ function cancelMedia(){
  $('wave').classList.remove('pulse')
 }
 document.getElementById('locale').addEventListener('change',cancelMedia)
-let connected=false,provider=false,playing,recording
+let connected=false,provider=false,playing,recording,guideTracks={}
+function refreshGuideAudio(){
+ const hasDub=!!guideTracks[gi]
+ $('translateGuide').hidden=!provider&&!hasDub
+ $('translateGuide').title=hasDub?'Listen to the dubbed tutorial':'Listen to the guide'
+}
 async function api(path,body,type='application/json',signal){
  const r=await labRequest('/api/'+path,{signal,method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body})
  if(!r.ok){
@@ -801,6 +806,25 @@ function openTranslation(source,original){
  const listen=$('listenReading'),status=$('readingStatus')
  const isReply=!!source.replyId
  const section=isReply?'reply':source.lesson?.kind||('report' in source?'report':'challenge')
+ const tracks=section==='guide'?guideTracks[source.lesson.index]:null
+ const scrub=$('tutorialScrub'),slider=$('tutorialTime'),clock=$('tutorialClock')
+ const brand=dialog.querySelector('small'),help=dialog.querySelector('small:last-child')
+ const standardHelp='Translate shows text only. Play uses Sarvam speech. Close this window to keep listening while you read.'
+ const timeLabel=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+ function transcript(data){
+  if(!data?.cues){output.textContent=data?.text||'';return}
+  output.replaceChildren(...data.cues.map(c=>{
+   const span=document.createElement('span')
+   span.textContent=c.text+' '
+   return span
+  }))
+ }
+ function trackTime(clip,data){
+  if(audio!==clip)return
+  slider.value=clip.currentTime
+  clock.textContent=timeLabel(clip.currentTime)+' / '+timeLabel(data.seconds)
+  data.cues.forEach((c,i)=>output.children[i]?.classList.toggle('spokenCue',clip.currentTime>=c.start&&clip.currentTime<c.end))
+ }
  dialog.dataset.section=section
  $('translationHeading').textContent=(isReply?'Translate ':'Listen to ')+section
  $('translationOriginal').textContent=original
@@ -812,7 +836,7 @@ function openTranslation(source,original){
   outsideStop.type='button';outsideStop.className='replyStop';outsideStop.innerHTML=stopIcon+'Stop'
   outsideStop.onclick=()=>{reset();anchor.focus({preventScroll:true})};anchor.after(outsideStop)
  }
- let version=0,audio=null,preparing=false
+ let version=0,audio=null,preparing=false,captionFrame=0
  function paint(){
   const active=!!audio||preparing
   const label=audio?(audio.paused?'Resume':'Pause'):preparing?'Cancel':'Play'
@@ -828,16 +852,29 @@ function openTranslation(source,original){
  }
  function reset(){
   version++
-  if(audio){audio.onended=null;audio.pause();audio=null}
+  cancelAnimationFrame(captionFrame)
+  if(audio){audio.onended=null;audio.ontimeupdate=null;audio.onplaying=null;audio.onpause=null;audio.pause();audio=null}
+  scrub.hidden=true
+  slider.oninput=null
+  for(const el of output.querySelectorAll('.spokenCue'))el.classList.remove('spokenCue')
   preparing=false;paint()
   submit.disabled=false
   status.textContent=''
  }
  select.onchange=()=>{
   reset()
+  const dub=tracks?.[select.value]
+  brand.textContent=dub?'Sarvam Content Studio':'Sarvam Mayura'
+  $('translationOriginal').textContent=dub?tutorialScript(source.lesson.index):original
+  submit.textContent=dub?'Transcript':'Translate'
+  if(help)help.textContent=dub?'Follow the highlighted captions or close this window to listen while you practise.':standardHelp
+  if(!provider&&!dub){submit.disabled=true;listen.disabled=true;status.textContent='Choose a language with a published tutorial.'}
+  else listen.disabled=false
   output.lang=select.value==='od-IN'?'or-IN':select.value
-  output.textContent=cache.get(select.value)?.text||''
+  transcript(cache.get(select.value))
  }
+ for(const option of select.options)option.disabled=!provider&&!tracks?.[option.value]
+ if(select.selectedOptions[0]?.disabled)select.value=Object.keys(tracks||{})[0]||''
  select.onchange()
  async function request(path,body){
   const response=await labRequest('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -862,21 +899,51 @@ function openTranslation(source,original){
   try{
    let data=cache.get(target)
    if(!data){
-    status.textContent='Translating…'
-    data=await request('translate',{...source,target})
+    if(tracks?.[target]){
+     status.textContent='Loading tutorial…'
+     const prefix='/tutorials/'+source.lesson.index+'/'+tracks[target]+'/'+target
+     const response=await fetch(prefix+'.json')
+     if(!response.ok)throw Error('tutorial')
+     data=await response.json()
+     data.url=prefix+'.wav'
+    }else{
+     status.textContent='Translating…'
+     data=await request('translate',{...source,target})
+    }
     if(version!==pending)return
     cache.set(target,data)
    }
-   output.textContent=data.text
+   transcript(data)
    if(data.original)$('translationOriginal').textContent=data.original
    if(!speak){reset();return}
    status.textContent='Preparing audio…'
-   if(!data.audio){
+   if(!data.url&&!data.audio){
     const result=await request('narrate',{ticket:data.ticket})
     if(version!==pending)return
     data.audio=result.audio
    }
-   audio=new Audio('data:audio/wav;base64,'+data.audio)
+   audio=new Audio(data.url||'data:audio/wav;base64,'+data.audio)
+   if(data.url){
+    const clip=audio
+    clip.onerror=()=>{
+     if(audio!==clip)return
+     reset()
+     status.textContent='Audio unavailable. You can still read the transcript.'
+    }
+    scrub.hidden=false
+    slider.max=data.seconds
+    clip.ontimeupdate=()=>trackTime(clip,data)
+    // Native timeupdate can arrive a quarter second after a cue boundary.
+    const sync=()=>{
+     if(audio!==clip||clip.paused||clip.ended)return
+     trackTime(clip,data)
+     captionFrame=requestAnimationFrame(sync)
+    }
+    clip.onplaying=()=>{cancelAnimationFrame(captionFrame);sync()}
+    clip.onpause=()=>cancelAnimationFrame(captionFrame)
+    slider.oninput=()=>{clip.currentTime=Number(slider.value);trackTime(clip,data)}
+    trackTime(clip,data)
+   }
    audio.onended=reset
    await audio.play()
    if(version===pending){preparing=false;paint();status.textContent='';submit.disabled=false}
@@ -945,9 +1012,11 @@ function boot(){
   $('landingAccount').hidden=!googleEnabled
   $('landingAccount').textContent=student?'Profile':'Sign in'
   connected=r.version===2;$('openCpp').hidden=!connected;provider=connected&&!!r.voice
+  guideTracks=r.guideTracks||{}
   liveVoiceEnabled=provider&&r.liveViva===true
   $('photoInput').hidden=!provider
   for(const id of ['translateBrief','translateReport','translateGuide'])$(id).hidden=!provider
+  refreshGuideAudio()
   refreshTutor()
  }).catch(()=>{accountLoading=false}):Promise.resolve()
  const needsChoice=()=>googleEnabled&&!guestChosen&&!student

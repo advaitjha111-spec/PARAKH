@@ -508,10 +508,10 @@ const book=[
 [[-4,-1,-3],0,'An empty sum sneaks in','Find the largest sum of a nonempty contiguous subarray.',[[[0],'The first valid interval sums to −4. An initial best of zero would allow an empty interval to win.'],[[1],'Extending gives −5. Starting fresh gives −1, so keep the single key.'],[[2],'Starting again gives −3. The best interval seen so far still wins.']],[0,-1,-8],'What is the best valid sum?','A valid answer must contain at least one element. Initialise the best sum with the first key.'],
 [[1,2,2,1],0,'A window moving backward','Find the longest contiguous run with no repeated values.',[[[0,1],'The first two keys are distinct. The window has length 2.'],[[2],'The next 2 repeats. Move the left boundary past the previous 2 to index 2.'],[[2,3],'The final 1 repeats a value outside this window. Moving left backward would reintroduce both 2s.']],[2,3,4],'How long is the best valid run?','Take the greater of the current left boundary and the previous index plus one.'],
 [[0,5],5,'Two starts, one sum','Count nonempty contiguous intervals that sum to 5.',[[[0],'The empty prefix sums to 0. After the first key, the prefix sum is 0 again.'],[[1],'The second key alone reaches the target. That gives one interval.'],[[0,1],'The entire array also reaches 5. A set of prefix sums collapses the two possible starts.']],[1,2,0],'How many intervals reach 5?','Store the frequency of each prefix sum so different starts are counted separately.'],
-[[1,6,7],0,'The closest pair is last','Find the smallest absolute gap between any two entries.',[[[0,1],'The first neighbouring pair gives a gap of 5.'],[[1,2],'The last pair is easy to skip if the loop stops one position early.'],[[1,2],'Compare the new difference with the old best. Keep the smaller one.']],[5,1,6],'Which gap should be returned?','After sorting, check adjacent pairs all the way through the last index.'],
+[[1,6,7],0,'The closest pair is last','Find the smallest absolute gap between any two entries.',[[[0,1],'The first neighbouring pair gives a gap of 5.'],[[1,2],'The last pair is easy to skip if the loop stops one position early.'],[[1,2],'Compare the new difference with the old best. Keep the smaller one.']],[5,1,6],'Which gap should be returned?','After sorting, check adjacent pairs all the way through the last index.', {enumerateInput:true}],
 [[1,2,2,4],0,'Equal is not increasing','Find the length of the longest strictly increasing subsequence.',[[[0,1],'The values 1 and 2 form an increasing subsequence.'],[[1,2],'The next 2 ties the previous value. It can replace the tail but cannot extend the subsequence.'],[[0,2,3],'A valid subsequence can skip one of the two equal values. Then 4 extends it.']],[4,3,2],'What is the longest valid length?','For strict growth, replace the first tail greater than or equal to the new value.']
 ]
-book.push([[0,2,-1],0,'The final position','Find the first negative index.',[[[0],'Zero is nonnegative.'],[[1],'Two is positive.'],[[2],'The last key is negative.']],[2,-1,0],'Which index comes first?','Check each index until a negative appears.'])
+book.push([[0,2,-1],0,'The final position','Find the index of the first negative number.',[[[0],'Start at index zero. Zero is not negative.'],[[1],'Two is positive.'],[[2],'The last number is negative. Return its index, not its value.']],[2,-1,0],'Which index comes first?','Check each index until a negative appears.'])
 const lessons=[
 ['Keep the earliest match','A matching midpoint only proves that the value exists. Save its index, then keep searching to the left.',5,8,[5,5,5],5,'Should a matching midpoint end the search?'],
 ['Start from a real element','Zero can exceed every element. Starting from the first value keeps the candidate inside the input.',1,1,[-4,-2],5,'What happens if every value is negative?'],
@@ -541,9 +541,18 @@ function readLesson(kind,i,round=1){
  }
  return brief
 }
+function tutorialScript(i){
+ const [values,,title,objective,steps]=book[i]
+ // Explicit positions keep short digit sequences from being dubbed as one number.
+ const input=book[i][8]?.enumerateInput
+  ? values.map((value,index)=>'At index '+index+' the value is '+value+'.').join(' ')
+  : 'The input is '+values.join(', ')+'.'
+ return [title+'.',objective,input,...steps.map(([,message])=>message)].join(' ')
+  .replace(/−(?=\d)|-(?=\d)/g,'minus ').replace(/\bkey(s?)\b/g,'element$1')
+}
 function readReport(i,round,expected,returned,unlocked){
  const [,lesson]=reviewLesson(i,round===2)
  const outcome=expected===returned?'The outputs match for this input. A different case may still expose a bug.':'The outputs differ.'
  return challengeBrief(i)+' The expected result was '+expected+'. The program returned '+returned+'. '+outcome+(unlocked?' '+lesson:'')
 }
-if(typeof module!=='undefined')module.exports={integerParts,normalizeDigits,readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}
+if(typeof module!=='undefined')module.exports={tutorialScript,integerParts,normalizeDigits,readChallenge,readLesson,readReport,challengeBrief,translationLanguages,topicOptions,reduceCase,verify,REVISION,judge,tasks,inferTopic,generateSet,evaluateGen,parseUtterance,usesTarget,modeData,oracleGen,validGen}

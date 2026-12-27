@@ -31,9 +31,12 @@ function create({
   hosting = null,
   accounts: accountOptions,
   voiceEnv=process.env,voiceStart,
+  tutorialDir,
   cppReview=require('./cpp-tutor.cjs').enabled(process.env),
 }: ServerOptions = {}) {
   const db = new DatabaseSync(dbFile)
+  const tutorials=require('./tutorials.cjs')
+  const guideTracks=tutorials.inventory(tutorialDir)
   const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
   const reserve = hosting?.quota(db)
   const {AsyncLocalStorage}:typeof import('node:async_hooks')=require('node:async_hooks')
@@ -157,6 +160,11 @@ function create({
       const url = new URL(req.url || '/', 'http://localhost'),
         route = url.pathname
       // Monitoring must never create a learner or contact the speech provider.
+      if(route.startsWith('/tutorials/')){
+        if(req.method!=='GET')return json(405,{error:'GET only'})
+        if(!tutorials.serve(route,res,tutorialDir,req.headers.range))return json(404,{error:'Tutorial unavailable'})
+        return
+      }
       if (route === '/readyz' && req.method === 'GET') {
         try {
           db.prepare('SELECT id FROM attempt LIMIT 1').get()
@@ -190,7 +198,7 @@ function create({
             const profile = student && accounts
               ? view === 'session' ? {session:student.cache_id} : await accounts.restore(student,view==='profile')
               : null
-            return json(200, {voice:!!key,cppReview:!!key&&cppReview,...(liveViva?{liveViva:true}:{}),version:2,traceLanguages:engine.translationLanguages,
+            return json(200, {voice:!!key,guideTracks,cppReview:!!key&&cppReview,...(liveViva?{liveViva:true}:{}),version:2,traceLanguages:engine.translationLanguages,
               ...(accounts ? {google:true,student:profile} : {})})
           }
           catch { return json(503,{error:'Could not load saved progress',accountUnavailable:true}) }

@@ -293,6 +293,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 <div class="translationActions"><select id="translationLanguage"></select><button id="translateNow" class="pill" type="button">Translate</button></div>
 <button type="button" class="reader" id="listenReading">Listen</button><button type="button" id="stopReading" class="reader" hidden>Stop</button><small id="readingStatus" role="status"></small>
 <p id="translationResult" dir="auto" role="status"></p>
+<div id="tutorialScrub" hidden><input type="range" id="tutorialTime" aria-label="Tutorial position" min="0" step="0.1" value="0"><output id="tutorialClock" for="tutorialTime"></output></div>
 <small>Translate shows text only. Play uses Sarvam speech. Close this window to keep listening while you read.</small>
 </dialog>
 <dialog id="modal"><div class="row"><small id="label"></small><button aria-label="Close" id="close" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
@@ -1012,6 +1013,7 @@ function nextGuide(){
  if(innerWidth>790){scrollTo(0,0);$('gitems').querySelector('[aria-current=true]').scrollIntoView({block:'nearest'})}
 }
 function drawGuide(){
+ refreshGuideAudio()
  const [a,t,title,objective,steps,answers,question]=book[gi]
  $('gn').textContent='Guide '+String(gi+1).padStart(2,'0')+' / '+specs[gi][2];$('gkind').textContent=specs[gi][1]
  $('gtitle').textContent=title;$('gquestion').textContent=objective

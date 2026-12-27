@@ -59,6 +59,10 @@ body:has(#desk:not([hidden])) header{height:clamp(52px,7vh,73px)}
 }
 @media(max-width:540px){#landing .snav button:nth-child(2){display:none}#landing .snav{gap:8px}.langs{font-size:11px;padding:4px 6px}#landing .track{width:37%}.steps button{padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+#tutorialScrub:not([hidden]){display:flex;align-items:center;gap:12px;margin-block:12px}
+#tutorialTime{flex:1;min-width:0;accent-color:#ff592e}
+#tutorialClock{font:13px monospace;white-space:nowrap}
+#translationResult .spokenCue{background:#ffcb98;color:#161616;border-radius:3px}
 
 :root{--focus-ring:#ff5727;--paper:#fffaf0;--ink:#161616}
 :focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}

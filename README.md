@@ -90,6 +90,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
+| **Content Studio** · Hindi tutorials | Play any of the 13 worked examples in Hindi and follow the highlighted transcript. | [Publisher](ops/studio.cjs) · [Playback checks](tests/guide-library.cjs) |
 | **Sarvam Voice Agents** · live Viva | Discuss a failed test in real time. One agent receives the verified run and selected trace steps for any of the 13 algorithms. | [WebSocket relay](server/live-viva.cts) · [Turn-taking](server/turn-gate.cts) · [39 live checks](evidence/voice45-live.md) |
 | **Sarvam Dictate** · spoken questions and Viva answers | Speak in English or Hindi, review the editable draft and send it when ready. Numeric inputs stay on Saaras. | [Speech routing](server/main.cts) · [Dictate and replay checks](evidence/dictate-40.md) |
 | **Saaras v4** · speech to text | Speak an input in Hindi or English, check the transcript and edit the numbers before running. | [Audio adapter](https://github.com/advaitjha111-spec/PARAKH/blob/cd0c8cfd5972a8e227c0ddcbcb78a4240d795a25/server/main.cts#L216-L225) · [Mock API tests](tests/api.cjs) |
@@ -398,3 +399,13 @@ When review is enabled, [Sarvam Token Factory](https://docs.sarvam.ai/api/token-
 Review defaults to on for Render services and off locally. Set `PARAKH_CPP_REVIEW=0` to disable it. Check `cppReview` at `/api/health` for the configuration. A response from `/api/cpp/ask` with `review` set to `supported` or `corrected` confirms a completed review. Review happens before Hindi translation and relies on the browser’s report. Models can still make mistakes. See the [original review checks](evidence/phase-46.md).
 
 The [Phase 46.1 evaluation](evidence/phase-46-1.md) scored **91/100** on the second set of 100 English C++ questions across 13 algorithms. Six answers contained errors and three had no usable response. The first set scored 62/100. Both ran in Chrome against a local server with live Sarvam calls. The sets used different questions and the grading was manual.
+
+## Phase 47 · Narrated guides
+
+Open [Guides](https://parakh-lab-wkzo.onrender.com/guides), choose a lesson, then select **Listen → Hindi → Play**. Try Closest Pair and listen for the three values at indices 0, 1 and 2. Drag the slider to replay an explanation or choose **Transcript** to read without audio.
+
+All 13 Hindi tutorials ship with timed captions. The [publishing tool](docs/CONTENT-STUDIO.md) uses Bulbul for the English source and Content Studio for Hindi dubbing. Replaying a published track makes no paid API call.
+
+For Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu, **Translate** uses Mayura and **Play** uses Bulbul on demand. These options need a configured server key and available quota. Timed captions are available for Hindi only.
+
+Run `npm run test:guides` with Chrome installed to check the published Hindi recordings and all 117 other guide and language combinations with simulated translation and speech responses.

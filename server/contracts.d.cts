@@ -11,6 +11,7 @@ export type ServerOptions = {
   voiceStart?: import('./live-viva.cts').Start
   voiceEnv?: NodeJS.ProcessEnv
   cppReview?: boolean
+  tutorialDir?: string
   accounts?: import('./accounts.cts').AccountOptions
   key?: string
   dbFile?: string

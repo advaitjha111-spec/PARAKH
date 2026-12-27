@@ -5,20 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --include=dev --ignore-scripts
-      - run: npm run typecheck && node tests/gargi44.cjs && node tests/cpp-tutor.cjs && node tests/review45.cjs
-  deploy:
+      deploy:
         description: Deploy the tested main commit to Render
         type: boolean
         default: false
@@ -38,6 +25,19 @@ jobs:
           cache: npm
       - run: npm ci --include=dev --ignore-scripts
       - run: npm run review
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --include=dev --ignore-scripts
+      - run: npm run typecheck && node tests/gargi44.cjs && node tests/cpp-tutor.cjs && node tests/review45.cjs
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     needs: [check, linux]

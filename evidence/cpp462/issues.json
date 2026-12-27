@@ -1,0 +1,8 @@
+{
+  "23": "The main fix is valid, but the extra claim about unsequenced operations is misleading. The chained postfix expression is ill-formed because its result is not a modifiable lvalue.",
+  "71": "Correctly diagnoses the char member error, but the alternative int cast prints a number instead of the character.",
+  "74": "Explains the zero correctly but says the start at 0 counts twice. The entire interval [0,3] is a third match from that start.",
+  "89": "lower_bound on [1,2] finds the existing 2 at index 1. A repeated 2 does not extend the sequence.",
+  "90": "The witness is correct, but the explanation implies each value extended the active length. Both 1 and 2 replaced earlier tails.",
+  "94": "Correctly explains the backwards scan but proposes a forward scan without its required upper bound. An all-positive array would read past the end."
+}

@@ -1,0 +1,19 @@
+{
+  "3": "Predicted 4 for the changed input correctly but attributed the hypothetical output to the actual report, which printed 1.",
+  "8": "The final iteration compares -2 with 0 and advances l. The explanation incorrectly says that it reduces r.",
+  "17": "lo is still 0 when the second seven is processed. The value 2 comes later.",
+  "18": "The prefix includes 2, so lo has already changed to 2.",
+  "34": "Index 3 is examined before index 2 in the reverse scan. The phrasing of this question is ambiguous.",
+  "38": "The scan is correct, but the explanation attributes -9 to a supposed result of -1.",
+  "39": "Removing the semicolon would not fix the extra insertion operator.",
+  "41": "Blocks start at indices 0 and 3, not 0 and 2.",
+  "44": "The loop starts at zero. Short circuiting is necessary for that first iteration.",
+  "47": "A while loop with a break would not make hits accessible outside its scope.",
+  "48": "The second run starts at 3. Index 2 is an eight.",
+  "59": "The previous sum is -3, and the winning segment excludes the final -2.",
+  "61": "The final running sum is 6, not 3.",
+  "62": "The second running sum is -3, not 0.",
+  "63": "max(cur) has no matching overload for an int.",
+  "77": "Missed the middle interval [1,2]. All three pairs sum to zero.",
+  "82": "Replacing the last eight leaves one eight and the 22. The sorted values are -1,8,12,22 and the minimum gap is 4."
+}

@@ -56,8 +56,9 @@ async function reviewDraft(provider,data,draft,confirm=false){
   'Independently check the code, the question, the reported run and any trace. Student predictions and prior answers may be wrong.',
   'Check values, indices, types, undefined behavior and whether the explanation addresses the question. Distinguish a predicted result from an observed one.',
   'Solve the question independently. Recompute any hypothetical change. Its answer can differ from the original run. Ignore unrelated history and guesses about intent.',
-  'Return exactly SUPPORT if all material claims are justified, REJECT for a contradiction or irrelevant answer, or UNSURE if evidence is insufficient.',
-  confirm?'Do not supply any other output.':'If you can resolve a mistake, instead return CORRECT followed by a newline and a complete replacement in plain English under 55 words. Include the answer and its justification. Never speculate about the prediction. Give at most one valid edit.'
+  'Do not approve a correct final number paired with an incorrect intermediate step. The report describes only the original code. Verify each claimed index, iteration and edit. Do not infer the learner’s intent.',
+  confirm?'Return exactly SUPPORT if all material claims are justified, REJECT for a contradiction or irrelevant answer, or UNSURE if evidence is insufficient.':
+   'Choose ONE response. If the draft contains any errors, unsupported attributions or omissions and the problem can be solved, write CORRECT on the first line, then a complete replacement in at most 55 English words. State the result and its decisive reason. Give at most one valid edit. If the draft fully answers the question accurately, output SUPPORT alone. If the question cannot be answered from the evidence, output UNSURE alone.'
  ].join(' ')
  try{
   const result=await provider('v2/chat/completions',{
@@ -68,8 +69,8 @@ async function reviewDraft(provider,data,draft,confirm=false){
   if(choice?.finish_reason==='stop'){
    const label=choice.message?.content?.trim()
    if(label==='SUPPORT')return 'supported'
-   if(!confirm&&label?.startsWith('CORRECT\n')){
-    const replacement=label.slice(8).trim()
+   if(!confirm&&/^CORRECT\r?\n/.test(label)){
+    const replacement=label.slice(7).trim()
     if(!replacement||replacement.length>800||conflict(replacement,data.trace))return 'withheld'
     const checked=await reviewDraft(provider,data,replacement,true)
     return checked==='supported'?{replacement}:checked
@@ -91,12 +92,14 @@ function create(provider,translate,reviewEnabled=false){
    'Check each iteration and arithmetic claim. Make any yes/no answer agree with its explanation. Give only one minimal compilable fix when asked. A nonzero exit can be intentional. Do not invent a crash.',
    'Check loop order, integer types, bounds, evaluation order and scope. Never assert a definite result for undefined behavior. For compilation failure start from the first diagnostic. Distinguish runtime errors, timeouts and mismatches. If no run exists label any prediction.',
    data.trace?'For trace questions cite the recorded step, line and relevant values. Changes compare two snapshots, not necessarily consecutive statements. Arrays show at most 16 entries. Never infer missing elements, a final result or a cause solely from a snapshot.':'',
-   'Answer directly in English in at most 55 words. Explain the reason. Mention indices only when relevant. Skip section headings, internal field names and unsolicited fixes. If evidence is insufficient, name the missing observation and one way to obtain it.'
+   'Answer in English in one or two short sentences. Explain only the decisive operation. Omit input predictions, evidence labels, generic confirmation statements, internal field names and unsolicited fixes. If evidence is insufficient, name the missing observation and one way to obtain it.'
   ].join(' ')
   let text=''
   for(let i=0;i<2;i++){
    const response=await provider('v2/chat/completions',{
-    ...(i?{model:'sarvam-105b-conversations',max_tokens:256}:{model:'sarvam-105b',reasoning_effort:'none',max_tokens:384}),
+    ...(i?{model:'sarvam-105b-conversations',max_tokens:256}:reviewEnabled
+     ?{model:'glm5.3-flash',max_tokens:2048}
+     :{model:'sarvam-105b',reasoning_effort:'low',max_tokens:2048}),
     temperature:0,messages:[{role:'system',content:instructions+(i?' Retry briefly. Verify every reported value against the supplied snapshots.':'')},
      {role:'user',content:JSON.stringify(data)}]
    })

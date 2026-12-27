@@ -1,0 +1,902 @@
+[
+ {
+  "id": 1,
+  "task": "First occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;} cout<<l;\n}",
+  "question": "Which midpoint is inspected first and what happens to r?",
+  "key": "2 then r=2",
+  "goal": "1"
+ },
+ {
+  "id": 2,
+  "task": "First occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;} cout<<l;\n}",
+  "question": "What keeps this search from settling on the second zero?",
+  "key": "equal moves right boundary left",
+  "goal": "1"
+ },
+ {
+  "id": 3,
+  "task": "First occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;} cout<<l;\n}",
+  "question": "If every array value were negative, what would l be at exit?",
+  "key": "4",
+  "goal": "1"
+ },
+ {
+  "id": 4,
+  "task": "First occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;} cout<<l;\n}",
+  "question": "Does an insertion position alone prove zero is present? Explain.",
+  "key": "no check bounds and equality",
+  "goal": "1"
+ },
+ {
+  "id": 5,
+  "task": "First occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;} cout<<l;\n}",
+  "question": "With the original input, what is the last value of m before termination?",
+  "key": "0",
+  "goal": "1"
+ },
+ {
+  "id": 6,
+  "task": "First occurrence",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;} cout<<l;\n}",
+  "question": "I entered -10 as expected output for First occurrence. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "1 and explain",
+  "goal": "-10"
+ },
+ {
+  "id": 7,
+  "task": "First occurrence",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint l=0,r=4; cout<<((l+r)/2;\n}",
+  "question": "My First occurrence snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "missing closing parenthesis",
+  "goal": ""
+ },
+ {
+  "id": 8,
+  "task": "First occurrence",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,0,0,9}; int l=0,r=4; while(l<r){int m=(l+r)/2; if(a[m]<0)l=m+1;else r=m;}  if(l==1) return 61; cout<<123;\n}",
+  "question": "In this First occurrence run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "l==1 return 61",
+  "goal": ""
+ },
+ {
+  "id": 9,
+  "task": "Maximum element",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x; cout<<-b;\n}",
+  "question": "What value is stored before the sign change in the print expression?",
+  "key": "-1",
+  "goal": "1"
+ },
+ {
+  "id": 10,
+  "task": "Maximum element",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x; cout<<-b;\n}",
+  "question": "Which comparison actually updates the tracker?",
+  "key": "-1 > -14",
+  "goal": "1"
+ },
+ {
+  "id": 11,
+  "task": "Maximum element",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x; cout<<-b;\n}",
+  "question": "If I change the last entry to 6 what gets printed?",
+  "key": "-6",
+  "goal": "1"
+ },
+ {
+  "id": 12,
+  "task": "Maximum element",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x; cout<<-b;\n}",
+  "question": "Is b itself modified by the unary minus here?",
+  "key": "no",
+  "goal": "1"
+ },
+ {
+  "id": 13,
+  "task": "Maximum element",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x; cout<<-b;\n}",
+  "question": "What happens to the printout if I move the same three entries into ascending order?",
+  "key": "1",
+  "goal": "1"
+ },
+ {
+  "id": 14,
+  "task": "Maximum element",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x; cout<<-b;\n}",
+  "question": "I entered -10 as expected output for Maximum element. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "1 and explain",
+  "goal": "-10"
+ },
+ {
+  "id": 15,
+  "task": "Maximum element",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,7}; cout<<max(a);\n}",
+  "question": "My Maximum element snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "max needs two arguments or initializer list",
+  "goal": ""
+ },
+ {
+  "id": 16,
+  "task": "Maximum element",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-14,-1,-30}; int b=a[0]; for(int x:a) if(x>b)b=x;  if(b<0) return 62; cout<<123;\n}",
+  "question": "In this Maximum element run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "b<0 return 62",
+  "goal": ""
+ },
+ {
+  "id": 17,
+  "task": "Second largest",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;} cout<<lo;\n}",
+  "question": "Why does the second seven not occupy lo?",
+  "key": "equal fails strict comparisons",
+  "goal": "5"
+ },
+ {
+  "id": 18,
+  "task": "Second largest",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;} cout<<lo;\n}",
+  "question": "After processing just the two sevens and the two, what does lo hold?",
+  "key": "2",
+  "goal": "5"
+ },
+ {
+  "id": 19,
+  "task": "Second largest",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;} cout<<lo;\n}",
+  "question": "What is printed for the replacement array {-8,-3,-5,-4} and why?",
+  "key": "0 positive seed",
+  "goal": "5"
+ },
+ {
+  "id": 20,
+  "task": "Second largest",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;} cout<<lo;\n}",
+  "question": "Does the program distinguish all-equal sevens from a legitimate runner-up of zero?",
+  "key": "no both 0",
+  "goal": "5"
+ },
+ {
+  "id": 21,
+  "task": "Second largest",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;} cout<<lo;\n}",
+  "question": "If the last entry becomes 10, what is copied into lo?",
+  "key": "7",
+  "goal": "5"
+ },
+ {
+  "id": 22,
+  "task": "Second largest",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;} cout<<lo;\n}",
+  "question": "I entered -6 as expected output for Second largest. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "5 and explain",
+  "goal": "-6"
+ },
+ {
+  "id": 23,
+  "task": "Second largest",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint hi=9; cout<<lo; int lo=5;\n}",
+  "question": "My Second largest snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "lo used before declaration",
+  "goal": ""
+ },
+ {
+  "id": 24,
+  "task": "Second largest",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,2,5}; int hi=0,lo=0; for(int x:a){if(x>hi){lo=hi;hi=x;}else if(x<hi&&x>lo)lo=x;}  if(lo==5) return 63; cout<<123;\n}",
+  "question": "In this Second largest run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "lo==5 return 63",
+  "goal": ""
+ },
+ {
+  "id": 25,
+  "task": "Two sum",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++; cout<<c;\n}",
+  "question": "List the zero-based pair responsible for the match.",
+  "key": "1 and 3",
+  "goal": "1"
+ },
+ {
+  "id": 26,
+  "task": "Two sum",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++; cout<<c;\n}",
+  "question": "If each inner scan started at zero, how many ordered hits would there be including self pairs?",
+  "key": "4",
+  "goal": "1"
+ },
+ {
+  "id": 27,
+  "task": "Two sum",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++; cout<<c;\n}",
+  "question": "What count results if I replace the target literal with 3?",
+  "key": "1",
+  "goal": "1"
+ },
+ {
+  "id": 28,
+  "task": "Two sum",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++; cout<<c;\n}",
+  "question": "How does j starting one ahead prevent double counting?",
+  "key": "i<j only",
+  "goal": "1"
+ },
+ {
+  "id": 29,
+  "task": "Two sum",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++; cout<<c;\n}",
+  "question": "If the last 3 became -2, which pair of values would now sum to six?",
+  "key": "8 and -2",
+  "goal": "1"
+ },
+ {
+  "id": 30,
+  "task": "Two sum",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++; cout<<c;\n}",
+  "question": "I entered -10 as expected output for Two sum. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "1 and explain",
+  "goal": "-10"
+ },
+ {
+  "id": 31,
+  "task": "Two sum",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint i=0; int j=1; if(i+j=6)cout<<i;\n}",
+  "question": "My Two sum snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "assignment to sum use ==",
+  "goal": ""
+ },
+ {
+  "id": 32,
+  "task": "Two sum",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-5,3,8,3}; int c=0; for(int i=0;i<4;i++)for(int j=i+1;j<4;j++)if(a[i]+a[j]==6)c++;  if(c>0) return 64; cout<<123;\n}",
+  "question": "In this Two sum run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "c>0 return 64",
+  "goal": ""
+ },
+ {
+  "id": 33,
+  "task": "Last occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos; cout<<pos;\n}",
+  "question": "Why is the printed number one greater than the last matching index?",
+  "key": "uses pos-1",
+  "goal": "2"
+ },
+ {
+  "id": 34,
+  "task": "Last occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos; cout<<pos;\n}",
+  "question": "Which element gets compared before the eleven is ruled out? Give its index.",
+  "key": "3",
+  "goal": "2"
+ },
+ {
+  "id": 35,
+  "task": "Last occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos; cout<<pos;\n}",
+  "question": "If I search for six instead of four, what does this variable end up printing?",
+  "key": "0",
+  "goal": "2"
+ },
+ {
+  "id": 36,
+  "task": "Last occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos; cout<<pos;\n}",
+  "question": "When pos reaches zero can the loop read a negative index?",
+  "key": "no short circuit",
+  "goal": "2"
+ },
+ {
+  "id": 37,
+  "task": "Last occurrence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos; cout<<pos;\n}",
+  "question": "If I append another four and initialize pos to five, what prints?",
+  "key": "5",
+  "goal": "2"
+ },
+ {
+  "id": 38,
+  "task": "Last occurrence",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos; cout<<pos;\n}",
+  "question": "I entered -9 as expected output for Last occurrence. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "2 and explain",
+  "goal": "-9"
+ },
+ {
+  "id": 39,
+  "task": "Last occurrence",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint pos=2; cout << pos << ;\n}",
+  "question": "My Last occurrence snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "missing operand after <<",
+  "goal": ""
+ },
+ {
+  "id": 40,
+  "task": "Last occurrence",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,4,8,11}; int pos=4; while(pos>0 && a[pos-1]!=4)--pos;  if(pos==2) return 65; cout<<123;\n}",
+  "question": "In this Last occurrence run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "pos==2 return 65",
+  "goal": ""
+ },
+ {
+  "id": 41,
+  "task": "Count matches",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n; cout<<n;\n}",
+  "question": "Am I tallying individual sevens or blocks, and why?",
+  "key": "blocks first of each",
+  "goal": "2"
+ },
+ {
+  "id": 42,
+  "task": "Count matches",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n; cout<<n;\n}",
+  "question": "Which two indices cause increments?",
+  "key": "0 and 3",
+  "goal": "2"
+ },
+ {
+  "id": 43,
+  "task": "Count matches",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n; cout<<n;\n}",
+  "question": "If the eight changes into seven, what number prints?",
+  "key": "1",
+  "goal": "2"
+ },
+ {
+  "id": 44,
+  "task": "Count matches",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n; cout<<n;\n}",
+  "question": "What prevents a read before the first element in the inner condition?",
+  "key": "i==0 short circuits OR",
+  "goal": "2"
+ },
+ {
+  "id": 45,
+  "task": "Count matches",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n; cout<<n;\n}",
+  "question": "What would counting every seven individually give instead?",
+  "key": "5",
+  "goal": "2"
+ },
+ {
+  "id": 46,
+  "task": "Count matches",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n; cout<<n;\n}",
+  "question": "I entered -9 as expected output for Count matches. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "2 and explain",
+  "goal": "-9"
+ },
+ {
+  "id": 47,
+  "task": "Count matches",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint n=0; if(true){int hits=1;} n+=hits;\n}",
+  "question": "My Count matches snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "hits out of scope",
+  "goal": ""
+ },
+ {
+  "id": 48,
+  "task": "Count matches",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,7,8,7,7,7}; int n=0; for(int i=0;i<6;i++) if(a[i]==7 && (i==0 || a[i-1]!=7)) ++n;  if(n==2) return 66; cout<<123;\n}",
+  "question": "In this Count matches run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "n==2 return 66",
+  "goal": ""
+ },
+ {
+  "id": 49,
+  "task": "Median value",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2; cout<<a[m];\n}",
+  "question": "Which zero-based position is selected by five divided by two?",
+  "key": "2",
+  "goal": "4"
+ },
+ {
+  "id": 50,
+  "task": "Median value",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2; cout<<a[m];\n}",
+  "question": "What would the same expression print if I deleted the sort call?",
+  "key": "4",
+  "goal": "4"
+ },
+ {
+  "id": 51,
+  "task": "Median value",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2; cout<<a[m];\n}",
+  "question": "After sorting, what is the immediate right neighbour of the middle value?",
+  "key": "6",
+  "goal": "4"
+ },
+ {
+  "id": 52,
+  "task": "Median value",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2; cout<<a[m];\n}",
+  "question": "If I replace just the original 4 by 20, which number becomes the median?",
+  "key": "6",
+  "goal": "4"
+ },
+ {
+  "id": 53,
+  "task": "Median value",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2; cout<<a[m];\n}",
+  "question": "For four sorted entries would a[4/2] alone compute the usual even-sample median?",
+  "key": "no upper middle only",
+  "goal": "4"
+ },
+ {
+  "id": 54,
+  "task": "Median value",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2; cout<<a[m];\n}",
+  "question": "I entered -7 as expected output for Median value. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "4 and explain",
+  "goal": "-7"
+ },
+ {
+  "id": 55,
+  "task": "Median value",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,1}; sort(a,2);\n}",
+  "question": "My Median value snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "second argument must iterator a+2",
+  "goal": ""
+ },
+ {
+  "id": 56,
+  "task": "Median value",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,1,4,6,2}; sort(a,a+5); int m=5/2;  if(a[m]==4) return 67; cout<<123;\n}",
+  "question": "In this Median value run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "a[m]==4 return 67",
+  "goal": ""
+ },
+ {
+  "id": 57,
+  "task": "Maximum subarray",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);} cout<<ans;\n}",
+  "question": "Where does the winning contiguous segment start and end, using zero-based indices?",
+  "key": "2 to 3",
+  "goal": "8"
+ },
+ {
+  "id": 58,
+  "task": "Maximum subarray",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);} cout<<ans;\n}",
+  "question": "What number is in cur after the final minus two?",
+  "key": "6",
+  "goal": "8"
+ },
+ {
+  "id": 59,
+  "task": "Maximum subarray",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);} cout<<ans;\n}",
+  "question": "Why start fresh at three rather than extend the earlier prefix?",
+  "key": "previous cur -3 so 3 beats 0",
+  "goal": "8"
+ },
+ {
+  "id": 60,
+  "task": "Maximum subarray",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);} cout<<ans;\n}",
+  "question": "If the last entry is positive two instead, what is the best sum?",
+  "key": "10",
+  "goal": "8"
+ },
+ {
+  "id": 61,
+  "task": "Maximum subarray",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);} cout<<ans;\n}",
+  "question": "What would printing only cur lose on the original data?",
+  "key": "prints 6 instead of 8",
+  "goal": "8"
+ },
+ {
+  "id": 62,
+  "task": "Maximum subarray",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);} cout<<ans;\n}",
+  "question": "I entered -3 as expected output for Maximum subarray. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "8 and explain",
+  "goal": "-3"
+ },
+ {
+  "id": 63,
+  "task": "Maximum subarray",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint cur=1; cout<<max(cur,);\n}",
+  "question": "My Maximum subarray snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "missing argument after comma",
+  "goal": ""
+ },
+ {
+  "id": 64,
+  "task": "Maximum subarray",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-7,3,5,-2}; int cur=0,ans=-100; for(int v:a){cur=max(v,cur+v);ans=max(ans,cur);}  if(ans>cur) return 68; cout<<123;\n}",
+  "question": "In this Maximum subarray run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "ans>cur return 68",
+  "goal": ""
+ },
+ {
+  "id": 65,
+  "task": "Longest distinct window",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}} cout<<b;\n}",
+  "question": "What character stops the scan from start zero, and at which index?",
+  "key": "a at 3",
+  "goal": "3"
+ },
+ {
+  "id": 66,
+  "task": "Longest distinct window",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}} cout<<b;\n}",
+  "question": "Why does the table need to be fresh for each starting position?",
+  "key": "independent substrings",
+  "goal": "3"
+ },
+ {
+  "id": 67,
+  "task": "Longest distinct window",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}} cout<<b;\n}",
+  "question": "Which stretch of length three starts at index one?",
+  "key": "bca",
+  "goal": "3"
+ },
+ {
+  "id": 68,
+  "task": "Longest distinct window",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}} cout<<b;\n}",
+  "question": "For six identical lowercase letters, what would b become?",
+  "key": "1",
+  "goal": "3"
+ },
+ {
+  "id": 69,
+  "task": "Longest distinct window",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}} cout<<b;\n}",
+  "question": "Does this nested scan always need to visit all possible endings on a repeated string?",
+  "key": "no breaks on duplicate",
+  "goal": "3"
+ },
+ {
+  "id": 70,
+  "task": "Longest distinct window",
+  "kind": "mismatch",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}} cout<<b;\n}",
+  "question": "I entered -8 as expected output for Longest distinct window. Walk me through the actual result and the decisive comparison or calculation.",
+  "key": "3 and explain",
+  "goal": "-8"
+ },
+ {
+  "id": 71,
+  "task": "Longest distinct window",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"aba\"; cout<<a.size;\n}",
+  "question": "My Longest distinct window snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "missing call parentheses",
+  "goal": ""
+ },
+ {
+  "id": 72,
+  "task": "Longest distinct window",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring a=\"abcaad\"; int b=0; for(int i=0;i<6;i++){bool seen[128]={}; for(int j=i;j<6;j++){if(seen[a[j]]) break; seen[a[j]]=true; b=max(b,j-i+1);}}  if(b==3) return 69; cout<<123;\n}",
+  "question": "In this Longest distinct window run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "b==3 return 69",
+  "goal": ""
+ },
+ {
+  "id": 73,
+  "task": "Subarray sum count",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,-1,1,-1}; int count=0; for(int i=0;i<4;i++){int s=0;for(int j=i;j<4;j++){s+=a[j];if(s==0)count++;}} cout<<count;\n}",
+  "question": "How many of the matching ranges start at index zero?",
+  "key": "2",
+  "goal": "4"
+ },
+ {
+  "id": 74,
+  "task": "Subarray sum count",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,-1,1,-1}; int count=0; for(int i=0;i<4;i++){int s=0;for(int j=i;j<4;j++){s+=a[j];if(s==0)count++;}} cout<<count;\n}",
+  "question": "Is the full array counted and what is its sum?",
+  "key": "yes zero",
+  "goal": "4"
+ },
+ {
+  "id": 75,
+  "task": "Subarray sum count",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,-1,1,-1}; int count=0; for(int i=0;i<4;i++){int s=0;for(int j=i;j<4;j++){s+=a[j];if(s==0)count++;}} cout<<count;\n}",
+  "question": "Why reset s before each inner traversal?",
+  "key": "new starting index",
+  "goal": "4"
+ },
+ {
+  "id": 76,
+  "task": "Subarray sum count",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,-1,1,-1}; int count=0; for(int i=0;i<4;i++){int s=0;for(int j=i;j<4;j++){s+=a[j];if(s==0)count++;}} cout<<count;\n}",
+  "question": "If I retarget the comparison to one, how many intervals match?",
+  "key": "3",
+  "goal": "4"
+ },
+ {
+  "id": 77,
+  "task": "Subarray sum count",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,-1,1,-1}; int count=0; for(int i=0;i<4;i++){int s=0;for(int j=i;j<4;j++){s+=a[j];if(s==0)count++;}} cout<<count;\n}",
+  "question": "How many intervals of length two contribute in the original?",
+  "key": "3",
+  "goal": "4"
+ },
+ {
+  "id": 78,
+  "task": "Subarray sum count",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint s=0; for(int j=0;j<4;++j) s+=j; cout<<j;\n}",
+  "question": "My Subarray sum count snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "j out of scope",
+  "goal": ""
+ },
+ {
+  "id": 79,
+  "task": "Subarray sum count",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,-1,1,-1}; int count=0; for(int i=0;i<4;i++){int s=0;for(int j=i;j<4;j++){s+=a[j];if(s==0)count++;}}  if(count==4) return 70; cout<<123;\n}",
+  "question": "In this Subarray sum count run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "count==4 return 70",
+  "goal": ""
+ },
+ {
+  "id": 80,
+  "task": "Closest pair",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={22,-1,8,8}; sort(a,a+4); int d=99; for(int i=1;i<4;i++) d=min(d,a[i]-a[i-1]); cout<<d;\n}",
+  "question": "Which adjacent sorted positions produce the smallest gap?",
+  "key": "1 and 2",
+  "goal": "0"
+ },
+ {
+  "id": 81,
+  "task": "Closest pair",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={22,-1,8,8}; sort(a,a+4); int d=99; for(int i=1;i<4;i++) d=min(d,a[i]-a[i-1]); cout<<d;\n}",
+  "question": "Why is an absolute value unnecessary after this sort on these inputs?",
+  "key": "ascending differences nonnegative",
+  "goal": "0"
+ },
+ {
+  "id": 82,
+  "task": "Closest pair",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={22,-1,8,8}; sort(a,a+4); int d=99; for(int i=1;i<4;i++) d=min(d,a[i]-a[i-1]); cout<<d;\n}",
+  "question": "If the final eight becomes twelve what is the new minimum gap?",
+  "key": "4",
+  "goal": "0"
+ },
+ {
+  "id": 83,
+  "task": "Closest pair",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={22,-1,8,8}; sort(a,a+4); int d=99; for(int i=1;i<4;i++) d=min(d,a[i]-a[i-1]); cout<<d;\n}",
+  "question": "What is d immediately after inspecting only the first sorted gap?",
+  "key": "9",
+  "goal": "0"
+ },
+ {
+  "id": 84,
+  "task": "Closest pair",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={22,-1,8,8}; sort(a,a+4); int d=99; for(int i=1;i<4;i++) d=min(d,a[i]-a[i-1]); cout<<d;\n}",
+  "question": "Would ignoring all zero gaps leave 9 or 14 as the minimum here?",
+  "key": "9",
+  "goal": "0"
+ },
+ {
+  "id": 85,
+  "task": "Closest pair",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint d=8; cout<<d.abs();\n}",
+  "question": "My Closest pair snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "int has no member abs",
+  "goal": ""
+ },
+ {
+  "id": 86,
+  "task": "Closest pair",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={22,-1,8,8}; sort(a,a+4); int d=99; for(int i=1;i<4;i++) d=min(d,a[i]-a[i-1]);  if(d==0) return 71; cout<<123;\n}",
+  "question": "In this Closest pair run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "d==0 return 71",
+  "goal": ""
+ },
+ {
+  "id": 87,
+  "task": "Increasing subsequence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,2,1,3}; int dp[]={1,1,1,1}; for(int i=1;i<4;i++)for(int j=0;j<i;j++)if(a[j]<a[i])dp[i]=max(dp[i],dp[j]+1); cout<<dp[3];\n}",
+  "question": "Why do the equal starting twos fail to extend each other?",
+  "key": "strict less",
+  "goal": "2"
+ },
+ {
+  "id": 88,
+  "task": "Increasing subsequence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,2,1,3}; int dp[]={1,1,1,1}; for(int i=1;i<4;i++)for(int j=0;j<i;j++)if(a[j]<a[i])dp[i]=max(dp[i],dp[j]+1); cout<<dp[3];\n}",
+  "question": "What is dp[2] after processing the one?",
+  "key": "1",
+  "goal": "2"
+ },
+ {
+  "id": 89,
+  "task": "Increasing subsequence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,2,1,3}; int dp[]={1,1,1,1}; for(int i=1;i<4;i++)for(int j=0;j<i;j++)if(a[j]<a[i])dp[i]=max(dp[i],dp[j]+1); cout<<dp[3];\n}",
+  "question": "If the comparison becomes non-strict, what length ends at the final three?",
+  "key": "3",
+  "goal": "2"
+ },
+ {
+  "id": 90,
+  "task": "Increasing subsequence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,2,1,3}; int dp[]={1,1,1,1}; for(int i=1;i<4;i++)for(int j=0;j<i;j++)if(a[j]<a[i])dp[i]=max(dp[i],dp[j]+1); cout<<dp[3];\n}",
+  "question": "Can dp at the last position alone always give the global LIS? Why?",
+  "key": "no may end earlier",
+  "goal": "2"
+ },
+ {
+  "id": 91,
+  "task": "Increasing subsequence",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,2,1,3}; int dp[]={1,1,1,1}; for(int i=1;i<4;i++)for(int j=0;j<i;j++)if(a[j]<a[i])dp[i]=max(dp[i],dp[j]+1); cout<<dp[3];\n}",
+  "question": "If I replace only the last three with zero what does this code print?",
+  "key": "1",
+  "goal": "2"
+ },
+ {
+  "id": 92,
+  "task": "Increasing subsequence",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint dp[3]={}; dp={1,1,1};\n}",
+  "question": "My Increasing subsequence snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "arrays not assignable",
+  "goal": ""
+ },
+ {
+  "id": 93,
+  "task": "Increasing subsequence",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={2,2,1,3}; int dp[]={1,1,1,1}; for(int i=1;i<4;i++)for(int j=0;j<i;j++)if(a[j]<a[i])dp[i]=max(dp[i],dp[j]+1);  if(dp[3]==2) return 72; cout<<123;\n}",
+  "question": "In this Increasing subsequence run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "dp[3]==2 return 72",
+  "goal": ""
+ },
+ {
+  "id": 94,
+  "task": "First negative",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={0,6,-4,-2}; int p=0; while(p<4 && a[p]>=0) p++; cout<<(p==4?-1:a[p]);\n}",
+  "question": "Does this print the first negative index or the element itself?",
+  "key": "value -4",
+  "goal": "-4"
+ },
+ {
+  "id": 95,
+  "task": "First negative",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={0,6,-4,-2}; int p=0; while(p<4 && a[p]>=0) p++; cout<<(p==4?-1:a[p]);\n}",
+  "question": "At what p does the loop first encounter a negative entry?",
+  "key": "2",
+  "goal": "-4"
+ },
+ {
+  "id": 96,
+  "task": "First negative",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={0,6,-4,-2}; int p=0; while(p<4 && a[p]>=0) p++; cout<<(p==4?-1:a[p]);\n}",
+  "question": "If the comparison were strictly greater than zero, what would be printed?",
+  "key": "0",
+  "goal": "-4"
+ },
+ {
+  "id": 97,
+  "task": "First negative",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={0,6,-4,-2}; int p=0; while(p<4 && a[p]>=0) p++; cout<<(p==4?-1:a[p]);\n}",
+  "question": "How does the conditional expression avoid indexing past the end when every item is nonnegative?",
+  "key": "p==4 chooses -1",
+  "goal": "-4"
+ },
+ {
+  "id": 98,
+  "task": "First negative",
+  "kind": "analysis",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={0,6,-4,-2}; int p=0; while(p<4 && a[p]>=0) p++; cout<<(p==4?-1:a[p]);\n}",
+  "question": "Can I distinguish an actual first negative of minus one from absence using only stdout?",
+  "key": "no same sentinel",
+  "goal": "-4"
+ },
+ {
+  "id": 99,
+  "task": "First negative",
+  "kind": "compile",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint p=0; cout<<(p==0 ? -1);\n}",
+  "question": "My First negative snippet will not build. What is the first invalid construct and one minimal repair?",
+  "key": "missing colon and false operand",
+  "goal": ""
+ },
+ {
+  "id": 100,
+  "task": "First negative",
+  "kind": "runtime",
+  "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={0,6,-4,-2}; int p=0; while(p<4 && a[p]>=0) p++;  if(p==2) return 73; cout<<123;\n}",
+  "question": "In this First negative run, which branch prevented 123 from appearing and what status did it return?",
+  "key": "p==2 return 73",
+  "goal": ""
+ }
+]

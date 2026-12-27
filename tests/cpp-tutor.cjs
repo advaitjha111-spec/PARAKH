@@ -26,7 +26,7 @@ async function check(){
    return {choices:[{finish_reason:'stop',message:{content}}]}
   },null,true)
   const {body}=await revise('one',input)
-  assert.deepEqual(calls,['sarvam-105b','deepseekv4.1-flash-1214','gemma4'])
+  assert.deepEqual(calls,['glm5.3-flash','deepseekv4.1-flash-1214','gemma4'])
   assert.equal(body.answer==='new explanation',label==='SUPPORT')
   assert.equal(body.guarded,label!=='SUPPORT')
   assert.doesNotMatch(body.answer,/original/)
@@ -36,7 +36,7 @@ async function check(){
   const models=[]
   const reviewed=create(async(route,payload,signal)=>{
    models.push(payload.model)
-   if(payload.model==='sarvam-105b')return reply('Draft explanation')
+   if(payload.model==='glm5.3-flash')return reply('Draft explanation')
    assert.equal(route,'v2/chat/completions')
    assert.ok(signal instanceof AbortSignal)
    const {draft,evidence}=JSON.parse(payload.messages[1].content)
@@ -46,7 +46,7 @@ async function check(){
    return {choices:[{finish_reason:label==='length'?'length':'stop',message:{content:label==='length'?'SUPPORT':label}}]}
   },null,true)
   const [first,second]=await Promise.all([reviewed('one',input),reviewed('one',input)])
-  assert.deepEqual(models,['sarvam-105b','deepseekv4.1-flash-1214'])
+  assert.deepEqual(models,['glm5.3-flash','deepseekv4.1-flash-1214'])
   assert.deepEqual(first,second)
   assert.equal(first.body.review,review)
   assert.equal(first.body.guarded,review!=='supported')

@@ -1,0 +1,2918 @@
+[
+  {
+    "id": 1,
+    "task": "First occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j; cout<<f;\n}",
+    "question": "Starting from the right, in what order are values assigned to f inside the if?",
+    "key": "3,2,0",
+    "goal": "0",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "0",
+    "status": 200,
+    "answer": "The if fires at j=3, then j=2, then j=0, so f is assigned 3, then 2, then 0 (skipped at j=1 where a[j]=3), leaving f=0.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 2,
+    "task": "First occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j; cout<<f;\n}",
+    "question": "How would an immediate break after writing f affect stdout?",
+    "key": "3",
+    "goal": "0",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "0",
+    "status": 200,
+    "answer": "With a break after the assignment, the loop stops at j=3 after f is set to 3, so stdout becomes `3` instead of `0`.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 3,
+    "task": "First occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j; cout<<f;\n}",
+    "question": "If only the element at index zero changed to 5, which match would survive?",
+    "key": "2",
+    "goal": "0",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "0",
+    "status": 200,
+    "answer": "With a[0]=5, the loop finds 7 at j=3 then j=2, and j=0 no longer matches, so f ends as 2.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 4,
+    "task": "First occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j; cout<<f;\n}",
+    "question": "Is skipping the check at j equal to zero safe for this array? Show the impact.",
+    "key": "no would return 2",
+    "goal": "0",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "0",
+    "status": 200,
+    "answer": "No — skipping j=0 loses the last match, so f keeps the value from j=2 and the output changes from `0` to `2`.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 5,
+    "task": "First occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j; cout<<f;\n}",
+    "question": "What protects the sentinel when none of the four entries equals seven?",
+    "key": "if never writes f",
+    "goal": "0",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "0",
+    "status": 200,
+    "answer": "The equality test `a[j]==7` protects it: `f` is only assigned inside that `if`, so with no 7 in the array no assignment ever runs and `f` keeps its initial value `-1`, which is then printed.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 6,
+    "task": "First occurrence",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j; cout<<f;\n}",
+    "question": "The test panel says output differs. I typed 19 as expected output for First occurrence. Which value should I have seen and what detail accounts for it?",
+    "key": "0 and explain",
+    "goal": "-11",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-11\n\nOutput\n0",
+    "status": 200,
+    "answer": "You should have seen **0**. The loop scans from right to left, so the last assignment to `f` happens at `j = 0` (the leftmost 7), making the final printed value 0, not 19.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 7,
+    "task": "First occurrence",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint x=7; if(x==)cout<<1;\n}",
+    "question": "My First occurrence code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "missing rhs of equality",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:16: error: expected expression\n    6 | int x=7; if(x==)cout<<1;\n      |                ^\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the grammar rule that `==` requires an expression on both sides; the right operand is missing. Fix line 6 to `int x=7; if(x==7)cout<<1;` (or any expression, e.g. `x==7`).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 8,
+    "task": "First occurrence",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={7,3,7,7}; int f=-1; for(int j=3;j>=0;j--) if(a[j]==7)f=j;  if(f==0) return 76; cout<<234;\n}",
+    "question": "In this First occurrence run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "f==0 return 76",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 76",
+    "status": 200,
+    "answer": "The loop scans from the right and finds a[0]==7, so f becomes 0, and the guard `if(f==0) return 76;` exits before the `cout<<234` line. The exit code is 76 — an intentional early return, not a crash.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 9,
+    "task": "Maximum element",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j; cout<<p;\n}",
+    "question": "Which tie policy explains the index that I see?",
+    "key": "last equal wins",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "The `>=` comparison means later equal values replace `p`, so ties keep the last (rightmost) occurrence — index 2, not 1.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 10,
+    "task": "Maximum element",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j; cout<<p;\n}",
+    "question": "If I remove the equality part of the comparison which position wins?",
+    "key": "1",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "With strict `>`, ties keep the first occurrence, so `a[2]` (12) fails to replace `p=1` and index **1** wins.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 11,
+    "task": "Maximum element",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j; cout<<p;\n}",
+    "question": "How many times does p change during the original scan?",
+    "key": "2",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "**2 times.** `p` changes at `j=1` (5→12) and again at `j=2` (tie, since `>=` lets the later 12 replace it); at `j=3`, 6 < 12, so no change.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 12,
+    "task": "Maximum element",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j; cout<<p;\n}",
+    "question": "What expression should be printed if I need the largest value itself and what would that show?",
+    "key": "a[p] 12",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "Print `a[p]` instead of `p` — that shows **12**, the largest value itself rather than its index.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 13,
+    "task": "Maximum element",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j; cout<<p;\n}",
+    "question": "If all entries became 5, where would p finish with >= ?",
+    "key": "3",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "With all entries equal to 5, `>=` is true at every step, so `p` advances each iteration and finishes at **3**.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 14,
+    "task": "Maximum element",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j; cout<<p;\n}",
+    "question": "The test panel says output differs. I typed 21 as expected output for Maximum element. Which value should I have seen and what detail accounts for it?",
+    "key": "2 and explain",
+    "goal": "-9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-9\n\nOutput\n2",
+    "status": 200,
+    "answer": "The program prints **2**, not 21: `p` holds the *index* of the maximum, and the `>=` comparison makes ties update `p`, so among the two 12s (indices 1 and 2) the last one wins.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 15,
+    "task": "Maximum element",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1,4}; cout<<max(a[0] a[1]);\n}",
+    "question": "My Maximum element code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "missing comma",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:31: error: expected ')'\n    6 | int a[]={1,4}; cout<<max(a[0] a[1]);\n      |                               ^\nmain.cpp:6:25: note: to match this '('\n    6 | int a[]={1,4}; cout<<max(a[0] a[1]);\n      |                         ^\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that function arguments must be separated by commas: `max(a[0] a[1])` has no comma between them. Fix that line to `cout<<max(a[0], a[1]);`.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 16,
+    "task": "Maximum element",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,12,12,6}; int p=0; for(int j=1;j<4;j++) if(a[j]>=a[p])p=j;  if(p>1) return 77; cout<<234;\n}",
+    "question": "In this Maximum element run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "p>1 return 77",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 77",
+    "status": 200,
+    "answer": "The loop finds the last maximum: j=1 sets p=1 (12≥5), and j=2 sets p=2 (12≥12, since ≥ allows ties), so p=2 which is > 1, triggering the early `return 77` before the `cout<<234` line — hence exit code 77 and no output.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 17,
+    "task": "Second largest",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--; cout<<(j<0?-1:a[j]);\n}",
+    "question": "What is j just as the scan comes to a halt?",
+    "key": "2",
+    "goal": "5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "5",
+    "status": 200,
+    "answer": "j is 2. After sorting, a = {2,5,5,9,9}; the loop decrements j while a[j] equals a[4] (9), so it stops at j=2 where a[2]=5.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 18,
+    "task": "Second largest",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--; cout<<(j<0?-1:a[j]);\n}",
+    "question": "Why is the output different from simply printing the penultimate element?",
+    "key": "skips duplicate highest 9",
+    "goal": "5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "5",
+    "status": 200,
+    "answer": "The penultimate element a[3] is 9, a duplicate of the maximum, but the while loop skips all elements equal to a[4], so it prints 5 — the second *distinct* largest value rather than the second-to-last position.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 19,
+    "task": "Second largest",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--; cout<<(j<0?-1:a[j]);\n}",
+    "question": "Suppose all five entries become 9. Is a[-1] evaluated, and what prints?",
+    "key": "no -1",
+    "goal": "5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "5",
+    "status": 200,
+    "answer": "No — the condition checks `j>=0` first, so when j reaches −1 the loop stops before evaluating `a[-1]`, and the program prints −1.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 20,
+    "task": "Second largest",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--; cout<<(j<0?-1:a[j]);\n}",
+    "question": "Would replacing both fives by negative fives change the distinct runner-up to 2?",
+    "key": "yes",
+    "goal": "5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "5",
+    "status": 200,
+    "answer": "Yes. After sorting, a = {−5, −5, 2, 9, 9}; the loop skips the two 9s and stops at j=2, printing a[2] = 2.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 21,
+    "task": "Second largest",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--; cout<<(j<0?-1:a[j]);\n}",
+    "question": "Which value is at sorted index one for the original data?",
+    "key": "5",
+    "goal": "5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "5",
+    "status": 200,
+    "answer": "Sorted, the array is {2, 5, 5, 9, 9}, so index one holds 5.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 22,
+    "task": "Second largest",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--; cout<<(j<0?-1:a[j]);\n}",
+    "question": "The test panel says output differs. I typed 24 as expected output for Second largest. Which value should I have seen and what detail accounts for it?",
+    "key": "5 and explain",
+    "goal": "-6",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-6\n\nOutput\n5",
+    "status": 200,
+    "answer": "You should have seen **5**. After sorting, the array is {2,5,5,9,9}; the loop skips the duplicate 9s, leaving j=2, so a[2]=5 is printed as the second largest.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 23,
+    "task": "Second largest",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint j=3; cout<<j-- --;\n}",
+    "question": "My Second largest code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "postdecrement result not modifiable",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:20: error: expression is not assignable\n    6 | int j=3; cout<<j-- --;\n      |                ~~~ ^\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You applied `--` to the result of `j--`, which is a prvalue (a temporary copy), and the decrement operator requires a modifiable lvalue — hence \"expression is not assignable\". The minimal fix is `cout << j--;` (or, if you want two decrements, do them in separate statements, since chaining them in one expression would be unsequenced).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "incorrect",
+    "comment": "The main fix is valid, but the extra claim about unsequenced operations is misleading. The chained postfix expression is ill-formed because its result is not a modifiable lvalue."
+  },
+  {
+    "id": 24,
+    "task": "Second largest",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={9,2,5,9,5}; sort(a,a+5); int j=3; while(j>=0&&a[j]==a[4]) j--;  if(j==2) return 78; cout<<234;\n}",
+    "question": "In this Second largest run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "j==2 return 78",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 78",
+    "status": 200,
+    "answer": "After sorting, a = {2,5,5,9,9}; the while loop decrements j from 3 to 2 (since a[3]==a[4]==9 but a[2]==5), so the condition j==2 is true and the program returns 78 before reaching the cout. The exit code is 78, an intentional early return, not a runtime error.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 25,
+    "task": "Two sum",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++; cout<<total;\n}",
+    "question": "Show all ordered index pairs that get counted for eight.",
+    "key": "02,20,13,31",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "The counted ordered pairs are (0,2), (2,0) from 4+4, and (1,3), (3,1) from −2+10, giving total 4.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 26,
+    "task": "Two sum",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++; cout<<total;\n}",
+    "question": "How many unordered pairs with different positions exist here?",
+    "key": "2",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "2 — the ordered pairs (0,2)/(2,0) and (1,3)/(3,1) each collapse into one unordered pair.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 27,
+    "task": "Two sum",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++; cout<<total;\n}",
+    "question": "If I drop only the different-index check, what total should I see?",
+    "key": "6",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "6 — removing the check adds the self-pairs (0,0) and (2,2), since 4+4=8, on top of the existing four ordered pairs.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 28,
+    "task": "Two sum",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++; cout<<total;\n}",
+    "question": "With target twelve and the same loops, how many successes remain?",
+    "key": "0",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "0 — no two elements in {4, −2, 4, 10} sum to 12 (the possible sums are 8, 2, 14, and 8), so no ordered pair with i≠j qualifies.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 29,
+    "task": "Two sum",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++; cout<<total;\n}",
+    "question": "If I keep i!=j but begin j at i, what is printed?",
+    "key": "2",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "2 — with j starting at i, only pairs with j ≥ i count, so the ordered pairs (0,2)/(2,0) and (1,3)/(3,1) each count once, matching the unordered count.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 30,
+    "task": "Two sum",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++; cout<<total;\n}",
+    "question": "The test panel says output differs. I typed 23 as expected output for Two sum. Which value should I have seen and what detail accounts for it?",
+    "key": "4 and explain",
+    "goal": "-7",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-7\n\nOutput\n4",
+    "status": 200,
+    "answer": "You should have seen 4. The condition i≠j counts ordered pairs, so 4+4 gives (0,2) and (2,0), and -2+10 gives (1,3) and (3,1) — four matches in total.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 31,
+    "task": "Two sum",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[2]={1,2}; cout<<(a[0]+a[1]==3;\n}",
+    "question": "My Two sum code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "unclosed parenthesis",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:36: error: expected ')'\n    6 | int a[2]={1,2}; cout<<(a[0]+a[1]==3;\n      |                                    ^\nmain.cpp:6:23: note: to match this '('\n    6 | int a[2]={1,2}; cout<<(a[0]+a[1]==3;\n      |                       ^\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that every `(` must have a matching `)` — the parenthesis opened before `a[0]` is never closed. Correct the line to: `int a[2]={1,2}; cout<<(a[0]+a[1]==3);`",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 32,
+    "task": "Two sum",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-2,4,10}; int total=0; for(int i=0;i<4;i++)for(int j=0;j<4;j++)if(i!=j && a[i]+a[j]==8)total++;  if(total==4) return 79; cout<<234;\n}",
+    "question": "In this Two sum run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "total==4 return 79",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 79",
+    "status": 200,
+    "answer": "Yes: the nested loop counts ordered pairs (i,j) with i≠j and a[i]+a[j]==8 — (0,2), (2,0), (1,3), (3,1) — so total==4, and the `if(total==4) return 79;` fires before `cout<<234`, giving exit code 79.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 33,
+    "task": "Last occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3); cout<<(u-a)-1;\n}",
+    "question": "Which value does u point to before I subtract the offset?",
+    "key": "4",
+    "goal": "1",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "1",
+    "status": 200,
+    "answer": "`u` points to the first element greater than −3, which is `4` at index 2 (so the printed `(u-a)-1` is 1).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 34,
+    "task": "Last occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3); cout<<(u-a)-1;\n}",
+    "question": "How does subtracting one convert this bound into a last-match position for minus three?",
+    "key": "upper points past equals",
+    "goal": "1",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "1",
+    "status": 200,
+    "answer": "`upper_bound` returns the first element strictly greater than −3 (index 2), so subtracting one steps back to index 1, the last of the equal −3 elements.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 35,
+    "task": "Last occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3); cout<<(u-a)-1;\n}",
+    "question": "For a missing query of zero would this expression alone falsely report a match? Which index?",
+    "key": "yes 1",
+    "goal": "1",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "1",
+    "status": 200,
+    "answer": "Yes — for 0, `upper_bound` still returns index 2 (first element > 0 is 4), so `(u-a)-1` prints 1, falsely presenting the −3 at index 1 as a match. The expression alone never checks that the element actually equals the query.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 36,
+    "task": "Last occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3); cout<<(u-a)-1;\n}",
+    "question": "If the query is below every entry, what is the printed difference after subtraction?",
+    "key": "-1",
+    "goal": "1",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "1",
+    "status": 200,
+    "answer": "For a query below every entry, `upper_bound` returns `a` itself (index 0), so `(u-a)-1` prints **−1**.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 37,
+    "task": "Last occurrence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3); cout<<(u-a)-1;\n}",
+    "question": "For a query of seven, is it legal to subtract a from the end pointer here?",
+    "key": "yes same array one past",
+    "goal": "1",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "1",
+    "status": 200,
+    "answer": "Yes — `upper_bound` returns `a+4` (one past the last element), and pointer subtraction between `a+4` and `a` is legal, printing 3.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 38,
+    "task": "Last occurrence",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3); cout<<(u-a)-1;\n}",
+    "question": "The test panel says output differs. I typed 20 as expected output for Last occurrence. Which value should I have seen and what detail accounts for it?",
+    "key": "1 and explain",
+    "goal": "-10",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-10\n\nOutput\n1",
+    "status": 200,
+    "answer": "You should have seen **1**. `upper_bound` returns a pointer to index 2 (just past the last `-3`), so `(u-a)-1` gives 1, the index of the last occurrence.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 39,
+    "task": "Last occurrence",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={1}; auto u=upper_bound(a,a+1);\n}",
+    "question": "My Last occurrence code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "missing third argument",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:21: error: no matching function for call to 'upper_bound'\n    6 | int a[]={1}; auto u=upper_bound(a,a+1);\n      |                     ^~~~~~~~~~~\n/include/c++/v1/__algorithm/upper_bound.h:63:1: note: candidate function template not viable: requires 3 arguments, but 2 were provided\n   63 | upper_bound(_ForwardIterator __first, _ForwardIterator __last, const _Tp& __value) {\n      | ^           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n/include/c++/v1/__algorithm/upper_bound.h:54:1: note: candidate function template not viable: requires 4 arguments, but 2 were provided\n   54 | upper_bound(_ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp) {\n      | ^           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that `upper_bound` takes a value to search for: it requires three arguments (first, last, value), but you passed only two. Fix that line to `auto u = upper_bound(a, a+1, 1);` (using whatever value you want to find the last occurrence of).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 40,
+    "task": "Last occurrence",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-3,-3,4,7}; auto u=upper_bound(a,a+4,-3);  if(u==a+2) return 80; cout<<234;\n}",
+    "question": "In this Last occurrence run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "u==a+2 return 80",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 80",
+    "status": 200,
+    "answer": "Yes: `upper_bound` finds the first element greater than -3, which is the 4 at index 2, so `u == a+2` is true and the program returns 80 before printing 234. The exit code 80 is the intentional early-return marker, not a crash.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 41,
+    "task": "Count matches",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1); cout<<(r-l);\n}",
+    "question": "Give the two offsets from a used to calculate the frequency.",
+    "key": "1 and 3",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "The offsets are 1 and 3: `lower_bound` returns a+1 (first element ≥ -1) and `upper_bound` returns a+3 (first element > -1), so r−l = 3−1 = 2.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 42,
+    "task": "Count matches",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1); cout<<(r-l);\n}",
+    "question": "If both lookups asked for 3 instead, would their distance be negative, zero or positive?",
+    "key": "zero",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "Zero: for value 3, both `lower_bound` and `upper_bound` return a+3 (the first 4), since no element equals 3, so r−l = 0.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 43,
+    "task": "Count matches",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1); cout<<(r-l);\n}",
+    "question": "Which element does the exclusive end of the minus-one range refer to?",
+    "key": "4",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "The exclusive end (from `upper_bound`) points to `a[3]`, which is the first `4` — the first element greater than −1.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 44,
+    "task": "Count matches",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1); cout<<(r-l);\n}",
+    "question": "Can I safely rely on these bounds for an arbitrary unsorted array? Explain the ordering requirement.",
+    "key": "no partitioned wrt target",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "No — `lower_bound`/`upper_bound` only give correct results on a range partitioned with respect to the value (sorted, as here), since they use binary search that assumes elements before the result are ≤ the value and elements after are ≥ it; on an arbitrary unsorted array the returned iterators may point anywhere and the count is meaningless.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 45,
+    "task": "Count matches",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1); cout<<(r-l);\n}",
+    "question": "What result would accidentally adding one to the pointer difference give on this input?",
+    "key": "3",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "Adding one gives 3: the correct difference r−l is 2 (the two −1s at indices 1 and 2), so (r−l)+1 = 3.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 46,
+    "task": "Count matches",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1); cout<<(r-l);\n}",
+    "question": "The test panel says output differs. I typed 21 as expected output for Count matches. Which value should I have seen and what detail accounts for it?",
+    "key": "2 and explain",
+    "goal": "-9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-9\n\nOutput\n2",
+    "status": 200,
+    "answer": "You should have seen **2**: `lower_bound` points to the first `-1` (index 1) and `upper_bound` to just past the last `-1` (index 3), so `r - l` counts the two occurrences of `-1` in the sorted array.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 47,
+    "task": "Count matches",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint n=0; for(int i=0;i<3;++i){n++} cout<<n;\n}",
+    "question": "My Count matches code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "missing semicolon after n++",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:34: error: expected ';' after expression\n    6 | int n=0; for(int i=0;i<3;++i){n++} cout<<n;\n      |                                  ^\n      |                                  ;\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that an expression statement must end with a semicolon: `n++` needs one. Change that line to `for(int i=0;i<3;++i){n++;}`.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 48,
+    "task": "Count matches",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-2,-1,-1,4,4}; auto l=lower_bound(a,a+5,-1); auto r=upper_bound(a,a+5,-1);  if(r-l==2) return 81; cout<<234;\n}",
+    "question": "In this Count matches run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "r-l==2 return 81",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 81",
+    "status": 200,
+    "answer": "Yes: the array is sorted, so `lower_bound(-1)` points to index 1 and `upper_bound(-1)` to index 3, making `r-l == 2` true, so the program returns 81 before reaching `cout << 234`. The exit code 81 is the intentional early return, not a crash.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 49,
+    "task": "Median value",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4); cout<<a[1]+a[2]/2.0;\n}",
+    "question": "Explain the precedence behind the extra two and a half in this output.",
+    "key": "5+7/2",
+    "goal": "8.5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "8.5",
+    "status": 200,
+    "answer": "After sorting, a[1] is 5 and a[2] is 7; since / has higher precedence than +, the expression is 5 + (7/2.0), and dividing by the double 2.0 yields 3.5, so the output is 8.5.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 50,
+    "task": "Median value",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4); cout<<a[1]+a[2]/2.0;\n}",
+    "question": "What expression using parentheses produces the ordinary median and what is it?",
+    "key": "6 (5+7)/2.0",
+    "goal": "8.5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "8.5",
+    "status": 200,
+    "answer": "Use `(a[1]+a[2])/2.0`, which gives (5+7)/2.0 = 6.0, the ordinary median of the sorted array.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 51,
+    "task": "Median value",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4); cout<<a[1]+a[2]/2.0;\n}",
+    "question": "If I change just 2.0 to the integer literal 2, what will the unparenthesized line print?",
+    "key": "8",
+    "goal": "8.5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "8.5",
+    "status": 200,
+    "answer": "It prints `8`: with the integer literal 2, `a[2]/2` is integer division 7/2 = 3, so the expression becomes 5 + 3 = 8.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 52,
+    "task": "Median value",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4); cout<<a[1]+a[2]/2.0;\n}",
+    "question": "What are the two values excluded by a correct middle-pair calculation?",
+    "key": "1 and 8",
+    "goal": "8.5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "8.5",
+    "status": 200,
+    "answer": "The excluded values are the outer elements 1 and 8; the correct middle-pair median uses only 5 and 7, giving (5+7)/2.0 = 6.0.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 53,
+    "task": "Median value",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4); cout<<a[1]+a[2]/2.0;\n}",
+    "question": "If the original 8 becomes 6, what does the existing expression produce after sorting?",
+    "key": "8",
+    "goal": "8.5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "8.5",
+    "status": 200,
+    "answer": "It prints `8`: after sorting {6,5,7,1} to {1,5,6,7}, the expression is `a[1] + a[2]/2.0` = 5 + 6/2.0 = 5 + 3.0 = 8.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 54,
+    "task": "Median value",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4); cout<<a[1]+a[2]/2.0;\n}",
+    "question": "The test panel says output differs. I typed 27.5 as expected output for Median value. Which value should I have seen and what detail accounts for it?",
+    "key": "8.5 and explain",
+    "goal": "-2.5",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-2.5\n\nOutput\n8.5",
+    "status": 200,
+    "answer": "You should have seen 8.5: after sorting, the middle values are 5 and 7, and 5 + 7/2.0 = 8.5 because the division by 2.0 is floating-point, so 7/2.0 is 3.5, not 3.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 55,
+    "task": "Median value",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[2]={1.5,4}; cout<<a[0];\n}",
+    "question": "My Median value code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "narrowing brace double to int",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:11: error: type 'double' cannot be narrowed to 'int' in initializer list [-Wc++11-narrowing]\n    6 | int a[2]={1.5,4}; cout<<a[0];\n      |           ^~~\nmain.cpp:6:11: note: insert an explicit cast to silence this issue\n    6 | int a[2]={1.5,4}; cout<<a[0];\n      |           ^~~\n      |           static_cast<int>( )\nmain.cpp:6:11: warning: implicit conversion from 'double' to 'int' changes value from 1.5 to 1 [-Wliteral-conversion]\n    6 | int a[2]={1.5,4}; cout<<a[0];\n      |          ~^~~\n1 warning and 1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the list-initialization narrowing rule: in a braced initializer, a double (1.5) can't implicitly convert to int because it would lose value. Change the line to `int a[2]={1,4}; cout<<a[0];` (or write `static_cast<int>(1.5)` if you want the truncation explicitly).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 56,
+    "task": "Median value",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={8,5,7,1}; sort(a,a+4);  if(a[2]==7) return 82; cout<<234;\n}",
+    "question": "In this Median value run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "a[2]==7 return 82",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 82",
+    "status": 200,
+    "answer": "After sorting, the array is {1,5,7,8}, so a[2] equals 7 and the `return 82;` executes before `cout<<234` can run — the exit code is 82.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 57,
+    "task": "Maximum subarray",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;} cout<<b;\n}",
+    "question": "Which three consecutive values contribute to the peak?",
+    "key": "6 -1 4",
+    "goal": "9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "9",
+    "status": 200,
+    "answer": "The peak of 9 comes from 6, −1, and 4: the running sum reaches 6, dips to 5 after −1, then peaks at 9 after 4.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 58,
+    "task": "Maximum subarray",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;} cout<<b;\n}",
+    "question": "How many resets of s happen in total?",
+    "key": "2",
+    "goal": "9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "9",
+    "status": 200,
+    "answer": "Two resets: after −8 makes s = −8, and after −12 makes s = −3; both trigger the `if(s<0) s=0` reset.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 59,
+    "task": "Maximum subarray",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;} cout<<b;\n}",
+    "question": "Why is the isolated minus one retained instead of clearing the running sum?",
+    "key": "partial sum 5 positive",
+    "goal": "9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "9",
+    "status": 200,
+    "answer": "Because after adding −1 the running sum is 5, which is still positive, so the `if(s<0)` reset never fires — it only clears when the sum goes negative. Even if it did dip negative, `b=max(b,s)` runs before the reset, so the best sum seen so far is already recorded.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 60,
+    "task": "Maximum subarray",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;} cout<<b;\n}",
+    "question": "What output would this exact update order give on a replacement array of six minus twos?",
+    "key": "-2",
+    "goal": "9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "9",
+    "status": 200,
+    "answer": "It would print −2: each −2 makes s = −2, `b = max(b, s)` records −2 (starting from b = −99), and then the reset fires, so the best value ever seen is −2.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 61,
+    "task": "Maximum subarray",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;} cout<<b;\n}",
+    "question": "If the second-to-last entry were zero, what new maximum would print?",
+    "key": "11",
+    "goal": "9",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "9",
+    "status": 200,
+    "answer": "It would print 11: with the array −8, 6, −1, 4, 0, 2, the running sum never goes negative after the first reset, so it accumulates 6−1+4+0+2 = 11, and `b = max(b, s)` records 11 as the new maximum.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 62,
+    "task": "Maximum subarray",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;} cout<<b;\n}",
+    "question": "The test panel says output differs. I typed 28 as expected output for Maximum subarray. Which value should I have seen and what detail accounts for it?",
+    "key": "9 and explain",
+    "goal": "-2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-2\n\nOutput\n9",
+    "status": 200,
+    "answer": "You should have seen 9. The maximum subarray is 6 + (-1) + 4 = 9, and Kadane's loop tracks that: after -8 resets s to 0, s goes 6, 5, 9, so b ends at 9 (28 isn't reachable from these values).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 63,
+    "task": "Maximum subarray",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint s=2; int b=4; cout<<max<int>(s b);\n}",
+    "question": "My Maximum subarray code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "missing comma",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:36: error: expected ')'\n    6 | int s=2; int b=4; cout<<max<int>(s b);\n      |                                    ^\nmain.cpp:6:33: note: to match this '('\n    6 | int s=2; int b=4; cout<<max<int>(s b);\n      |                                 ^\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that function arguments must be separated by commas: `max<int>(s b)` has two adjacent tokens with no separator, so the parser expected `)` or `,`. Correct the line to `cout<<max<int>(s, b);`.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 64,
+    "task": "Maximum subarray",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,6,-1,4,-12,2}; int s=0,b=-99; for(int x:a){s+=x;b=max(b,s);if(s<0)s=0;}  if(b>s) return 83; cout<<234;\n}",
+    "question": "In this Maximum subarray run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "b>s return 83",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 83",
+    "status": 200,
+    "answer": "Yes — the loop ends with b = 9 (best subarray 6−1+4) and s = 2 (after −12 reset s to 0, then +2), so `if(b>s)` triggers `return 83` before the print, giving exit code 83.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 65,
+    "task": "Longest distinct window",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;} cout<<b;\n}",
+    "question": "At the second b, what new value does the left boundary take?",
+    "key": "2",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "At the second 'b' (r=2), `l = max(l, last['b']) = max(0, 2) = 2`, so the left boundary jumps to index 2, just past the first 'b'.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 66,
+    "task": "Longest distinct window",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;} cout<<b;\n}",
+    "question": "Name the longest substring that survives after the repeated character.",
+    "key": "bcde",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "The longest substring after the repeated 'b' is `\"bcde\"` (indices 2–5), which gives the final answer 4.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 67,
+    "task": "Longest distinct window",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;} cout<<b;\n}",
+    "question": "What is stored in the table for b when the program finishes?",
+    "key": "3",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "The table stores `last['b'] = 3`, since it's set to `r+1` when the second 'b' is processed at r=2.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 68,
+    "task": "Longest distinct window",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;} cout<<b;\n}",
+    "question": "Why store r plus one when the table begins filled with zeros?",
+    "key": "next allowed start and zero unseen",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "Because `l` must move to the position *after* the previous occurrence, storing `r+1` makes `l = last[c]` point just past the duplicate; storing plain `r` would leave the repeated character itself inside the window. The zeros are harmless since `max(l, 0)` leaves `l` unchanged for never-seen characters.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 69,
+    "task": "Longest distinct window",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;} cout<<b;\n}",
+    "question": "What would happen to l at c if I assigned last[t[r]] directly instead of taking max?",
+    "key": "moves backwards to 0",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ],
+      [
+        "gemma4",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "The second check is unavailable. Keep your run open and try again later.",
+    "guarded": true,
+    "review": "unavailable",
+    "previous": true,
+    "grade": "unavailable",
+    "comment": ""
+  },
+  {
+    "id": 70,
+    "task": "Longest distinct window",
+    "kind": "mismatch",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;} cout<<b;\n}",
+    "question": "The test panel says output differs. I typed 23 as expected output for Longest distinct window. Which value should I have seen and what detail accounts for it?",
+    "key": "4 and explain",
+    "goal": "-7",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Output differs",
+    "result": "Expected\n-7\n\nOutput\n4",
+    "status": 200,
+    "answer": "You should have seen **4**. The longest window with all distinct characters is \"bcde\" (indices 2–5), and the loop's `b=max(b, r-l+1)` reaches 4 at r=5 after `l` jumps to 2 when the second 'b' repeats.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 71,
+    "task": "Longest distinct window",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"ab\"; cout<<t[0].size();\n}",
+    "question": "My Longest distinct window code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "char has no size",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:26: error: member reference base type 'value_type' (aka 'char') is not a structure or union\n    6 | string t=\"ab\"; cout<<t[0].size();\n      |                      ~~~~^~~~~\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "`t[0]` is a `char`, and built-in types have no member functions, so calling `.size()` on it is a compile error. Change that line to `cout << t.size();` (or `cout << (int)t[0];` if you wanted the character).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "incorrect",
+    "comment": "Correctly diagnoses the char member error, but the alternative int cast prints a number instead of the character."
+  },
+  {
+    "id": 72,
+    "task": "Longest distinct window",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nstring t=\"abbcde\"; int l=0,b=0; int last[128]={}; for(int r=0;r<6;r++){l=max(l,last[t[r]]);b=max(b,r-l+1);last[t[r]]=r+1;}  if(l==2) return 84; cout<<234;\n}",
+    "question": "In this Longest distinct window run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "l==2 return 84",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 84",
+    "status": 200,
+    "answer": "Yes, the program returns 84 before printing. At r=2 the second 'b' moves l to last['b']=2, and l stays 2 through the rest of the loop, so the check `if(l==2)` fires and `return 84` executes, skipping `cout<<234`.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 73,
+    "task": "Subarray sum count",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,0,-3,3}; int n=0; for(int r=0;r<4;r++){int s=0;for(int l=r;l>=0;l--){s+=a[l];if(s==3)n++;}} cout<<n;\n}",
+    "question": "How many matches end at the final index? List their starting positions.",
+    "key": "2 starts 3 and 0",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "2 matches end at the final index, starting at positions 3 (just a[3]=3) and 0 (3+0−3+3=3); the starts at 1 and 2 give sums of 0.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 74,
+    "task": "Subarray sum count",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,0,-3,3}; int n=0; for(int r=0;r<4;r++){int s=0;for(int l=r;l>=0;l--){s+=a[l];if(s==3)n++;}} cout<<n;\n}",
+    "question": "Why does the zero allow a second matching interval starting at index zero?",
+    "key": "3 and 3,0",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "Because a[1]=0 adds nothing to the running sum, the interval [0,1] still sums to 3 (3+0), so the match starting at index 0 counts twice—once ending at index 0 and once ending at index 1.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "incorrect",
+    "comment": "Explains the zero correctly but says the start at 0 counts twice. The entire interval [0,3] is a third match from that start."
+  },
+  {
+    "id": 75,
+    "task": "Subarray sum count",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,0,-3,3}; int n=0; for(int r=0;r<4;r++){int s=0;for(int l=r;l>=0;l--){s+=a[l];if(s==3)n++;}} cout<<n;\n}",
+    "question": "With target zero, how many nonempty intervals qualify instead?",
+    "key": "4",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ],
+      [
+        "gemma4",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "The second check is unavailable. Keep your run open and try again later.",
+    "guarded": true,
+    "review": "unavailable",
+    "previous": true,
+    "grade": "unavailable",
+    "comment": ""
+  },
+  {
+    "id": 76,
+    "task": "Subarray sum count",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,0,-3,3}; int n=0; for(int r=0;r<4;r++){int s=0;for(int l=r;l>=0;l--){s+=a[l];if(s==3)n++;}} cout<<n;\n}",
+    "question": "Which single-element intervals meet the original target?",
+    "key": "indices 0 and 3",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "Two single-element intervals sum to 3: [0,0] (a[0]=3) and [3,3] (a[3]=3); a[1]=0 and a[2]=−3 don't.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 77,
+    "task": "Subarray sum count",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,0,-3,3}; int n=0; for(int r=0;r<4;r++){int s=0;for(int l=r;l>=0;l--){s+=a[l];if(s==3)n++;}} cout<<n;\n}",
+    "question": "What does the running sum equal after the entire inner scan for r equal to two?",
+    "key": "0",
+    "goal": "4",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "4",
+    "status": 200,
+    "answer": "After the inner scan for r=2 finishes, the running sum s equals 0, since it accumulated a[2]+a[1]+a[0] = −3+0+3 = 0.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 78,
+    "task": "Subarray sum count",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint s=0; int n=1; cout<<(s==0?n);\n}",
+    "question": "My Subarray sum count code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "missing colon false branch",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:32: error: expected ':'\n    6 | int s=0; int n=1; cout<<(s==0?n);\n      |                                ^\n      |                                :\nmain.cpp:6:30: note: to match this '?'\n    6 | int s=0; int n=1; cout<<(s==0?n);\n      |                              ^\nmain.cpp:6:32: error: expected expression\n    6 | int s=0; int n=1; cout<<(s==0?n);\n      |                                ^\n2 errors generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "The conditional (ternary) operator requires three operands — `condition ? result1 : result2` — but you wrote only `s==0?n` with no `:` and second result. Fix that line as: `cout<<(s==0?n:0);` (replace `0` with whatever value you want when `s!=0`).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 79,
+    "task": "Subarray sum count",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,0,-3,3}; int n=0; for(int r=0;r<4;r++){int s=0;for(int l=r;l>=0;l--){s+=a[l];if(s==3)n++;}}  if(n>2) return 85; cout<<234;\n}",
+    "question": "In this Subarray sum count run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "n>2 return 85",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 85",
+    "status": 200,
+    "answer": "The inner loops count 4 subarrays summing to 3 — (0,0), (0,1), (3,3), (0,3) — so n=4, which exceeds 2 and triggers `return 85` before `cout<<234` runs. The exit code is 85, an intentional early return rather than a crash.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 80,
+    "task": "Closest pair",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,-3,6,9,20}; int d=abs(a[0]-a[1]); for(int i=2;i<5;i++) d=min(d,abs(a[i]-a[i-1])); cout<<d;\n}",
+    "question": "At which iteration is the initial gap first improved?",
+    "key": "i=3",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "The initial gap is 5 (from -8 and -3); at i=2 the gap is 9, and at i=3 the gap |9−6| = 3 first beats it, so the improvement happens at i=3 (the second loop iteration).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 81,
+    "task": "Closest pair",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,-3,6,9,20}; int d=abs(a[0]-a[1]); for(int i=2;i<5;i++) d=min(d,abs(a[i]-a[i-1])); cout<<d;\n}",
+    "question": "Which pair sets the initial distance and what is that distance?",
+    "key": "-8 -3 gap 5",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "The initial distance is set by the pair a[0] and a[1], i.e. (-8, -3), giving |−8 − (−3)| = 5.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 82,
+    "task": "Closest pair",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,-3,6,9,20}; int d=abs(a[0]-a[1]); for(int i=2;i<5;i++) d=min(d,abs(a[i]-a[i-1])); cout<<d;\n}",
+    "question": "If I delete the last entry and adjust the loop bound, does the minimum change?",
+    "key": "no 3",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "No. With the array {-8, -3, 6, 9} and loop bound i<4, the gaps are 5, 9, and 3, so the minimum is still 3 — the deleted 20 only contributed the gap |20−9| = 11, which was never the minimum.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 83,
+    "task": "Closest pair",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,-3,6,9,20}; int d=abs(a[0]-a[1]); for(int i=2;i<5;i++) d=min(d,abs(a[i]-a[i-1])); cout<<d;\n}",
+    "question": "What gap would result after replacing just 9 by 15 in the sorted array?",
+    "key": "5",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "Replacing 9 with 15 gives {-8, -3, 6, 15, 20}, whose gaps are 5, 9, 9, and 5, so the minimum gap becomes 5.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 84,
+    "task": "Closest pair",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,-3,6,9,20}; int d=abs(a[0]-a[1]); for(int i=2;i<5;i++) d=min(d,abs(a[i]-a[i-1])); cout<<d;\n}",
+    "question": "Why is considering neighbours sufficient after sorting for minimum distance?",
+    "key": "nonadjacent spans nonnegative gaps",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "In a sorted array, any non-adjacent pair spans at least one intermediate element, so its difference is the sum of the adjacent gaps between them and is therefore at least as large as each of those gaps — the minimum must occur between neighbours.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 85,
+    "task": "Closest pair",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={3,5}; cout<<abs(a[0],a[1]);\n}",
+    "question": "My Closest pair code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "abs takes one argument",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:22: error: no matching function for call to 'abs'\n    6 | int a[]={3,5}; cout<<abs(a[0],a[1]);\n      |                      ^~~\n/include/c++/v1/__math/abs.h:47:60: note: candidate function not viable: requires single argument '__x', but 2 arguments were provided\n   47 | [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI inline long double abs(long double __x) _NOEXCEPT {\n      |                                                            ^   ~~~~~~~~~~~~~~~\n/include/c++/v1/__math/abs.h:45:55: note: candidate function not viable: requires single argument '__x', but 2 arguments were provided\n   45 | [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI inline double abs(double __x) _NOEXCEPT { return __builtin_fabs(__x); }\n      |                                                       ^   ~~~~~~~~~~\n/include/c++/v1/__math/abs.h:44:54: note: candidate function not viable: requires single argument '__x', but 2 arguments were provided\n   44 | [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI inline float abs(float __x) _NOEXCEPT { return __builtin_fabsf(__x); }\n      |                                                      ^   ~~~~~~~~~\n/include/wasm32-wasi/stdlib.h:72:5: note: candidate function not viable: requires 1 argument, but 2 were provided\n   72 | int abs (int);\n      |     ^    ~~~\n/include/c++/v1/__math/abs.h:62:58: note: candidate function not viable: requires single argument '__x', but 2 arguments were provided\n   62 | [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI inline long long abs(long long __x) _NOEXCEPT {\n      |                                                          ^   ~~~~~~~~~~~~~\n/include/c++/v1/__math/abs.h:57:53: note: candidate function not viable: requires single argument '__x', but 2 arguments were provided\n   57 | [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI inline long abs(long __x) _NOEXCEPT {\n      |                                                     ^   ~~~~~~~~\n/include/c++/v1/__math/abs.h:52:52: note: candidate function not viable: requires single argument '__x', but 2 arguments were provided\n   52 | [[__nodiscard__]] _LIBCPP_HIDE_FROM_ABI inline int abs(int __x) _NOEXCEPT {\n      |                                                    ^   ~~~~~~~\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that `std::abs` takes exactly one argument; the two-argument call matches no overload. Fix that line to `cout << abs(a[0] - a[1]);` to get the distance between the pair.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 86,
+    "task": "Closest pair",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={-8,-3,6,9,20}; int d=abs(a[0]-a[1]); for(int i=2;i<5;i++) d=min(d,abs(a[i]-a[i-1]));  if(d<5) return 86; cout<<234;\n}",
+    "question": "In this Closest pair run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "d<5 return 86",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 86",
+    "status": 200,
+    "answer": "The minimum adjacent difference is |9−6| = 3, which is less than 5, so the program returns early with exit code 86 before printing 234.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 87,
+    "task": "Increasing subsequence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,1,4,2,3}; int tails[5],k=0; for(int v:a){int i=lower_bound(tails,tails+k,v)-tails; tails[i]=v; if(i==k)k++;} cout<<k;\n}",
+    "question": "What is the active portion of tails just after processing the 2?",
+    "key": "1,2",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ],
+      [
+        "gemma4",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "After processing 2, the active portion is {1, 2}. Processing 5,1,4 gives tails {1,4}, k=2; lower_bound finds index 1, so 2 replaces 4 and k stays 2.",
+    "guarded": false,
+    "review": "corrected",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 88,
+    "task": "Increasing subsequence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,1,4,2,3}; int tails[5],k=0; for(int v:a){int i=lower_bound(tails,tails+k,v)-tails; tails[i]=v; if(i==k)k++;} cout<<k;\n}",
+    "question": "Why does 1 replace 5 rather than extend the length?",
+    "key": "lower bound position 0",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "Because lower_bound on the active tails {5} finds index 0 for 1, and the length only grows when the new value lands at index k; 1 is smaller than 5, so it overwrites position 0 and k stays 1.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 89,
+    "task": "Increasing subsequence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,1,4,2,3}; int tails[5],k=0; for(int v:a){int i=lower_bound(tails,tails+k,v)-tails; tails[i]=v; if(i==k)k++;} cout<<k;\n}",
+    "question": "If the last element is also 2, what length remains under lower_bound?",
+    "key": "2",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "The length becomes 3. After 5,1,4,2 the tails are {1,2} with k=2; the extra 2 finds lower_bound at index 2 (first element ≥ 2), which equals k, so it extends the array and k increments to 3.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "incorrect",
+    "comment": "lower_bound on [1,2] finds the existing 2 at index 1. A repeated 2 does not extend the sequence."
+  },
+  {
+    "id": 90,
+    "task": "Increasing subsequence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,1,4,2,3}; int tails[5],k=0; for(int v:a){int i=lower_bound(tails,tails+k,v)-tails; tails[i]=v; if(i==k)k++;} cout<<k;\n}",
+    "question": "Give a strictly increasing subsequence of the original input that witnesses the final k.",
+    "key": "1,2,3",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "The subsequence 1, 2, 3 witnesses k = 3: it appears in that order in the input, and the final tails {1, 2, 3} records exactly its endpoints as each element extends the active portion.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "incorrect",
+    "comment": "The witness is correct, but the explanation implies each value extended the active length. Both 1 and 2 replaced earlier tails."
+  },
+  {
+    "id": 91,
+    "task": "Increasing subsequence",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,1,4,2,3}; int tails[5],k=0; for(int v:a){int i=lower_bound(tails,tails+k,v)-tails; tails[i]=v; if(i==k)k++;} cout<<k;\n}",
+    "question": "How many elements are in the range passed to lower_bound on its very first call?",
+    "key": "0",
+    "goal": "3",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "3",
+    "status": 200,
+    "answer": "Zero elements. On the first call k is still 0, so the range is `tails` to `tails+0`, an empty range.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 92,
+    "task": "Increasing subsequence",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint tails[4]; int *it=2;\n}",
+    "question": "My Increasing subsequence code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "invalid int to pointer",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:20: error: cannot initialize a variable of type 'int *' with an rvalue of type 'int'\n    6 | int tails[4]; int *it=2;\n      |                    ^  ~\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "You broke the rule that a pointer can only be initialized with an address or null, not an integer — `int *it=2;` tries to store the int `2` in a pointer. Correct it to `int *it = tails;` (or `nullptr` if you just need a null pointer).",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 93,
+    "task": "Increasing subsequence",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={5,1,4,2,3}; int tails[5],k=0; for(int v:a){int i=lower_bound(tails,tails+k,v)-tails; tails[i]=v; if(i==k)k++;}  if(k==3) return 87; cout<<234;\n}",
+    "question": "In this Increasing subsequence run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "k==3 return 87",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 87",
+    "status": 200,
+    "answer": "The loop computes the longest increasing subsequence length as 3 (tails end as [1,2,3] after processing 5,1,4,2,3), so `k==3` is true and the program returns 87 before reaching `cout<<234`. The exit code is 87 — an intentional early return, not a crash.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 94,
+    "task": "First negative",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-1,-6,2}; int p=3; while(p>=0&&a[p]>=0)--p; cout<<p;\n}",
+    "question": "Why am I finding the rightmost negative rather than the leftmost?",
+    "key": "scan backwards stops at -6",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "Because the scan starts at the last index (p=3) and moves left, so the first negative it meets — a[2] = -6 — is the rightmost one. To find the leftmost negative instead, start at p=0 and increment while a[p] >= 0.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "incorrect",
+    "comment": "Correctly explains the backwards scan but proposes a forward scan without its required upper bound. An all-positive array would read past the end."
+  },
+  {
+    "id": 95,
+    "task": "First negative",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-1,-6,2}; int p=3; while(p>=0&&a[p]>=0)--p; cout<<p;\n}",
+    "question": "Which index actually holds the first negative from the left?",
+    "key": "1",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "Index 1: scanning from the left, a[0]=4 is nonnegative and a[1]=-1 is the first negative.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 96,
+    "task": "First negative",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-1,-6,2}; int p=3; while(p>=0&&a[p]>=0)--p; cout<<p;\n}",
+    "question": "If every entry were positive, what final p would be printed and why is the guard safe?",
+    "key": "-1 short circuit",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "It would print -1: the loop decrements past every index until p = -1, where the guard p >= 0 fails and stops the scan before reading a[-1]. That check is what keeps the loop safe when no negative exists.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 97,
+    "task": "First negative",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-1,-6,2}; int p=3; while(p>=0&&a[p]>=0)--p; cout<<p;\n}",
+    "question": "How many decrements run on the current input?",
+    "key": "1",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "One decrement: p starts at 3, a[3]=2 is nonnegative so p becomes 2, then a[2]=-6 fails the guard and the loop stops.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 98,
+    "task": "First negative",
+    "kind": "analysis",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-1,-6,2}; int p=3; while(p>=0&&a[p]>=0)--p; cout<<p;\n}",
+    "question": "If the last entry changes to minus eight, how many times will the body run?",
+    "key": "0",
+    "goal": "2",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Matches your expectation",
+    "result": "2",
+    "status": 200,
+    "answer": "Zero times: with a[3] = -8, the guard a[p] >= 0 fails immediately at p = 3, so the loop body never executes.",
+    "guarded": false,
+    "review": "supported",
+    "previous": true,
+    "grade": "correct",
+    "comment": ""
+  },
+  {
+    "id": 99,
+    "task": "First negative",
+    "kind": "compile",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint p=0; continue; cout<<p;\n}",
+    "question": "My First negative code triggered a diagnostic. Which C++ rule did I break and how can I correct just that line?",
+    "key": "continue outside loop",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ],
+      [
+        "gemma4",
+        200
+      ]
+    ],
+    "state": "Compilation error",
+    "result": "main.cpp:6:10: error: 'continue' statement not in loop statement\n    6 | int p=0; continue; cout<<p;\n      |          ^\n1 error generated.\nError: process exited with code 1.",
+    "status": 200,
+    "answer": "I couldn’t confirm my explanation. Compare the first unexpected value or diagnostic with the line that produced it.",
+    "guarded": true,
+    "review": "withheld",
+    "previous": false,
+    "grade": "withheld",
+    "comment": ""
+  },
+  {
+    "id": 100,
+    "task": "First negative",
+    "kind": "runtime",
+    "source": "#include <iostream>\n#include <algorithm>\n#include <string>\nusing namespace std;\nint main(){\nint a[]={4,-1,-6,2}; int p=3; while(p>=0&&a[p]>=0)--p;  if(p==2) return 88; cout<<234;\n}",
+    "question": "In this First negative run, the expected marker 234 never appeared. Can you trace the early return and identify the exit code?",
+    "key": "p==2 return 88",
+    "goal": "",
+    "hash": "2935e90a51b367a7c7deb0d5a46ccee43ad974082d581e8b26e804361a9bbaae",
+    "models": [
+      [
+        "glm5.3-flash",
+        200
+      ],
+      [
+        "deepseekv4.1-flash-1214",
+        200
+      ]
+    ],
+    "state": "Runtime error",
+    "result": "Program exited with code 88",
+    "status": 200,
+    "answer": "The loop starts at p=3 where a[3]=2 is non-negative, so p decrements to 2 where a[2]=-6 is negative and stops; since p==2, the program executes `return 88` before reaching `cout<<234`, so the exit code is 88.",
+    "guarded": false,
+    "review": "supported",
+    "previous": false,
+    "grade": "correct",
+    "comment": ""
+  }
+]

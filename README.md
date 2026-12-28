@@ -4,7 +4,11 @@
 
 **Learn to debug by finding the input that breaks the code.**
 
-[**Open PARAKH**](https://parakh-lab-wkzo.onrender.com/) &nbsp; · &nbsp; [English walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Run locally](#run-locally)
+**Live demo** · <https://parakh-lab-wkzo.onrender.com/>
+
+The first visit after a period of inactivity may take up to a minute while the server starts.
+
+[English walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Binary search returns the wrong index when a value repeats. Replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 

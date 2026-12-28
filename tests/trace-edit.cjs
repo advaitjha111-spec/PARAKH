@@ -10,6 +10,11 @@ const app=require('../server/main.cts').create({dbFile:':memory:',key:''})
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto('http://127.0.0.1:'+app.address().port+'/lab')
   await p.waitForFunction(()=>ready)
+  const advice=await p.evaluate(()=>{
+   const response=new Response(null,{status:503,headers:{'Retry-After':'17'}})
+   return [hasRetryAdvice(response),limitMessage(response,{}),hasRetryAdvice(new Response(null,{status:503}))]
+  })
+  assert.deepEqual(advice,[true,'Gargi is temporarily unavailable. Try again in 17 seconds. You can still run tests.',false])
   for(const width of [1020,390]){
    await p.setViewportSize({width,height:668})
    const run=()=>p.click('.controls button[type=submit]')

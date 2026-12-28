@@ -22,7 +22,7 @@ A binary search finds a 5. But did it find the **first** 5? In PARAKH, students 
 
 **Ready for another puzzle?**
 
-Open the [guided Lab](https://parakh-lab-wkzo.onrender.com/lab) and choose **Continue as guest** if prompted. The free server can take a minute to wake up. The [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) also works without the AI features.
+Open the [guided Lab](https://parakh-lab-wkzo.onrender.com/lab) and choose **Continue as guest** if prompted. Follow the highlighted step above the challenge. Edit the input, run the test, then compare the two results.
 
 Start with **First occurrence** and keep the target at **5**. Array positions start at zero.
 
@@ -117,6 +117,9 @@ flowchart TD
     K --> J
 ```
 
+<details>
+<summary><strong>Earlier Gargi evaluations and their limits</strong></summary>
+
 ### Phase 18 · Earlier benchmark
 
 **87 passed, 13 missed.** Phase 18 tested 100 new typed questions in English, Hindi and Hinglish across all 13 challenges. Our target was above 90%. The previous [86/100 evaluation](evidence/gargi-144/report.md) used different questions, so these scores cannot isolate Prism’s effect.
@@ -153,6 +156,8 @@ The coding assistant wrote and graded these typed questions. The test sets diffe
 4. Use the speaker to pause or resume. Choose **Stop** to end playback. Turning off read-aloud also stops the current reply.
 
 [Review all 100 questions and the eight misses](evidence/gargi-34/report.md). In a local test using live Sarvam APIs, 92 first replies met the rubric across 13 algorithms. That includes five local guard responses. The separate voice check used synthetic microphone input.
+
+</details>
 
 ### Hear the algorithm in your language
 
@@ -241,6 +246,9 @@ npm start
 
 Open [the connected Lab](http://localhost:4173/lab). Guest mode works without Google or Neon.
 
+<details>
+<summary><strong>Dashboard, account storage and Google setup</strong></summary>
+
 ### [Your practice dashboard](https://parakh-lab-wkzo.onrender.com/dashboard) · Phase 32
 
 Run a test, open **Dashboard**, then choose **Continue challenge** to pick up your latest input. Once you break the first version of a two-round challenge, Continue opens the revised code. Select a saved counterexample to compare the traces again without adding another attempt.
@@ -272,11 +280,16 @@ Select **Sign in** on the homepage or open a feature to choose **Continue as gue
 
 **Enable Gargi** · Copy [.env.example](.env.example) to `.env`, set `SARVAM_API_KEY` and restart the server. Keep the key private. Live calls use credits and may send worksheet images, questions, recent turns, run details or recorded audio to Sarvam. Use sample data.
 
+</details>
+
 ### [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · Phases 33–41
 
 Choose **C++** in the Lab navigation or open the link above. Use guest access or sign in. Replace the starter with your own complete C++17 program. Enter multiline standard input and an optional expected output, then press **Run test** or **Ctrl/⌘ + Enter**. Change the input and rerun. **Stop** terminates the worker.
 
 The first run loads about 29 MB of Clang, linker and standard library assets from PARAKH. The tab keeps those compiler files for repeat runs. Each program uses a fresh browser worker. The server serves an explicit list of files. **Run test** keeps the source, input and output in the tab. Copy your work before leaving. Optional assistance shares data as described below.
+
+<details>
+<summary><strong>C++ examples, trace limits and custom test cases</strong></summary>
 
 #### Try a visual trace · Phases 40–41
 
@@ -345,6 +358,8 @@ Open **Test cases** to copy the editor input and prediction into the first row. 
 - Run locally with `npm start` at [the integrated playground](http://127.0.0.1:4173/playground), or `npm run sandbox` at [the standalone playground](http://127.0.0.1:4174/). Run `npm run test:sandbox` to test both.
 - [Compiler license](https://parakh-lab-wkzo.onrender.com/playground/license.txt) · [Third-party notices](https://parakh-lab-wkzo.onrender.com/playground/notices.txt) · [Browser tests](tests/public-cpp.cjs)
 
+</details>
+
 <details>
 <summary><strong>Verify the build and run regression tests</strong></summary>
 
@@ -368,6 +383,9 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 
 
 ## Build history
+
+<details>
+<summary><strong>Phases 1–55 · Implementation notes and test evidence</strong></summary>
 
 - **01–05** · [Starting point](evidence/phase-01.md), [engine and trace model](docs/ENGINE.md), [Blender switch](assets/blender/switch.py) and [rendered keycaps](assets/renders/). Run the Blender script in a fresh scene because it resets the scene.
 - **06–12** · [Local API](server/main.cts), [SQLite storage](server/store.cts), verification queue and release checks.
@@ -452,6 +470,14 @@ The homepage, guided demo and guest Lab can open while the usage database is una
 Render prepares the voice worker during the build. Run `npm run typecheck` before starting a hosted instance, or use `npm run build:voice` to regenerate only the worker. If the worker is missing, Live Viva stays off and the Lab remains available. Check `/readyz` for the web server and `liveViva` in `/api/health` for voice configuration.
 
 [Release checks and limitations](evidence/phase-55.md) · [Startup regression test](tests/startup55.cjs)
+
+</details>
+
+### Phases 56–58 · First test, tutor checks and recovery
+
+- **56** · The Lab highlights the next step as you edit, run and compare. Invalid input takes you back to editing. The Profile link follows the header colors as you scroll. The Lab and C++ playground share the PARAKH tab icon. [Browser checks](tests/trace-edit.cjs)
+- **57** · Gargi checks more direct claims about outputs, input length, array positions and trace variables against the actual run. The [generated tests](tests/claims48.cjs) compare true and false statements. They measure the guardrails, not the accuracy of entire answers.
+- **58** · When the usage service supplies a retry time, Gargi shows how long to wait. You can keep running tests in the meantime. [Hosted recovery checks](tests/hosted.cjs)
 
 ## Credits and project history
 

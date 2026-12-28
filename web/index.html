@@ -346,7 +346,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 <div id="switchTrack"><section class="scene opening">
 <div class="copy"><div class="over"><i></i>Debugging practice</div><h1><span>Prove me</span><span>wrong<i></i></span></h1>
 <p>Find an input that breaks the code. Then test Gargi’s fix.</p>
-<div class="actions"><button class="launchBtn" onclick="library()">Try a challenge <span>↗</span></button><button onclick="tour()">How it works &nbsp; ↓</button></div></div>
+<div class="actions"><button class="launchBtn" onclick="library()">Try a challenge <span>↗</span></button><button id="watchDemo"><span aria-hidden="true">▶</span> Watch demo</button></div></div>
 <button id="heroSwitch" aria-label="Press the switch to test binary search" onclick="tour()">
 <svg viewBox="0 0 760 740" id="mechanism" aria-hidden="true">
 <path d="M15 10h10m-5 -5v10M735 10h10m-5 -5v10M15 710h10m-5 -5v10M735 710h10m-5 -5v10" stroke="#aaa"/>
@@ -422,7 +422,7 @@ body:has(#landing:not([hidden]))>header{display:none}
 <small>Translate shows text only. Play uses Sarvam speech. Close this window to keep listening while you read.</small>
 </dialog>
 <dialog id="modal"><div class="row"><small id="label"></small><button aria-label="Close" id="close" onclick="modal.close()">×</button></div><div id="content"></div></dialog>
-<link rel="stylesheet" href="decision.css"><script src="decision.js"></script><script src="engine.js"></script><script src="ux.js"></script><script>
+<link rel="stylesheet" href="decision.css"><script src="decision.js"></script><script src="engine.js"></script><script src="ux.js"></script><script src="demo-clips.js"></script><script src="walkthrough.js"></script><script>
 
 
 

@@ -122,7 +122,7 @@ function chooseGuest(){
 function accountChange(){
  try{localStorage.setItem('parakh.sessionChanged',crypto.randomUUID())}catch{}
  try{sessionStorage.removeItem('parakh.guest')}catch{}
- if(!student&&resumeFeature&&!location.hash.includes('landing'))location.reload()
+ if(!student&&resumeFeature&&!resumeFeature.destination&&!location.hash.includes('landing'))location.reload()
  else location.replace(student?'/':resumeFeature?.destination||'/dashboard')
 }
 window.addEventListener('storage',e=>{if(e.key==='parakh.sessionChanged')location.reload()})
@@ -1138,6 +1138,14 @@ function boot(){
   refreshTutor()
  }).catch(()=>{accountLoading=false}):Promise.resolve()
  const needsChoice=()=>googleEnabled&&!guestChosen&&!student
+ $('watchDemo').addEventListener('practice',async()=>{
+  await initialized
+  const practice=()=>lab(1)
+  if(!needsChoice()){practice();return}
+  resumeFeature=practice
+  resumeFeature.destination='/lab?practice=maximum'
+  profile(true)
+ })
  $('landing').addEventListener('click',async event=>{
   const button=event.target.closest('button')
   if(!button||! /^(lab|library|guide)\(/.test(button.getAttribute('onclick')||''))return
@@ -1152,7 +1160,11 @@ function boot(){
  modal.addEventListener('close',()=>{
   if(resumeFeature&&!guestChosen){resumeFeature=null;openExtra('landing')}
  })
- let pages={playground:()=>location.replace('/playground/'),landing:()=>openExtra('landing'),dashboard:home,lab:()=>lab(0),challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
+ let pages={playground:()=>location.replace('/playground/'),landing:()=>openExtra('landing'),dashboard:home,lab:()=>{
+  const practice=new URLSearchParams(location.search).get('practice')==='maximum'
+  if(practice)history.replaceState(null,'',location.pathname+location.hash)
+  lab(practice?1:0)
+ },challenges:library,generate:generator,guides:guide,results:()=>latest?results():lab()}
  let restoring=false
  async function route(){let path=location.hash.slice(2)||location.pathname.slice(1)
  if(path==='playground'&&!accountLoading&&!needsChoice()){pages.playground();return}

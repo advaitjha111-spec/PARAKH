@@ -118,6 +118,8 @@ function create({
     '/capture.js': 'text/javascript',
     '/decision.js': 'text/javascript',
     '/decision.css': 'text/css',
+    '/walkthrough.js': 'text/javascript',
+    '/demo-clips.js': 'text/javascript',
     '/ux.js': 'text/javascript',
     '/polish.css': 'text/css',
     '/index.html': 'text/html',
@@ -241,6 +243,12 @@ function create({
             'Cache-Control': 'public, max-age=3600',
           })
           return res.end(fs.readFileSync(path.join(__dirname, '..', route)))
+        }
+        if (/^\/demo\/(en|hi)-[a-f0-9]{12}\.mp3$/.test(route)) {
+          const clip = path.join(__dirname, '../web', route)
+          if (!fs.existsSync(clip)) return json(404, { error: 'missing' })
+          res.writeHead(200, {'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=31536000, immutable'})
+          return res.end(fs.readFileSync(clip))
         }
         const file = ['/', '/lab', '/dashboard', '/guides', '/generate', '/challenges', '/playground'].includes(
           route,

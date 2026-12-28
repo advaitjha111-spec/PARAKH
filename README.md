@@ -18,6 +18,10 @@ A binary search finds a 5. But did it find the **first** 5? In PARAKH, students 
 
 ## Try it in 60 seconds
 
+**First time here?** Choose **Watch demo** on the [home page](https://parakh-lab-wkzo.onrender.com/). Follow a maximum-element test in English or हिन्दी, then select **Try it yourself** to open the same challenge.
+
+**Ready for another puzzle?**
+
 Open the [guided Lab](https://parakh-lab-wkzo.onrender.com/lab) and choose **Continue as guest** if prompted. The free server can take a minute to wake up. The [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) also works without the AI features.
 
 Start with **First occurrence** and keep the target at **5**. Array positions start at zero.
@@ -430,6 +434,16 @@ The Lab, dialogs and C++ playground now use named color tokens, clearer disabled
 Gargi checks proposed full credit against the run and the lesson. [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) reports a probability and a separate confidence score. PARAKH now checks their relationship. If verification times out or runs out of quota, keep the Viva open and retry the same answer.
 
 The Lab counts a question once even when Gargi makes multiple calls to check it. Each provider call still counts toward the shared daily allowance. [See the checks and limits](evidence/phase-52.md).
+
+### Phase 53 · Student profile
+
+Choose Google sign-in to keep progress across devices or continue as a guest. Open your profile to review recent tests and Viva feedback.
+
+### Phase 54 · Interactive demo
+
+The home page runs two examples through the Lab engine. Each replay draws three positive numbers and tries their negatives. Pause, go back, switch languages or mute the narration. Watching the demo creates no attempts and uses no API quota.
+
+Sarvam Bulbul narrates six steps in English and Hindi. The audio ships with the app. Run `node tests/walkthrough.cjs` with Chrome installed to check both tracks. Only maintainers changing narration need `node ops/narrate-demo.cjs` with FFmpeg and a server-side `SARVAM_API_KEY`. It makes metered calls for missing clips.
 
 ## Credits and project history
 

@@ -45,7 +45,7 @@ const {create}=require('../server/main.cts')
 async function start(){
  app=create({dbFile:file,key:'fixture',request:async(url,options)=>{
   const question=JSON.parse(JSON.parse(options.body).messages[1].content)
-  const content=question.answer?JSON.stringify({level:'partial',feedback:'Review this step.',question:'Which value was returned?',step:1}):'Where did the total change?'
+  const content=question.answer?JSON.stringify({level:'partial',observation:question.answer,feedback:'Review this step.',question:'Which value was returned?',step:1}):'Where did the total change?'
   return Response.json({choices:[{message:{content}}]})
  },accounts:{clientId:'test',url:live?process.env.DATABASE_URL:'local',
   verify:async token=>({sub:prefix+token.split('.')[0],nonce:token.split('.')[1],name:'Fixture'})}})

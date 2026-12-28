@@ -22,6 +22,7 @@ const server = hosted ? null : require('../server/main.cts').create({
             : JSON.stringify({
                 step: 1,
                 level: 'partial',
+                observation: input.answer,
                 feedback: 'Compare the two positions.',
                 question: 'Which index was checked?',
               })

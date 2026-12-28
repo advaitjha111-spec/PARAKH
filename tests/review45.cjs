@@ -44,9 +44,10 @@ async function check(){
   const c=await guest()
   const ask={source:'int main(){}',question:'Why?',language:'English',stdin:'',expected:'',result:'No run yet',previous:''}
   const count=calls.length
-  for(let i=0;i<5;i++)await post(c,'cpp/ask',ask)
+  // Each truncated draft needs a second provider call. Eight pairs fill the burst.
+  for(let i=0;i<8;i++)await post(c,'cpp/ask',ask)
   await post(c,'cpp/ask',ask,429)
-  assert.equal(calls.length-count,10)
+  assert.equal(calls.length-count,16)
   console.log('Restricted C++ playback, ticket isolation, trace validation, redirect and Dictate passed')
  }finally{app.close()}
 }

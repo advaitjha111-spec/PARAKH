@@ -1,3 +1,9 @@
+function limitMessage(response,data){
+ const seconds=Number(response.headers.get('Retry-After'))
+ if(data?.scope==='daily')return 'Daily AI allowance used. It resets at 00:00 UTC. You can still run tests.'
+ if(seconds>0)return 'Please try again in '+seconds+(seconds===1?' second.':' seconds.')
+ return 'Gargi is busy. Try again shortly.'
+}
 let ratings=[]
 let paused=null,cursor=0,splitAt=-1,openDiff=false,logbook=[],unlockedRepairs=new Set(),solved=new Set(),ready=false
 try{
@@ -542,7 +548,7 @@ async function suggestQuestions(){
   if(!questions){
    const response=await labRequest('/api/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:latest.receipt,step,language})})
-   if(!response.ok)throw Error(response.status===429?(result.error==='quota'?'Voice and AI quota reached. You can still review the trace.':'Please wait a minute before retrying.'):'')
+   if(!response.ok)throw Error(response.status===429?limitMessage(response,await response.json()):'')
    questions=(await response.json()).questions
   }
   if(version!==suggestionVersion||step!==pos+1)return
@@ -631,7 +637,7 @@ async function askGargi(event){
   const response=await labRequest('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({id:run.receipt,question,step,language:$('answerLanguage').value})})
   if(epoch!==tutorEpoch)return
-  if(!response.ok)throw Error(response.status===429?'Please wait a minute before asking again.':response.status===404?'Run the test again to refresh this session.':'Gargi could not answer. Your test result is unchanged.')
+  if(!response.ok)throw Error(response.status===429?limitMessage(response,await response.json()):response.status===404?'Run the test again to refresh this session.':'Gargi could not answer. Your test result is unchanged.')
   const data=await response.json()
   if(epoch!==tutorEpoch)return
   learning(task).help=true
@@ -1310,7 +1316,7 @@ function setupViva(){
    if(s!==session||!dialog.open)return
    if(!response.ok){
     if(response.status===410){s.done=true;send.textContent='Return to Lab';status.textContent='This viva expired. Reopen it to start again.'}
-    else status.textContent=response.status===429?'Please wait a minute before retrying.':'Gargi could not check this turn. Try again.'
+    else status.textContent=response.status===429?limitMessage(response,result):'Gargi could not check this turn. Try again.'
     return
    }
    status.textContent=''
@@ -1432,7 +1438,7 @@ function setupVoicePractice(current){
    if(live!==s)return
    const response=await labRequest('/api/viva/live',{method:'POST',signal:s.abort.signal,headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:run.id,language:lang.value})})
-   if(!response.ok)return fail(response.status===429?'Call limit reached. Try later.':fallback)
+   if(!response.ok)return fail(response.status===429?limitMessage(response,await response.json()):fallback)
    const {ticket}=await response.json()
    if(live!==s)return
    const ws=s.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/viva/stream')

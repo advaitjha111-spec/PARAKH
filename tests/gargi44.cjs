@@ -23,7 +23,7 @@ async function test(){
         if(task%4===0)throw Error('offline')
         const support=[0,.6,.95,.95][task%4]
         return {model:'sarvam-prism',answers:{credit:{type:'choice',choice:'SUPPORTED',
-          confidence:task%4===2?.81:support,probabilities:{SUPPORTED:support,INCOMPLETE:1-support}}}}
+          confidence:task%4===2?.81:2*support-1,probabilities:{SUPPORTED:support,INCOMPLETE:1-support}}}}
       }
       const ctx=JSON.parse(b.messages[1].content)
       assert.deepEqual(ctx.array,array)
@@ -35,7 +35,7 @@ async function test(){
       if(ctx.previousExchange)assert.equal(ctx.previousExchange.answer,'first response')
       else assert.equal(ctx.answer,'first response')
       return completion(JSON.stringify({level:ctx.previousExchange?'supported':'retry',
-        feedback:ctx.previousExchange?'9 - 3 = 99':'',step:ctx.trace.length,question:'Which decision mattered here?'}))
+        feedback:ctx.previousExchange?'9 - 3 = 99':'The learner gave an unrelated example.',step:ctx.trace.length,question:'Which decision mattered here?'}))
     })
     const ask=(extra={},who=owner)=>viva(who,{id,language:['English','Hindi','Hinglish'][task%3],...extra},respond)
     const start=await ask()
@@ -47,6 +47,7 @@ async function test(){
     const next=await ask(answer)
     assert.equal(next.assessment.level,'retry')
     assert.ok(next.assessment.feedback.includes(String(next.assessment.step)))
+    assert.doesNotMatch(next.assessment.feedback,/unrelated example/)
     assert.equal((await ask(answer)).status,410)
     const last=await ask({ticket:next.ticket,answer:'second response'})
     assert.equal(last.done,true)

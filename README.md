@@ -162,7 +162,7 @@ Speech and translation need the connected app. The offline version still runs th
 | --- | --- |
 | Browser demo | Practice progress stays in local storage. Clearing site data removes that browser’s saved progress. |
 | Guest Lab | [SQLite](server/store.cts) stores attempts under an anonymous session that expires after 30 days. The hosted demo can lose runs sooner when Render sleeps or restarts. If a run disappears, enter the input again. |
-| Provider usage | [PostgreSQL](server/quota.cts) stores the aggregate daily call count. The hosted demo allows 100 provider calls per UTC day across all visitors. One answer can require several calls. |
+| Provider usage | [PostgreSQL](server/quota.cts) stores the aggregate daily call count. The shared UTC daily limit is set by `SARVAM_DAILY_CALLS` (100 by default in the Render blueprint). One answer can require several calls. |
 | Sarvam | Speech requests send audio for transcription. Tutor requests can include the question, algorithm, test data, trace and recent exchanges. Playback sends reply text for speech synthesis. Provider data policies apply. |
 | C++ beta | The compiler and program run in a browser worker. Use trusted examples and avoid private data. |
 
@@ -420,6 +420,12 @@ An edit clears the previous trace. The Lab focuses invalid inputs and offers opt
 ### Phase 51 · Styling and release checks
 
 The Lab, dialogs and C++ playground now use named color tokens, clearer disabled controls and responsive panel widths. The standard review includes both trace editing and the Cowork workflow. [Release audit](evidence/phase-51.md)
+
+### Phase 52 · Viva grading and voice limits
+
+Gargi checks proposed full credit against the run and the lesson. [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) reports a probability and a separate confidence score. PARAKH now checks their relationship. If verification times out or runs out of quota, keep the Viva open and retry the same answer.
+
+The Lab counts a question once even when Gargi makes multiple calls to check it. Each provider call still counts toward the shared daily allowance. [See the checks and limits](evidence/phase-52.md).
 
 ## Credits and project history
 

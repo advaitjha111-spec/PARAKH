@@ -109,7 +109,12 @@ function voiceAction(button,label){
   if(accountChanged)throw Error('Account changed. Reload to continue.')
   const binary=body instanceof Blob
   const r=await fetch('/api/'+route,{signal,method:'POST',headers:{'X-Parakh-Session':session,'Content-Type':binary?body.type:'application/json'},body:binary?body:JSON.stringify(body)})
-  if(!r.ok)throw Error(r.status===429?'Request limit reached. Try again later.':r.status===409?'Account changed. Reload this page.':'Could not complete the request. Please try again.')
+  if(r.status===429){
+   const seconds=Number(r.headers.get('Retry-After'))
+   if((await r.json()).scope==='daily')throw Error('Daily AI allowance used. It resets at 00:00 UTC. You can still run C++.')
+   throw Error(seconds>0?'Try again in '+seconds+(seconds===1?' second.':' seconds.'):'Gargi is busy. Try again shortly.')
+  }
+  if(!r.ok)throw Error(r.status===409?'Account changed. Reload this page.':'Could not complete the request. Please try again.')
   return r.json()
  }
  el('send').onclick=async()=>{

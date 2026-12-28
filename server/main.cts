@@ -40,15 +40,8 @@ function create({
   const accounts=accountOptions?(require('./accounts.cts') as import('./accounts.cts').AccountFactory)(db,accountOptions,!!hosting):null
   const reserve = hosting?.quota(db)
   const {AsyncLocalStorage}:typeof import('node:async_hooks')=require('node:async_hooks')
-  const metering=new AsyncLocalStorage<{owner?:string;calls:number}>()
-  function admit(owner:string){
-    if(Date.now()-reset>=60000){reset=Date.now();budget=30;limits.clear()}
-    const count=limits.get(owner)||0
-    if(count>=10||budget<=0)return false
-    limits.set(owner,count+1)
-    budget--
-    return true
-  }
+  const metering=new AsyncLocalStorage<{owner?:string;retryMs?:number;daily?:boolean}>()
+  const limits=(require('./limits.cts') as {createLimits:import('./limits.cts').CreateLimits}).createLimits()
   db.exec(
     'CREATE TABLE IF NOT EXISTS verification(task INTEGER,mode INTEGER,seed INTEGER,revision TEXT,state TEXT,receipt TEXT)',
   )
@@ -59,10 +52,15 @@ function create({
   async function charge(cancel?:AbortSignal){
     cancel?.throwIfAborted()
     if (!key) throw Error('offline')
-    // Admission covers the first call. Charge follow-ups to the same request owner.
     const usage=metering.getStore()
-    if(hosting&&usage?.owner&&usage.calls++>0&&!admit(usage.owner))throw Error('quota')
-    if (reserve && !(await reserve())) throw Error('quota')
+    if(hosting&&usage?.owner){
+      usage.retryMs=limits.provider(usage.owner)
+      if(usage.retryMs)throw Error('quota')
+    }
+    if (reserve && !(await reserve())) {
+      if(usage)usage.daily=true
+      throw Error('quota')
+    }
     cancel?.throwIfAborted()
   }
   async function provider(endpoint: string, body: FormData | Input, cancel?:AbortSignal): Promise<ProviderReply> {
@@ -77,6 +75,11 @@ function create({
       body: multipart ? body : JSON.stringify(body),
       signal: cancel ? AbortSignal.any([cancel,AbortSignal.timeout(18000)]) : AbortSignal.timeout(18000),
     })
+    if(r.status===429){
+      const usage=metering.getStore()
+      const seconds=Number(r.headers.get('retry-after'))
+      if(usage&&Number.isFinite(seconds)&&seconds>0)usage.retryMs=seconds*1000
+    }
     if (!r.ok) throw Error(r.status === 429 ? 'quota' : 'provider')
     const data: unknown = await r.json().catch(() => null)
     if (!data || typeof data !== 'object') throw Error('provider')
@@ -121,18 +124,24 @@ function create({
     '/inter-license.txt': 'text/plain',
     '/dm-mono-license.txt': 'text/plain',
   }
-  const queue = (require('./queue.cts') as import('./queue.cts').QueueFactory)(),
-    limits = new Map<string, number>()
+  const queue = (require('./queue.cts') as import('./queue.cts').QueueFactory)()
   const scans = new Set<string>()
-  let budget = 30,
-    reset = Date.now()
-  const server = http.createServer((req,res)=>metering.run({calls:0},async()=>{
+  const server = http.createServer((req,res)=>metering.run({},async()=>{
     res.setHeader('X-Request-ID', randomUUID())
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
     res.setHeader('Permissions-Policy','microphone=(self), camera=(self), geolocation=()')
     res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com blob:; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:")
     function json(code: number, data: unknown) {
+      const meter=metering.getStore()
+      if(code===429 && meter){
+        if(meter.daily){
+          res.setHeader('Retry-After',Math.ceil((86400000-Date.now()%86400000)/1000))
+          data={error:'quota',scope:'daily'}
+        }else if(meter.retryMs){
+          res.setHeader('Retry-After',Math.ceil(meter.retryMs/1000))
+        }
+      }
       if(req.method==='GET' && req.headers.accept?.includes('text/html') &&
          !req.url?.startsWith('/api/') && req.url?.split('?')[0]!=='/readyz' &&
          (code===404 || code>=500)){
@@ -314,7 +323,11 @@ function create({
       }
       if (!key) return json(503, { error: 'No Sarvam credentials' })
       if (!owner) return json(401, { error: 'session' })
-      if(!admit(owner))return json(429, { error: 'wait a minute' })
+      const wait=limits.action(owner)
+      if(wait){
+        metering.getStore()!.retryMs=wait
+        return json(429,{error:'wait a minute'})
+      }
       metering.getStore()!.owner=owner
       if(route==='/api/viva/live'){
         if(!liveViva)return json(503,{error:'Voice agent unavailable'})

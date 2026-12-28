@@ -87,11 +87,18 @@ async function test(){
   assert.equal(limited.body.guarded,true)
   assert.equal(calls,5)
   await stop()
+  // Six reviewed submissions cost twelve provider calls but only six learner actions.
+  let approvals=0
+  await start(async()=>{approvals++;return true})
+  for(let i=0;i<6;i++)assert.equal((await cpp()).body.review,'supported')
+  assert.equal(approvals,12)
+  assert.equal(calls,17)
+  await stop()
   env.PARAKH_CPP_REVIEW='0'
   await start(async()=>true)
   assert.equal((await call('/api/health')).body.cppReview,false)
   assert.equal((await cpp()).body.review,undefined)
-  assert.equal(calls,6)
+  assert.equal(calls,18)
   console.log('Render URL, remote call cap and quota outage handling passed')
   console.log('Hosted origin, session, disabled-by-default provider and persistent quota passed')
  }finally{

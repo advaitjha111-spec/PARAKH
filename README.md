@@ -109,25 +109,6 @@ flowchart TD
     K --> J
 ```
 
-### Phase 34 · Spoken follow-ups
-
-1. Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab) as a guest. Run `1, 5, 5, 5, 12` with target **5**.
-2. Open **Gargi** and turn on **Read replies aloud**. It starts off. Use the microphone or type *“Which position did the search check first?”* You can edit a dictated question before sending it.
-3. Ask *“What value was there?”* Gargi should connect **index 2** to the value **5**. Switch to Hindi and ask *“उससे पहले 5 कहाँ है?”* The earlier match is at **index 1**.
-4. Use the speaker to pause or resume. Choose **Stop** to end playback. Turning off read-aloud also stops the current reply.
-
-[Review all 100 questions and the eight misses](evidence/gargi-34/report.md). In a local test using live Sarvam APIs, 92 first replies met the rubric across 13 algorithms. That includes five local guard responses. The separate voice check used synthetic microphone input.
-
-### Phase 28 · How well did Gargi answer follow-ups and edge cases?
-
-**86 of 100 first responses passed our internal review.** We tested 26 inputs across all 13 algorithms through the local TypeScript server with live Sarvam calls. The questions included ties, missing targets, follow-ups, invalid steps and attempts to reveal protected answers. All 100 received replies, including 13 guarded fallbacks.
-
-For example, Gargi correctly traced the closest pair back to its original positions. When asked about a nonexistent step 72, she described step 7. The server now checks the recorded step count first. We kept that miss in the score.
-
-[See all 14 misses and results by algorithm](evidence/gargi-28/report.md) · [Questions and scoring criteria](evidence/gargi-28/plan.json) · [First replies and provider calls](evidence/gargi-28/live.jsonl)
-
-The coding assistant wrote and graded these typed questions. The test sets differ across phases, so the scores alone cannot establish an improvement. The benchmark predates the follow-up fixes and does not measure audio quality.
-
 ### Phase 18 · Earlier benchmark
 
 **87 passed, 13 missed.** Phase 18 tested 100 new typed questions in English, Hindi and Hinglish across all 13 challenges. Our target was above 90%. The previous [86/100 evaluation](evidence/gargi-144/report.md) used different questions, so these scores cannot isolate Prism’s effect.
@@ -145,6 +126,25 @@ An AI coding assistant graded the first displayed answers against criteria fixed
 
 [Read the full review](evidence/gargi-18/report.md) · [Frozen criteria](evidence/gargi-18/plan.json) · [All 13 misses](evidence/gargi-18/misses.json)
 
+
+### Phase 28 · How well did Gargi answer follow-ups and edge cases?
+
+**86 of 100 first responses passed our internal review.** We tested 26 inputs across all 13 algorithms through the local TypeScript server with live Sarvam calls. The questions included ties, missing targets, follow-ups, invalid steps and attempts to reveal protected answers. All 100 received replies, including 13 guarded fallbacks.
+
+For example, Gargi correctly traced the closest pair back to its original positions. When asked about a nonexistent step 72, she described step 7. The server now checks the recorded step count first. We kept that miss in the score.
+
+[See all 14 misses and results by algorithm](evidence/gargi-28/report.md) · [Questions and scoring criteria](evidence/gargi-28/plan.json) · [First replies and provider calls](evidence/gargi-28/live.jsonl)
+
+The coding assistant wrote and graded these typed questions. The test sets differ across phases, so the scores alone cannot establish an improvement. The benchmark predates the follow-up fixes and does not measure audio quality.
+
+### Phase 34 · Spoken follow-ups
+
+1. Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab) as a guest. Run `1, 5, 5, 5, 12` with target **5**.
+2. Open **Gargi** and turn on **Read replies aloud**. It starts off. Use the microphone or type *“Which position did the search check first?”* You can edit a dictated question before sending it.
+3. Ask *“What value was there?”* Gargi should connect **index 2** to the value **5**. Switch to Hindi and ask *“उससे पहले 5 कहाँ है?”* The earlier match is at **index 1**.
+4. Use the speaker to pause or resume. Choose **Stop** to end playback. Turning off read-aloud also stops the current reply.
+
+[Review all 100 questions and the eight misses](evidence/gargi-34/report.md). In a local test using live Sarvam APIs, 92 first replies met the rubric across 13 algorithms. That includes five local guard responses. The separate voice check used synthetic microphone input.
 
 ### Hear the algorithm in your language
 
@@ -361,9 +361,6 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 
 ## Build history
 
-- **50** · Inline Lab validation, optional sorting, independent dashboard and analysis headings, and a compact weekly plan. [Lab checks](tests/trace-edit.cjs) · [Dashboard checks](tests/dashboard.cjs)
-- **49** · [Indus Cowork practice plans](docs/COWORK.md) and automatic clearing of old traces after an edit.
-
 - **01–05** · [Starting point](evidence/phase-01.md), [engine and trace model](docs/ENGINE.md), [Blender switch](assets/blender/switch.py) and [rendered keycaps](assets/renders/). Run the Blender script in a fresh scene because it resets the scene.
 - **06–12** · [Local API](server/main.cts), [SQLite storage](server/store.cts), verification queue and release checks.
 - **13** · [C++ worker](playground/worker.js) and [browser tests](tests/playground.cjs).
@@ -372,20 +369,17 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 - **16** · [Strict TypeScript migration](evidence/phase-16.md) for the API, database layer, hosting and verification workers.
 - **17** · [Render deployment](render.yaml), [daily provider limits](server/quota.cts) and a verified [live tutoring session](https://parakh-lab-wkzo.onrender.com/lab). [Check server readiness](https://parakh-lab-wkzo.onrender.com/readyz).
 - **18** · [Prism review](server/prism.cts), [regression tests](tests/prism.cjs) and [100 graded turns](evidence/gargi-18/report.md).
+- **19–21** · Contextual trace questions, spoiler protection and checks against the selected transition. [Suggestion tests](tests/suggestions.cjs)
+- **22–25** · Laptop and phone layouts, keyboard access, scroll-driven landing animation and [deployed browser checks](evidence/phase-25.md).
+- **26–28** · Inline dictation, [multilingual explanations](evidence/phase-27.md) and [follow-up evaluation](evidence/gargi-28/report.md).
+- **29–32** · [Worksheet scanning](evidence/phase-29.md), [Gargi Viva](evidence/phase-30.md), [optional Google sign-in](evidence/phase-31.md) and the practice dashboard.
+- **33–35** · Public C++ playground, [spoken replies](evidence/gargi-34/report.md) and questions about student code.
+- **36–39** · [C++ answer review](evidence/cpp-36/report.md), variable snapshots, comparisons between steps and [multiple test cases](tests/cases39.cjs).
+- **40–42** · [Dictate](evidence/dictate-40.md), [spoken C++ traces](evidence/trace-41.md) and [session recovery](evidence/persistence-42.md).
+- **43–45** · [Signed input parsing](evidence/inputs-43.md), [Viva feedback](evidence/gargi-44.md), C++ context and [live voice practice](evidence/voice45-live.md).
+- **46** · [Independent review of C++ explanations](evidence/phase-46.md) through Token Factory.
 
-## Contributors
-
-- **[Advait Jha](https://github.com/advaitjha111-spec)** — Project lead and developer. Directed the learning experience, design and testing of PARAKH.
-- **OpenAI Codex** — AI coding assistant. Helped implement features, debug the interface and run regression tests.
-
-<details>
-<summary><strong>Credits and project history</strong></summary>
-
-PARAKH builds on the PARAKH v2 starter kit. The [baseline](evidence/phase-01.md) documents the starting point. See the [reuse ledger](ops/notices.csv), [Inter license](web/inter-license.txt) and [DM Mono license](web/dm-mono-license.txt).
-
-</details>
-
-## Phase 46.1 · C++ answer review
+### Phase 46.1 · C++ answer review
 
 Set `PARAKH_CPP_REVIEW=1` in the server environment and restart PARAKH. Use **Ask Gargi** after running a program or selecting a trace step. The reviewer uses the existing `SARVAM_API_KEY`.
 
@@ -395,15 +389,7 @@ Review defaults to on for Render services and off locally. Set `PARAKH_CPP_REVIE
 
 The [Phase 46.1 evaluation](evidence/phase-46-1.md) scored **91/100** on the second set of 100 English C++ questions across 13 algorithms. Six answers contained errors and three had no usable response. The first set scored 62/100. Both ran in Chrome against a local server with live Sarvam calls. The sets used different questions and the grading was manual.
 
-## Phase 48 · Reliability and recovery
-
-**Break the fix** now covers First occurrence, Maximum element, Two sum, Subarray sum count and First negative. After you find a counterexample, try the revised algorithm on a different input. The dashboard remembers your round. If a guest session expires, the Lab can verify a saved first-round counterexample again to restore access.
-
-Gargi checks direct claims about expected results, returned values and recorded variables against the run. Reviewers can still miss mistakes in open-ended language. [Read the local audit](evidence/phase-48.md).
-
-Recent replies, text for playback and unfinished Viva answers may remain in the server’s local SQLite database for up to 15 minutes of use. The server rejects expired entries and clears them during cleanup. Losing that file can end an active conversation. Each worksheet request, including a status check, draws from the hosted allowance.
-
-## Phase 47 · Narrated guides
+### Phase 47 · Narrated guides
 
 Open [Guides](https://parakh-lab-wkzo.onrender.com/guides), choose a lesson, then select **Listen → Hindi → Play**. Try Closest Pair and listen for the three values at indices 0, 1 and 2. Drag the slider to replay an explanation or choose **Transcript** to read without audio.
 
@@ -412,3 +398,34 @@ All 13 Hindi tutorials ship with timed captions. The [publishing tool](docs/CONT
 For Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu, **Translate** uses Mayura and **Play** uses Bulbul on demand. These options need a configured server key and available quota. Timed captions are available for Hindi only.
 
 Run `npm run test:guides` with Chrome installed to check the published Hindi recordings and all 117 other guide and language combinations with simulated translation and speech responses.
+
+### Phase 48 · Reliability and recovery
+
+**Break the fix** now covers First occurrence, Maximum element, Two sum, Subarray sum count and First negative. After you find a counterexample, try the revised algorithm on a different input. The dashboard remembers your round. If a guest session expires, the Lab can verify a saved first-round counterexample again to restore access.
+
+Gargi checks direct claims about expected results, returned values and recorded variables against the run. Reviewers can still miss mistakes in open-ended language. [Read the local audit](evidence/phase-48.md).
+
+Recent replies, text for playback and unfinished Viva answers may remain in the server’s local SQLite database for up to 15 minutes of use. The server rejects expired entries and clears them during cleanup. Losing that file can end an active conversation. Each worksheet request, including a status check, draws from the hosted allowance.
+
+### Phase 49 · A week of practice with Indus Cowork
+
+The [dashboard](https://parakh-lab-wkzo.onrender.com/dashboard) turns the learner’s progress across 13 topics into a summary they can review before sharing. Cowork proposes seven short exercises. Each imported day opens the matching challenge. A learner who found a bug but struggled to explain it can practise that reasoning again.
+
+This is a manual exchange with a separate Cowork account. The [walkthrough](#plan-a-week-with-indus-cowork) works in an ordinary chat. The [private coach setup](docs/COWORK.md) is optional. A live trial with synthetic progress produced seven assignments that opened in PARAKH. The [import checks](tests/cowork.cjs) cover invalid replies and ensure imported text cannot run as code.
+
+### Phase 50 · Clearer input and plan controls
+
+An edit clears the previous trace. The Lab focuses invalid inputs and offers optional sorting for binary search. The weekly plan collapses its setup after import and lets you cancel a replacement without losing the current week. [Trace checks](tests/trace-edit.cjs) and [dashboard checks](tests/dashboard.cjs) cover these flows.
+
+### Phase 51 · Styling and release checks
+
+The Lab, dialogs and C++ playground now use named color tokens, clearer disabled controls and responsive panel widths. The standard review includes both trace editing and the Cowork workflow. [Release audit](evidence/phase-51.md)
+
+## Credits and project history
+
+PARAKH builds on the PARAKH v2 starter kit. The [baseline](evidence/phase-01.md) documents the starting point. See the [reuse ledger](ops/notices.csv), [Inter license](web/inter-license.txt) and [DM Mono license](web/dm-mono-license.txt).
+
+## Contributors
+
+- **[Advait Jha](https://github.com/advaitjha111-spec)** — Project lead and developer. Directed the learning experience, design and testing of PARAKH.
+- **OpenAI Codex** — AI coding assistant. Helped implement features, debug the interface and run regression tests.

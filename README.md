@@ -2,45 +2,21 @@
 
 # PARAKH · Prove me wrong
 
-**Can you find the smallest input that breaks an algorithm?**
+**Learn to debug by finding the input that breaks the code.**
 
-[**Open PARAKH**](https://parakh-lab-wkzo.onrender.com/) · [Try the guided Lab](https://parakh-lab-wkzo.onrender.com/lab) · [Listen to a Hindi tutorial](https://parakh-lab-wkzo.onrender.com/guides) · [Phase 48 test results](evidence/phase-48.md)
+[**Open PARAKH**](https://parakh-lab-wkzo.onrender.com/) &nbsp; · &nbsp; [English walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Run locally](#run-locally)
 
-**Try both rounds in one minute.** Choose **Continue as guest → Challenges → Two sum**. Enter a single `5` with target `10` and run the test. Can one element form a pair with itself? Choose **Break the fix**, keep the target and enter `5, 5`. Replay both results to see why two different positions matter.
-
-Watch a 90-second walkthrough with Sarvam Bulbul narration, captions and a transcript. Follow one failing test through Gargi’s explanation and the corrected code.
-
-[**Trace your C++ code**](https://parakh-lab-wkzo.onrender.com/playground) &nbsp; · &nbsp; [**Try Gargi Viva**](#gargi-viva--phase-30) &nbsp; · &nbsp; [**Scan a sample worksheet**](#scan-a-worksheet--phase-29) &nbsp; · &nbsp; [**Try PARAKH with Gargi ↗**](https://parakh-lab-wkzo.onrender.com/lab) &nbsp; · &nbsp; [English video](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Sarvam integration](#how-gargi-works) &nbsp; · &nbsp; [Phase 18 answer explorer](https://advaitjha111-spec.github.io/PARAKH/gargi.html) &nbsp; · &nbsp; [Run locally](#run-locally)
-
-[![Recorded Lab demo. Binary search passes with one 5, returns the wrong index with three 5s, and the replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
-
-*Recorded in the browser Lab · [Still image of the result](docs/results.png)*
+[![Binary search returns the wrong index when a value repeats. Replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
 </div>
 
-A beginner can write a binary search that compiles, runs and finds the right number. It can still fail the assignment. What if the teacher asked for the **first** match?
-
-PARAKH gives students working code with a hidden mistake. Their job is to invent a test, explain why it fails and challenge the repair. A passing test keeps the solution hidden so the student can try another idea.
-
-**[Open the live app](https://parakh-lab-wkzo.onrender.com/)** · No installation, account or personal API key needed. The free server can take about a minute to wake up. While it starts, [try the browser-only version](https://advaitjha111-spec.github.io/PARAKH/#/lab).
-
-## What to try in this release
-
-| Feature | Try it | What to check |
-| --- | --- | --- |
-| **Phase 45 · [Talk to Gargi](#talk-to-gargi)** | Break First occurrence with `5, 5, 5` and target `5`. Open Gargi Viva and choose **Talk to Gargi**. | Pause mid-sentence, then finish your reasoning. Ask Gargi to compare the two indices in English, Hindi or Hinglish. |
-| Phase 43 · Input review | Speak a negative number or [scan a worksheet](#scan-a-worksheet--phase-29). | Check signs, repeated values and the target before applying the input. |
-| Phase 44 · Gargi Viva | Find a failing input and explain the mistake. | The follow-up uses your first answer. If a grade is uncertain, revisit the cited step and its values. |
-| Phase 44.1 · [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) | Choose **Try example**, then **Trace**. Advance one step and ask why the sum changed. | Compare Gargi’s explanation with the two snapshots. Ask a follow-up without retyping the program. |
-| Voice and navigation | Choose the speaker to listen, or the microphone to dictate. | Pause, resume or stop audio separately from trace playback. Keyboard focus returns to the playback control after Stop. |
-
-The [browser checks](tests/ui-basics.cjs) cover seven routes at four screen sizes. [Tutor checks](evidence/gargi-44.md) use simulated replies. The C++ sample results below measure program output, not tutoring accuracy.
+A binary search finds a 5. But did it find the **first** 5? In PARAKH, students design the test, watch the code run and explain the mistake. Then they try to break the proposed fix.
 
 ## Try it in 60 seconds
 
-Choose **Continue as guest** to try everything immediately. Google sign-in is optional and saves new progress across devices.
+Open the [guided Lab](https://parakh-lab-wkzo.onrender.com/lab) and choose **Continue as guest** if prompted. The free server can take a minute to wake up. The [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) also works without the AI features.
 
-Open [First occurrence](https://parakh-lab-wkzo.onrender.com/lab). Set the target to **5**. Count indices from zero.
+Start with **First occurrence** and keep the target at **5**. Array positions start at zero.
 
 | What to do | What to watch |
 | --- | --- |
@@ -59,22 +35,32 @@ Try `5, 8` with target `5`. The revised search saves index zero but only accepts
 
 </details>
 
-## What you can try today
+## Choose your next exercise
 
-| Version | Available features |
+| I want to… | Where to go |
 | --- | --- |
-| [Live Lab with Gargi](https://parakh-lab-wkzo.onrender.com/lab) | Run a challenge, then ask a follow-up in English, Hindi or Hinglish. A TypeScript API checks the run and supplies the recorded steps to the tutor. |
-| [Browser-only demo](https://advaitjha111-spec.github.io/PARAKH/) | No sign-in or key. Test custom inputs, replay code, [predict the next step](https://advaitjha111-spec.github.io/PARAKH/#/guides) and [generate practice cases](https://advaitjha111-spec.github.io/PARAKH/#/generate). |
-| [Local setup](#run-locally) | Use your own Node.js server and SQLite database. Configure a Sarvam key for live tutoring. |
-| [C++ playground](https://parakh-lab-wkzo.onrender.com/playground) · public beta | Run up to eight custom cases and download a debugging report. Replay variable changes, compare output with your prediction and ask Gargi about a specific step. Clang WebAssembly runs in a browser worker with a shared ten-second compile and execution limit. |
+| Find another bug | In [Challenges](https://parakh-lab-wkzo.onrender.com/challenges), choose **Two sum**. Try a single `5` with target `10`. Can the same position count twice? |
+| Understand a trace | Pause on a step and select **Ask Gargi about this step**. Compare the answer with the variables on screen. |
+| Practise explaining my reasoning | After finding a counterexample, start [Gargi Viva](#gargi-viva--phase-30). Answer by voice or text and respond to a follow-up. |
+| Debug my own C++ | Open the [playground](https://parakh-lab-wkzo.onrender.com/playground), choose **Try example**, then **Trace**. Run up to eight custom cases and download a debugging report. |
+| Learn in my language | Open [Guides](https://parakh-lab-wkzo.onrender.com/guides). All 13 Hindi tutorials include timed captions. Nine other Indian languages use translation and speech on demand. |
+| Use a paper exercise | [Scan a sample worksheet](#scan-a-worksheet--phase-29). Check the signs and repeated values before applying the input. |
 
-The hosted Lab passed a Chrome voice check with synthetic microphone input, English and Hindi follow-ups, and pause, resume and stop. [Try the C++ debugging walkthrough](#debug-your-own-c-program) to test your own code.
+## Plan a week with Indus Cowork
 
-## Verify the project in two minutes
+1. Open [Dashboard](https://parakh-lab-wkzo.onrender.com/dashboard) and expand **Plan my week with Cowork**. Review the summary of your attempts, rounds and latest Viva ratings.
+2. Choose **Copy for Cowork**. Open [Indus Cowork](https://indus.sarvam.ai/indus), sign in and send the summary in a new chat.
+3. Paste the seven assignments back into PARAKH and choose **Show my week**. Each day opens its challenge. Use **Update plan** to replace the list or **Keep current plan** to return to it.
 
-- [Watch the captioned walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html) or [play the MP4](https://advaitjha111-spec.github.io/PARAKH/parakh-demo.mp4). Reproduce the mismatch in the browser using the two inputs above.
-- [Open Gargi’s Phase 18 evaluation](https://advaitjha111-spec.github.io/PARAKH/gargi.html), filter by **Miss**, then choose **Median value**. Inspect question 55 against its criterion.
-- [Open the live Lab](https://parakh-lab-wkzo.onrender.com/lab), run the duplicate test, then choose **Gargi → Ask Gargi**. Ask *“Why did the search return index 2 when the first 5 is at index 1?”* The recorded evaluation is available even if the daily provider allowance runs out.
+You control what leaves the dashboard. The summary omits your name, code and test inputs. Save the reply in Cowork if you need it after reloading. PARAKH checks the topic IDs and format. Check the suggested reasoning against the execution trace.
+
+[Coach setup and privacy](docs/COWORK.md) · [Import tests](tests/cowork.cjs) · [Sarvam integrations](#how-gargi-works) · [Reliability audit](evidence/phase-48.md)
+
+## How to read the results
+
+The Lab compares each input with a reference implementation. A pass covers that input only. Editing the array or target clears the old replay until you run the test again. For unsorted binary search inputs, **Sort array** lets you review the corrected order before running.
+
+The [C++ tutor evaluation](evidence/phase-46-1.md) recorded 91 usable, correct first replies on the second set of 100 English questions. Six contained errors and three had no usable reply. This measures that question set only. For an earlier guided Lab evaluation, [inspect individual answers and misses](https://advaitjha111-spec.github.io/PARAKH/gargi.html).
 
 ## Try a question about one step
 
@@ -374,6 +360,9 @@ These commands require no live Sarvam calls. The [live evaluation runner](tests/
 
 
 ## Build history
+
+- **50** · Inline Lab validation, optional sorting, independent dashboard and analysis headings, and a compact weekly plan. [Lab checks](tests/trace-edit.cjs) · [Dashboard checks](tests/dashboard.cjs)
+- **49** · [Indus Cowork practice plans](docs/COWORK.md) and automatic clearing of old traces after an edit.
 
 - **01–05** · [Starting point](evidence/phase-01.md), [engine and trace model](docs/ENGINE.md), [Blender switch](assets/blender/switch.py) and [rendered keycaps](assets/renders/). Run the Blender script in a fresh scene because it resets the scene.
 - **06–12** · [Local API](server/main.cts), [SQLite storage](server/store.cts), verification queue and release checks.

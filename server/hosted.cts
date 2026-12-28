@@ -59,11 +59,14 @@ async function start() {
     : null
   pool?.on('error', () => console.error('Quota database unavailable'))
   const reserve = pool
-    ? await prepareQuota(pool, Number(process.env.SARVAM_DAILY_CALLS || 0))
+    ? prepareQuota(pool, Number(process.env.SARVAM_DAILY_CALLS || 0))
     : undefined
   const app = hosted(process.env, fetch, reserve)
+  // Leave the reverse proxy time to retire idle connections first.
+  app.keepAliveTimeout = 65000
+  app.headersTimeout = 70000
   app.once('close', () => void pool?.end())
-  app.listen(port, '0.0.0.0', () => console.log('Connected Lab listening on port', port))
+  app.listen(port, '0.0.0.0', () => console.log('Connected Lab listening on port', port, 'after', Math.round(process.uptime()*1000), 'ms'))
   process.once('SIGTERM', () => app.close())
 }
 if (require.main === module) {

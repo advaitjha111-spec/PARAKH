@@ -3,7 +3,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Json, Input } from './contracts.cjs'
 const { createHash, randomBytes, randomUUID }: typeof import('node:crypto') = require('node:crypto')
 const { Pool }: typeof import('pg') = require('pg')
-const { OAuth2Client }: typeof import('google-auth-library') = require('google-auth-library')
 const { REVISION } = require('../web/engine')
 const digest = (token: string) => createHash('sha256').update(token).digest('hex')
 const nonce = () => randomBytes(32).toString('hex')
@@ -23,11 +22,15 @@ function accounts(db: DatabaseSync, config: Options, secure: boolean) {
     query_timeout: 8000,
   })
   pool.on('error', () => console.warn('Account storage unavailable'))
-  const google = new OAuth2Client(clientId)
+  let google: import('google-auth-library').OAuth2Client | undefined
   const verify =
     config.verify ||
-    (async (idToken: string) =>
-      (await google.verifyIdToken({ idToken, audience: clientId })).getPayload() as Identity | undefined)
+    (async (idToken: string) => {
+      const { OAuth2Client }: typeof import('google-auth-library') = require('google-auth-library')
+      google ??= new OAuth2Client(clientId)
+      const ticket = await google.verifyIdToken({ idToken, audience: clientId })
+      return ticket.getPayload() as Identity | undefined
+    })
   const challenges = new Map<string, Map<string, number>>()
   let nextSweep = 0
   async function sweep() {

@@ -6,7 +6,7 @@
 
 **Live demo** · <https://parakh-lab-wkzo.onrender.com/>
 
-The first visit after a period of inactivity may take up to a minute while the server starts.
+If Render is waking up, try the [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) right away. Return to the live demo for Gargi and synced progress.
 
 [English walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Run locally](#run-locally)
 
@@ -350,7 +350,7 @@ Open **Test cases** to copy the editor input and prediction into the first row. 
 
 | Command | Coverage |
 | --- | --- |
-| `npm run typecheck` | Strict TypeScript checks without emitting JavaScript |
+| `npm run typecheck` | Check TypeScript, then bundle and validate the hosted Live Viva worker |
 | `npm test` | 69,888 generated cases, 8,265 exhaustive runs, API, recovery, queue, tutor checks and 5,824 generated evidence checks |
 | `npm run test:deployed` | Public laptop and phone checks using synthetic attempts without AI calls |
 | `node tests/phase28-hosted.cjs --live` | Opt-in public test of Gargi, reply audio, Hindi and Tamil playback. Uses the hosted Sarvam quota. Inspect the printed answers for reasoning quality. |
@@ -444,6 +444,14 @@ Choose Google sign-in to keep progress across devices or continue as a guest. Op
 The home page runs two examples through the Lab engine. Each replay draws three positive numbers and tries their negatives. Pause, go back, switch languages or mute the narration. Watching the demo creates no attempts and uses no API quota.
 
 Sarvam Bulbul narrates six steps in English and Hindi. The audio ships with the app. Run `node tests/walkthrough.cjs` with Chrome installed to check both tracks. Only maintainers changing narration need `node ops/narrate-demo.cjs` with FFmpeg and a server-side `SARVAM_API_KEY`. It makes metered calls for missing clips.
+
+### Phase 55 · Faster startup and recovery
+
+The homepage, guided demo and guest Lab can open while the usage database is unavailable. Paid requests still require a successful quota check. A failed check can recover on the next request. The server never retries an uncertain usage increment.
+
+Render prepares the voice worker during the build. Run `npm run typecheck` before starting a hosted instance, or use `npm run build:voice` to regenerate only the worker. If the worker is missing, Live Viva stays off and the Lab remains available. Check `/readyz` for the web server and `liveViva` in `/api/health` for voice configuration.
+
+[Release checks and limitations](evidence/phase-55.md) · [Startup regression test](tests/startup55.cjs)
 
 ## Credits and project history
 

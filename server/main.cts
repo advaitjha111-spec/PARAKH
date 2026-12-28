@@ -57,7 +57,13 @@ function create({
       usage.retryMs=limits.provider(usage.owner)
       if(usage.retryMs)throw Error('quota')
     }
-    if (reserve && !(await reserve())) {
+    let allowed = true
+    try {
+      if (reserve) allowed = await reserve()
+    } catch {
+      throw Error('quota unavailable')
+    }
+    if (!allowed) {
       if(usage)usage.daily=true
       throw Error('quota')
     }
@@ -511,6 +517,11 @@ function create({
       }
       return json(404, { error: 'missing' })
     } catch (e) {
+      if (res.headersSent || res.destroyed) return void res.destroy()
+      if (e instanceof Error && e.message === 'quota unavailable') {
+        res.setHeader('Retry-After', 30)
+        return json(503, { error: 'Usage check unavailable. Try again shortly.' })
+      }
       if (!(e instanceof Error)) return json(502, { error: 'Request failed' })
       if (e.name === 'TimeoutError') return json(504, { error: 'timeout' })
       if (e.message === 'quota') return json(429, { error: 'quota' })

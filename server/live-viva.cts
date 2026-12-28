@@ -24,7 +24,19 @@ function install(server:Server,db:DatabaseSync,env:NodeJS.ProcessEnv,hosted:bool
  const saved=db.prepare('SELECT body,revision FROM attempt WHERE owner=? AND id=?')
  const tickets=new Map<string,Ticket>(),active=new Set<string>()
  const sockets=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false})
- const code=start?'':bundle()
+ // Render builds this once during installation. Never run the compiler on a cold start.
+ let code=''
+ if(!start){
+  if(env.RENDER==='true'){
+   try{
+    code=require('node:fs').readFileSync(join(__dirname,'.generated','voice-worker.cjs'),'utf8')
+    if(!code.trim())throw Error('Empty voice worker')
+   }catch{
+    console.error('Live Viva disabled: missing voice worker. Run npm run build:voice.')
+    return null
+   }
+  }else code=bundle()
+ }
  const launch=start||((key,config)=>new Worker(code,{eval:true,workerData:{key,config},env:{}}))
  server.on('upgrade',(req,socket,head)=>{
   const host=req.headers.host,addr=server.address()

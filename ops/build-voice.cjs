@@ -1,0 +1,11 @@
+// Render's configured build runs npm run typecheck before pruning dev dependencies.
+const fs = require('node:fs')
+const path = require('node:path')
+const {bundle} = require('../server/live-viva.cts')
+const output = path.join(__dirname, '../server/.generated/voice-worker.cjs')
+const source = bundle()
+if (!source.trim()) throw Error('Empty voice worker')
+new (require('node:vm').Script)(source)
+fs.mkdirSync(path.dirname(output), {recursive:true})
+fs.writeFileSync(output, source)
+console.log('Prepared Live Viva worker for hosted startup')

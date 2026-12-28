@@ -1,0 +1,90 @@
+name: Publish PARAKH availability check
+on:
+  workflow_dispatch: {} # Validate only
+  schedule:
+    - cron: '30 2 29 12 *' # 08:00 IST
+    - cron: '7 3 29 12 *'  # Backup if GitHub drops the first event
+
+permissions: {}
+concurrency: parakh-availability-20261229
+
+jobs:
+  release:
+    if: github.repository == 'advaitjha111-spec/PARAKH' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.publish.outputs.done }}
+    steps:
+      - name: Restrict publication to December 29, 2026 from 08:00 IST
+        id: gate
+        run: |
+          now=$(TZ=Asia/Kolkata date +%Y%m%d%H%M)
+          if (( now >= 202612290800 && now < 202612300000 )); then
+            echo 'open=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch' || steps.gate.outputs.open == 'true'
+        with:
+          ref: main
+      - name: Check the two prepared files and test push access
+        if: github.event_name == 'workflow_dispatch' || steps.gate.outputs.open == 'true'
+        id: prepare
+        env:
+          PATCH_DATA: ${{ vars.PARAKH_RELEASE_20261229 }}
+        run: |
+          set -euo pipefail
+          if git ls-files --error-unmatch tests/availability.cjs >/dev/null 2>&1; then
+            echo "Availability check already present. No changes made."
+            exit 0
+          fi
+          file="$RUNNER_TEMP/release.patch"
+          printf '%s' "$PATCH_DATA" | base64 --decode > "$file"
+          echo "c6b14c1aee5081c92c75d853abeae1f1ec0dff5245dc39acc2dfe30966dca51e  $file" | sha256sum --check
+          git apply --index "$file"
+          git diff --cached --check
+          git diff --cached --stat
+          echo "ae3f41885757971b3e54f4ad973a00491216582bdacc25424cfc485cc3c732af  tests/availability.cjs" | sha256sum --check
+          node --check tests/availability.cjs
+          git push --dry-run origin HEAD:main
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Check Render availability separately from publication
+        if: steps.prepare.outputs.ready == 'true'
+        id: probe
+        continue-on-error: true
+        timeout-minutes: 4
+        run: node tests/availability.cjs
+      - name: Commit the prepared changes once
+        id: publish
+        if: github.event_name == 'schedule' && steps.gate.outputs.open == 'true' && steps.prepare.outputs.ready == 'true'
+        env:
+          TZ: Asia/Kolkata
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --author='Advait Jha <226336413+advaitjha111-spec@users.noreply.github.com>' \
+            -m 'Check public demo availability and document gateway recovery' \
+            -- docs/HOSTING.md tests/availability.cjs
+          git push origin HEAD:main
+          git log -1 --format='%h %an %s' >> "$GITHUB_STEP_SUMMARY"
+          echo 'done=true' >> "$GITHUB_OUTPUT"
+      - name: Report any outage even if publication succeeded
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "::error::Render availability check failed. See the probe log."
+          exit 1
+
+  retire:
+    needs: release
+    if: always() && needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Disable this one-time workflow after the push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/availability-release.yml/disable"

@@ -1,0 +1,45 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+const app=require('../server/main.cts').create({dbFile:':memory:',key:''})
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+  await new Promise(ok=>app.listen(0,'127.0.0.1',ok))
+  const p=await browser.newPage()
+  p.setDefaultTimeout(5000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto('http://127.0.0.1:'+app.address().port+'/lab')
+  await p.waitForFunction(()=>ready)
+  for(const width of [1020,390]){
+   await p.setViewportSize({width,height:668})
+   const run=()=>p.click('.controls button[type=submit]')
+   const cleared=async()=>{
+    assert.equal(await p.locator('#tiles .tile,#vars span,#src .now').count(),0)
+    assert(await p.isVisible('#explain'))
+    assert.match(await p.innerText('#explain'),/Input changed/)
+    assert(await p.isHidden('#report'))
+    assert(await p.evaluate(()=>!timer&&document.querySelector('#desk .transport').inert))
+   }
+   await p.evaluate(()=>lab(1))
+   await run()
+   await p.fill('#values','-8, -3, -5')
+   await cleared()
+   await run()
+   assert.equal(await p.innerText('#expected'),'-3')
+   assert.equal(await p.innerText('#actual'),'0')
+   await p.evaluate(()=>lab(0))
+   await p.fill('#goal','8')
+   await cleared()
+   await run()
+   assert.equal(await p.locator('#tiles .tile').count(),5)
+   await p.fill('#values','9, 2')
+   await run()
+   await cleared()
+   await p.fill('#values','2, 9')
+   await run()
+   assert(!(await p.evaluate(()=>document.querySelector('#desk .transport').inert)))
+   console.log(width,'passed')
+  }
+  assert.deepEqual(errors,[])
+ }finally{await browser.close();app.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

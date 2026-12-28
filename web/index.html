@@ -575,6 +575,7 @@ function centerCode(){
  src.scrollTop=Math.max(0,line.getBoundingClientRect().top-src.getBoundingClientRect().top+src.scrollTop-Math.min(3*height,(src.clientHeight-height)/2))
 }
 function seek(n,auto=false){
+ if(!frames.length)return
  if(!auto)stop()
  pos=Math.max(0,Math.min(n,frames.length-1));let f=frames[pos];if(!f)return
  let {l,r,mid,i}=f.v
@@ -592,8 +593,33 @@ function seek(n,auto=false){
  $('explain').textContent=f.msg;$('back').disabled=!pos;$('forward').disabled=pos===frames.length-1
  if(pos===frames.length-1)stop()
 }
-function toggle(){if(timer)return stop();if(pos===frames.length-1)seek(0);$('play').textContent='Ⅱ';$('play').ariaLabel='Pause trace';timer=setInterval(()=>seek(pos+1,true),850)}
-function dirty(){$('inputError').textContent='';resetTutor();cancelMedia();$('hintBox').hidden=true;stop();$('notice').textContent='Run the test to update the trace.';$('report').hidden=true}
+function toggle(){if(!frames.length)return;if(timer)return stop();if(pos===frames.length-1)seek(0);$('play').textContent='Ⅱ';$('play').ariaLabel='Pause trace';timer=setInterval(()=>seek(pos+1,true),850)}
+function invalidateTrace(){
+ stop()
+ frames=[]
+ pos=0
+ $('src').querySelector('.now')?.classList.remove('now')
+ $('step').textContent=''
+ $('tiles').replaceChildren()
+ delete $('tiles').dataset.seq
+ $('vars').replaceChildren()
+ $('slider').value=0
+ $('slider').removeAttribute('aria-valuetext')
+ $('explain').setAttribute('aria-live','polite')
+ $('explain').textContent='Input changed — run again.'
+ const panel=$('tiles').closest('.machine')
+ panel.classList.add('pendingTrace')
+ panel.querySelector('.transport').inert=true
+ $('report').hidden=true
+}
+function dirty(){
+ $('inputError').textContent=''
+ resetTutor()
+ cancelMedia()
+ $('hintBox').hidden=true
+ $('notice').textContent=''
+ invalidateTrace()
+}
 function runFromForm(form){
  execute(true)
  if(innerWidth>600)return
@@ -613,7 +639,10 @@ function execute(animate=false){ $('inputError').textContent='';
  $('hintBox').hidden=true;
  stop();const parts=integerParts($('values').value),a=parts.map(Number),targetText=normalizeDigits($('goal').value).trim(),t=Number(targetText)
  let err=labInputError(parts,a,targetText)
- $('notice').textContent=err;$('report').hidden=!!err;if(err)return
+ $('notice').textContent=err;$('report').hidden=!!err;if(err){invalidateTrace();return}
+ const panel=$('tiles').closest('.machine')
+ panel.classList.remove('pendingTrace')
+ panel.querySelector('.transport').inert=false
  let fn=implementation(task,second)
  let got=runCase(fn,a,t)
  let want=task>3?specs[task][7](a,t):[a.indexOf(t),Math.max(...a),[...new Set(a)].sort((x,y)=>y-x)[1],a.some((x,i)=>a.slice(i+1).includes(t-x))][task]

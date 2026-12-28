@@ -728,3 +728,7 @@ main h1[tabindex="-1"]:focus-visible{outline:none;text-decoration:underline;text
 #voicePractice #muteCall[aria-pressed=true]{color:var(--warm-label)}
 #liveCaptions{max-height:24dvh;overflow:auto;overflow-wrap:anywhere;margin-block:10px}
 #liveCaptions p{font-size:15px}
+#desk .pendingTrace .transport{opacity:.32}
+#desk .pendingTrace .screen{visibility:hidden}
+#desk .machine.pendingTrace{position:relative}
+#desk .pendingTrace #explain{position:absolute;inset:42% 0 auto;text-align:center;color:#823211;padding:8px 12px}

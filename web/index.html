@@ -17,13 +17,17 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <section class="panel focus"><small><em>Recommended practice</em></small><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#ff5727" stroke-width="2"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3"/><path d="M20 20L38 2"/></svg><h3></h3><p></p><button class="pill outline">Practice now <b>→</b></button></section></div>
 <details id="weekPlan">
 <summary>Plan my week with Cowork</summary>
-<p>Copy your progress into <a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Indus Cowork ↗</a> and send it in a new chat. You choose what to share. Your code, inputs and account details stay here.</p>
+<button hidden id="weekEdit" type="button" class="link" aria-controls="weekSetup">Update plan</button>
+<div id="weekSetup">
+<p>Get seven short exercises based on your progress. You’ll need a Cowork account. Your code, test inputs and account details stay here.</p>
 <label for="weekBrief">1. Review your practice summary</label>
 <textarea id="weekBrief" rows="5" readonly></textarea>
-<button class="pill" id="weekCopy" type="button">Copy for Cowork</button>
+<div class="weekActions"><button class="pill" id="weekCopy" type="button">Copy for Cowork</button><a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Open Cowork ↗</a></div>
+<p id="weekCopyStatus" role="status"></p>
 <label for="weekReply">2. Paste the seven assignments from Cowork</label>
 <textarea id="weekReply" rows="3" maxlength="10000" placeholder="Topic number | Assignment"></textarea>
 <button class="pill" id="weekImport" type="button">Show my week</button>
+<button type="button" class="link" id="weekCancel" hidden>Keep current plan</button></div>
 <p role="status" id="weekMessage"></p><div id="weekDays"></div>
 </details>
 <section class="study"><div><h3>Algorithm progress</h3><p>Find a counterexample in every round to solve an algorithm.</p><div id="mastery"></div></div><div><h3>Saved counterexamples</h3><p>Reopen a test to compare both traces.</p><div id="savedCases"></div><h3>Gargi Viva</h3><div id="ratingList"></div><h3>Milestones</h3><p id="milestones"></p></div></section>
@@ -60,10 +64,10 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 </div>
 <div id="gargiStatus" role="status"></div><div id="parsed" role="status"></div>
 <button id="applyCase" class="pill" disabled onclick="applyGargi()">Use these values</button></div></aside>
-<form class="controls" onsubmit="event.preventDefault();runFromForm(this)"><label>Input array<input id="values" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" value="5" required autocomplete="off" oninput="dirty()"></label>
+<form class="controls" onsubmit="event.preventDefault();runFromForm(this)"><label>Input array<input id="values" aria-describedby="inputError" placeholder="1–20 integers" autocomplete="off" required maxlength="180" oninput="dirty()"></label><label id="targetLabel">Target<input id="goal" aria-describedby="inputError" value="5" required autocomplete="off" oninput="dirty()"></label>
 <div class="runActions"><button hidden id="photoInput" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M3 12h18"/></svg>Scan input</button>
 <button class="pill" type="submit"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 14 8 4 14Z" fill="currentColor"/></svg>Run test</button></div></form>
-<div id="inputError" role="alert"></div><div id="hintBox" role="status" hidden></div><div class="workspace">
+<div class="fieldHelp"><span id="inputError" role="alert"></span><button type="button" class="link" hidden id="sortValues">Sort array</button></div><div id="hintBox" role="status" hidden></div><div class="workspace">
 <section class="editor"><div class="cap row"><span><em>JS</em> &nbsp; <span id="fileName"></span></span><small>Read only</small><button class="phoneToggle" id="codeToggle" aria-controls="src" aria-expanded="false" onclick="togglePhonePanel(this,'Full code','Less code')">Full code</button></div><div class="source" id="src" tabindex="0" aria-label="Challenge code"></div></section>
 <section class="machine"><div class="cap row">Execution trace <button type="button" id="askStep" hidden aria-controls="gargiPanel" title="Suggest questions with Sarvam using this step">Ask Gargi about this step</button><small id="step"></small></div><div class="screen"><div id="tiles"></div><div id="vars"></div></div><div id="explain" aria-live="polite" aria-atomic="true"></div><div class="transport"><button id="back" aria-label="Previous step" onclick="seek(pos-1)">←</button><button id="play" aria-label="Play trace" onclick="toggle()">▶</button><button id="forward" aria-label="Next step" onclick="seek(pos+1)">→</button><input aria-label="Trace step" type="range" min="0" value="0" id="slider" oninput="seek(+this.value)"><button aria-label="Restart trace" onclick="seek(0)">↺</button></div></section>
 </div>
@@ -108,7 +112,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <div class="row sect"><h2>Execution comparison</h2><code id="caseText"></code></div>
 <div class="replay"><div class="duo"><section class="lane" id="candidate"></section><section class="lane" id="reference"></section></div><div class="sync"><button onclick="syncStep(cursor-1)" aria-label="Previous event">←</button><input type="range" id="unified" min="0" aria-label="Compare execution steps" oninput="syncStep(+this.value)"><button onclick="syncStep(cursor+1)" aria-label="Next event">→</button><output id="eventLabel"></output><button id="jump" onclick="syncStep(splitAt)"></button></div></div>
 <div class="learn"><section class="lesson"><small><em id="issueLine"></em></small><h3 id="issueName"></h3><p id="insight"></p><code id="minus" class="removed"></code><code id="plus" class="added"></code></section>
-<section class="lesson"><small><em>Practice next</em></small><h3 id="practiceTitle"></h3><p id="practiceText"></p><button id="follow" class="link"></button></section></div>
+<section class="lesson"><small><em>Practice next</em></small><h3 id="nextPracticeTitle"></h3><p id="practiceText"></p><button id="follow" class="link"></button></section></div>
 <div class="row finalActions"><button class="pill outline" onclick="library()">Challenge library ↗</button><button class="pill" id="continueRun"></button></div>
 </main>
 <style>
@@ -623,8 +627,13 @@ function invalidateTrace(){
  panel.querySelector('.transport').inert=true
  $('report').hidden=true
 }
-function dirty(){
+function clearLabError(){
  $('inputError').textContent=''
+ $('sortValues').hidden=true
+ for(const id of ['values','goal'])$(id).removeAttribute('aria-invalid')
+}
+function dirty(){
+ clearLabError()
  resetTutor()
  cancelMedia()
  $('hintBox').hidden=true
@@ -633,24 +642,38 @@ function dirty(){
 }
 function runFromForm(form){
  execute(true)
- if(innerWidth>600)return
- if($('report').hidden){
-  $('inputError').textContent=$('notice').textContent
-  $('notice').textContent=''
-  return
- }
+ if($('report').hidden||innerWidth>600)return
  if(form.contains(document.activeElement))document.activeElement.blur()
  document.querySelector('#desk .workspace').scrollIntoView({block:'start'})
 }
+function validLabInteger(x){return /^[+-]?\d+$/.test(x)&&Math.abs(+x)<=10000}
+function needsSorting(a){return [0,4].includes(task)&&a.some((x,i)=>i&&x<a[i-1])}
 function labInputError(parts,a,targetText){
- const valid=x=>/^[+-]?\d+$/.test(x)&&Math.abs(+x)<=10000
- return a.length>20||!parts.every(valid)||(!$('goal').disabled&&!valid(targetText))?'Use 1–20 integers from −10000 to 10000. Separate them with commas or spaces.':task===10&&a.length<2?'Use at least two values.':[0,4].includes(task)&&a.some((x,i)=>i&&x<a[i-1])?'Binary search needs a sorted array. Sort the array from smallest to largest.':task===2&&new Set(a).size<2?'Enter at least two distinct values.':''
+ return a.length>20||!parts.every(validLabInteger)||(!$('goal').disabled&&!validLabInteger(targetText))?'Use 1–20 integers from −10000 to 10000. Separate them with commas or spaces.':task===10&&a.length<2?'Use at least two values.':needsSorting(a)?'Binary search needs a sorted array. Sort the array from smallest to largest.':task===2&&new Set(a).size<2?'Enter at least two distinct values.':''
 }
-function execute(animate=false){ $('inputError').textContent='';
+function execute(animate=false){ clearLabError();
  $('hintBox').hidden=true;
  stop();const parts=integerParts($('values').value),a=parts.map(Number),targetText=normalizeDigits($('goal').value).trim(),t=Number(targetText)
  let err=labInputError(parts,a,targetText)
- $('notice').textContent=err;$('report').hidden=!!err;if(err){invalidateTrace();return}
+ $('notice').textContent=''
+ $('report').hidden=!!err
+ if(err){
+  invalidateTrace()
+  const badTarget=!$('goal').disabled&&!validLabInteger(targetText)
+  const field=$(badTarget?'goal':'values')
+  field.setAttribute('aria-invalid','true')
+  $('inputError').textContent=badTarget?'Enter a whole number from −10000 to 10000 for the target.':err
+  if(!badTarget&&a.length<=20&&parts.every(validLabInteger)&&needsSorting(a)){
+   $('sortValues').hidden=false
+   $('sortValues').onclick=()=>{
+    $('values').value=a.slice().sort((x,y)=>x-y).join(', ')
+    dirty()
+    $('values').focus()
+   }
+  }
+  if(animate)field.focus()
+  return
+ }
  const panel=$('tiles').closest('.machine')
  panel.classList.remove('pendingTrace')
  panel.querySelector('.transport').inert=false
@@ -814,7 +837,7 @@ function results(){clearExtras();
  $('outA').textContent=r.got;$('outB').textContent=r.want;$('symbol').textContent=r.fail?'≠':'='
  $('caseText').textContent=labelCase(r.a,i,r.t)
  
- for(const id of ['issueLine','issueName','insight','minus','plus','practiceText','practiceTitle'])$(id).textContent=''
+ for(const id of ['issueLine','issueName','insight','minus','plus','practiceText','nextPracticeTitle'])$(id).textContent=''
  $('follow').onclick=null
  let btn=$('continueRun')
  let nextRound=r.fail&&hasRepair(i)&&!r.round
@@ -840,7 +863,7 @@ function fillReview(r){
  const set=generateSet(i,0,83)
  t=set.t;arr=evaluateGen(set).samples[0].array
  }
- $('practiceTitle').textContent=reduced?'A smaller counterexample':other?'Compare a passing case':'Test the boundary'
+ $('nextPracticeTitle').textContent=reduced?'A smaller counterexample':other?'Compare a passing case':'Test the boundary'
  $('practiceText').textContent=(reduced?'This shorter input still exposes the bug. ':other?'Predict why these versions agree on this input. ':question+' ')+labelCase(arr,i,t)
  $('follow').textContent='Run this case in the Lab ↗';$('follow').onclick=()=>lab(i,r.round,arr,t)
 

@@ -330,14 +330,25 @@ function prepareWeek(stats,resume){
   return (x.i+1)+' '+x.name+', '+x.label+', '+x.runs.length+(x.runs.length===1?' attempt':' attempts')+', Viva '+rating+' — '+challengeBrief(x.i)
  })
  brief.value=['Make a seven-day PARAKH debugging plan. Output exactly seven plain lines, one per day in order. Each line must be the supplied numeric topic ID, a pipe |, then a short task with one question and a completion check. No heading, markdown, answers or code. Prioritize weak Viva explanations and unfinished repairs. Space out reviews. Use only these task descriptions. Ask for predictions and checks in the trace. Do not assume an implementation, invent constraints or assert that a technique is impossible.',...summary].join('\n')
+ const setup=$('weekSetup'),edit=$('weekEdit'),cancel=$('weekCancel')
+ const viewPlan=show=>{
+  setup.hidden=show
+  edit.hidden=!show
+  cancel.hidden=!weeklyPlan.length
+  days.hidden=!show
+  $('weekCopyStatus').textContent=''
+  message.textContent=show?'Choose a day to open its challenge. Check suggestions against the trace. Reloading clears the plan.':''
+ }
+ edit.onclick=()=>{viewPlan(false);brief.focus()}
+ cancel.onclick=()=>{viewPlan(true);edit.focus()}
  $('weekCopy').onclick=async()=>{
   try{
    await navigator.clipboard.writeText(brief.value)
-   message.textContent='Copied. Paste this into a new Cowork chat.'
+   $('weekCopyStatus').textContent='Copied. Paste the summary into a new Cowork chat and send it.'
   }catch{
    brief.focus()
    brief.select()
-   message.textContent='Copy the selected summary manually.'
+   $('weekCopyStatus').textContent='Copy the selected summary manually.'
   }
  }
  const render=()=>{
@@ -370,9 +381,11 @@ function prepareWeek(stats,resume){
   }
   weeklyPlan=next
   render()
-  message.textContent='Choose a day to open its challenge. Check Cowork’s suggestions against the trace. Reloading clears the plan.'
+  viewPlan(true)
+  days.firstElementChild.focus()
  }
  render()
+ viewPlan(weeklyPlan.length>0)
 }
 
 function dashboard(){

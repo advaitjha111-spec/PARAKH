@@ -740,3 +740,15 @@ main h1[tabindex="-1"]:focus-visible{outline:none;text-decoration:underline;text
 #weekPlan textarea{display:block;box-sizing:border-box;width:100%;background:#131313;color:#eeeae0;padding:12px;border:1px solid #666;border-radius:12px;font:14px/1.5 monospace;resize:vertical;margin-bottom:10px}
 #weekPlan .studyRow{display:grid;gap:6px;white-space:normal;overflow-wrap:anywhere;width:100%;text-align:left}
 #weekPlan .studyRow span{white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+
+.fieldHelp:has(#inputError:empty){display:none}
+.fieldHelp:has(#inputError:not(:empty)),.weekActions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#desk .fieldHelp #inputError{margin:0;font-size:14px;line-height:1.4}
+#desk .controls [aria-invalid="true"]{border-color:var(--warm-label)}
+#sortValues,#weekEdit,#weekCancel{color:var(--warm-label);text-decoration:underline;text-underline-offset:4px;min-height:40px}
+#weekPlan #weekDays .studyRow{grid-template-columns:minmax(0,1fr);padding:16px 0}
+#weekPlan #weekDays strong{color:var(--warm-label)}
+#weekPlan #weekDays span{color:var(--light-copy);font-size:15px;line-height:1.55;max-width:76ch}
+#weekPlan .weekActions a{padding-block:12px}
+#weekPlan p:empty{display:none}
+#weekPlan :focus-visible,#sortValues:focus-visible{outline:2px solid var(--warm-label);outline-offset:3px}

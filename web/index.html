@@ -1,5 +1,6 @@
 
-<!doctype html><html lang=en><meta charset=utf-8><meta name="description" content="Practise debugging with 13 algorithm challenges, visual execution traces, Gargi voice guidance and a C++ playground."><meta name=viewport content="width=device-width,initial-scale=1"><title>PARAKH · Prove Me Wrong</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name="description" content="Practise debugging with 13 algorithm challenges, visual execution traces, Gargi voice guidance and a C++ playground."><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23151515%22/%3E%3Cpath%20d%3D%22M5%2011L16%205.5L27%2011M5%2018L16%2012.5L27%2018M5%2025L16%2019.5L27%2025%22%20fill%3D%22none%22%20stroke%3D%22%23ff6333%22%20stroke-width%3D%223.5%22/%3E%3C/svg%3E">
+<title>PARAKH · Prove Me Wrong</title>
 <script>document.documentElement.classList.add('has-js')</script>
 <style>/* Hallmark · PARAKH · preserve the Blender keycaps and dark work surfaces */
 /* Keep inactive controls legible and the trace distinct from the editor. */
@@ -150,7 +151,7 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:var(--site-
 @media(min-width:991px){#desk .head{margin:16px 0}#desk .source{line-height:1.54;padding:11px 0}.cap{padding:14px 20px}.controls,.report{padding:13px 20px;margin-top:12px}#desk .transport{padding-block:9px}}@media(min-width:991px) and (max-height:850px){header{height:64px}#desk .source{font-size:14px;line-height:1.38}#desk h1{font-size:30px}#desk .head{margin:10px 0}.screen{padding:12px;min-height:165px}.controls,.report{padding:10px 16px}}
 </style>
 <main id="desk" hidden>
-<div class="head row"><div><div class="mono"><span id="round"></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button type="button" id="translateBrief" class="pill outline" aria-label="Listen or translate challenge" title="Listen or translate challenge" hidden><span>Listen</span></button><button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
+<div class="head row"><div><div class="mono"><span id="round"></span><span id="labSteps" role="list" aria-label="How to test"><span role="listitem">1 Edit input</span><span role="listitem">2 Run test</span><span role="listitem">3 Compare</span></span></div><h1 id="nameLab" tabindex="-1"></h1><p id="brief"></p><div id="labContext" hidden></div></div><div class="labTools"><button type="button" id="translateBrief" class="pill outline" aria-label="Listen or translate challenge" title="Listen or translate challenge" hidden><span>Listen</span></button><button class="pill outline" id="gargiToggle" popovertarget="gargiPanel" aria-controls="gargiPanel" title="Open Gargi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M8 6v12M13 3v18M18 7v10M23 11v2"/></svg>Gargi</button></div></div>
 <aside id="gargiPanel" popover="auto" role="dialog" aria-label="Gargi">
 <div class="row"><strong><b id="wave" aria-hidden="true">▂▅▇▃</b> Gargi</strong><button aria-label="Close Gargi" popovertarget="gargiPanel" popovertargetaction="hide">×</button></div>
 <div class="gargiTabs"><button type="button" id="askTab" aria-controls="tutorForm" onclick="gargiMode(true)">Ask Gargi</button><button type="button" id="caseTab" aria-controls="caseEntry" onclick="gargiMode(false)">Test input</button></div>
@@ -719,7 +720,15 @@ function seek(n,auto=false){
  if(pos===frames.length-1)stop()
 }
 function toggle(){if(!frames.length)return;if(timer)return stop();if(pos===frames.length-1)seek(0);$('play').innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>';$('play').ariaLabel='Pause trace';timer=setInterval(()=>seek(pos+1,true),850)}
+function labStep(index){
+ const items=$('labSteps').children
+ for(let i=0;i<items.length;i++){
+  if(i===index)items[i].setAttribute('aria-current','step')
+  else items[i].removeAttribute('aria-current')
+ }
+}
 function invalidateTrace(){
+ labStep(1)
  stop()
  frames=[]
  pos=0
@@ -731,7 +740,7 @@ function invalidateTrace(){
  $('slider').value=0
  $('slider').removeAttribute('aria-valuetext')
  $('explain').setAttribute('aria-live','polite')
- $('explain').textContent='Input changed — run again.'
+ $('explain').textContent='Input changed. Select Run test to see the new trace.'
  const panel=$('tiles').closest('.machine')
  panel.classList.add('pendingTrace')
  panel.querySelector('.transport').inert=true
@@ -769,6 +778,7 @@ function execute(animate=false){ clearLabError();
  $('report').hidden=!!err
  if(err){
   invalidateTrace()
+  labStep(0)
   const badTarget=!$('goal').disabled&&!validLabInteger(targetText)
   const field=$(badTarget?'goal':'values')
   field.setAttribute('aria-invalid','true')
@@ -793,8 +803,9 @@ function execute(animate=false){ clearLabError();
  $('src').innerHTML=lines.map((s,i)=>'<code><i>'+(i+1)+'</i>'+s.replaceAll('<','&lt;').replace(/\b(function|return|let|while|for|if|else|true|false)\b/g,'<b>$1</b>').replace(/\b(\d+)\b/g,'<u>$1</u>')+'</code>').join('')
  let fail=got!==want
  $('expected').textContent=want;$('actual').textContent=got;$('report').classList.toggle('fail',fail)
+ labStep(animate||fail?2:0)
  $('verdict').textContent=fail?'Counterexample found':animate?'Passed this input':'Example run'
- $('reason').textContent=fail?second?reviewLesson(task,true)[1]:specs[task][9]||['The search stops at index '+got+', but the first match is at index '+want+'.','The initial zero is larger than every input value.','Duplicate values can occupy both top positions.','A single element was paired with itself.'][task]:animate?'Both versions agree on this input. Try another case.':'Change the array and run a test to find a mismatch.'
+ $('reason').textContent=fail?second?reviewLesson(task,true)[1]:specs[task][9]||['The search stops at index '+got+', but the first match is at index '+want+'.','The initial zero is larger than every input value.','Duplicate values can occupy both top positions.','A single element was paired with itself.'][task]:animate?'The results match. Change a value and try again.':'Edit the numbers above. Can you make the results differ?'
  let next=$('nextAction');next.hidden=false
  if(fail&&hasRepair(task)&&!second){next.textContent='Break the fix →';next.onclick=()=>lab(task,true,a,t)}
  else if(fail){if(animate&&(!second||statusOf(task)==='Round 2'))solved.add(task);next.textContent='More challenges ↗';next.onclick=library}

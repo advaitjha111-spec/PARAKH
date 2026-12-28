@@ -650,7 +650,7 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 #vivaMic[aria-pressed=true]{background:var(--lab-action);color:var(--lab-field);border-radius:50%}
 #vivaSend{width:100%;justify-content:center}
 #viva button:disabled{background:var(--lab-raised);color:var(--lab-secondary);cursor:not-allowed;border-color:var(--lab-edge)}
-#landing .snav #landingAccount:not([hidden]){display:inline-flex;align-items:center;min-height:36px;color:var(--paper);white-space:nowrap}
+#landing .snav #landingAccount:not([hidden]){display:inline-flex;align-items:center;min-height:36px;color:var(--fg);white-space:nowrap}
 @media(max-width:700px){#landing .snav #landingAccount:not([hidden]){font-size:13px;padding:4px}#landing .snav:has(#landingAccount:not([hidden])) button:nth-child(-n+3):not(.brand){display:none}}
 @media(max-width:390px){#landing .snav:has(#landingAccount:not([hidden])) .enterlab{font-size:13px;gap:6px;padding:9px 11px}}
 
@@ -872,4 +872,12 @@ body:has(#walk[open]){overflow:hidden}
  #walkDetail{flex-wrap:wrap;font-size:12px;gap:4px}
  #walkCopy{padding:12px}
  #walkText{font-size:14px}
+}
+
+/* Keep the next action visible beside the round, even before the first run. */
+#desk .head .mono:has(#labSteps){display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}
+#labSteps{display:inline-flex;gap:12px;font-weight:500;font-size:12px;line-height:1.4;letter-spacing:0;text-transform:none;color:#bcb9b1}
+#labSteps [aria-current]{color:#ff875e;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+ #labSteps{flex-basis:100%;gap:10px;font-size:11px}
 }

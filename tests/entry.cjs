@@ -14,6 +14,29 @@ const app=create({dbFile:':memory:',accounts:{clientId:'fixture',url:'postgresql
    await p.goto(root+'/'+path,{timeout:90000})
    if(!path){
     await p.waitForSelector('#landingAccount')
+    if(!process.env.CHECK_SITE){
+     const checks=await p.evaluate(async()=>{
+      const icon=new Image()
+      icon.src=document.querySelector('link[rel=icon]').href
+      await icon.decode()
+      const nav=document.querySelector('#landing'),account=document.querySelector('#landingAccount')
+      const original=nav.className,label=account.textContent,checks=[]
+      for(const theme of ['','cream','rust']){
+       nav.classList.remove('cream','rust')
+       if(theme)nav.classList.add(theme)
+       for(const text of ['Sign in','Profile','Reconnect']){
+        account.textContent=text
+        const box=account.getBoundingClientRect()
+        checks.push(getComputedStyle(account).color===getComputedStyle(nav.querySelector('.topstrip')).color&&
+         box.left>=nav.querySelector('.brand').getBoundingClientRect().right&&box.right<=nav.querySelector('.enterlab').getBoundingClientRect().left)
+       }
+      }
+      account.textContent=label
+      nav.className=original
+      return checks
+     })
+     assert(checks.every(Boolean),'account contrast and placement across landing themes')
+    }
     const box=await p.locator('.enterlab').first().boundingBox()
     assert(box.x+box.width<=width)
     await p.click('.enterlab')

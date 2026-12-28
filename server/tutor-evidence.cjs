@@ -115,10 +115,12 @@ function evidence(task,array,target,events,expected,returned){
 function contradiction(text,array,frames,outcome){
  // Compare direct claims to the run. Leave counterfactuals and quoted alternatives to semantic review.
  const normalized=normalizeDigits(text.replace(/\x60|\*\*/g,'')).replaceAll('−','-')
- for(const clause of normalized.split(/(?<=[.!?।;])\s+/u)){
-  if(/\b(?:if|would|could|suppose|imagine|instead|unless|hypothetical|agar|should|might|not|never)\b|अगर|यदि|नहीं|[?？]$/iu.test(clause))continue
+ // Keep questions and alternatives for semantic review. Narrow the scope so a
+ // hypothetical in one sentence cannot suppress a separate factual check.
+ const statements=normalized.split(/(?<=[.!?।;])\s+/u).filter(clause=>!(/\b(?:if|would|could|suppose|imagine|instead|unless|hypothetical|agar|should|might|not|never)\b|अगर|यदि|नहीं|[?？]$/iu.test(clause)))
+ for(const clause of statements){
   if(outcome){
-   const claim=/(?:\b(expected|actual|returned)\s+(?:output|answer|result|value)|\b(?:the\s+)?(?:program|code|algorithm|function)\s+return(?:s|ed)|(?:अपेक्षित|वास्तविक)\s+(?:परिणाम|मान))\s*(?:is|was|है|:|=)?\s*(true|false|-?\d+(?:\.\d+)?)(?![\w]|\.\d|\s*[+*/×-])/giu
+   const claim=/(?:\b(expected|actual|returned)(?:\s+(?:output|answer|result|value|index)|(?=\s*[:=]))|\b(?:the\s+)?(?:program|code|algorithm|function)\s+return(?:s|ed)(?:\s+(?:index|value))?|(?:अपेक्षित|वास्तविक)\s+(?:परिणाम|मान))\s*(?:is|was|है|:|=)?\s*(true|false|-?\d+(?:\.\d+)?)(?![\w]|\.\d|\s*[+*/×-])/giu
    for(const [phrase,kind,value] of clause.matchAll(claim)){
     const expected=kind?.toLowerCase()==='expected'||phrase.startsWith('अपेक्षित')
     const parsed=/true|false/i.test(value)?value.toLowerCase()==='true':Number(value)
@@ -127,7 +129,10 @@ function contradiction(text,array,frames,outcome){
   }
   if(frames)for(const [,step,name,value] of clause.matchAll(/(?:\bstep|चरण)\s*#?(\d+)\s*(?:[:,]|पर|pe|par)?\s*([a-z_]\w*)\s*(?:=|was|is|है)\s*(-?\d+(?:\.\d+)?)(?!\w|\.\d|\s*[+*/×-])/giu)){
    const frame=frames[Number(step)-1]
-   if(!frame||Object.hasOwn(frame.v,name)&&Number(frame.v[name])!==Number(value))
+   const alias=({left:'l',right:'r',l:'left',r:'right'})[name]
+   const state=frame?.v||{}
+   const recorded=Object.hasOwn(state,name)?state[name]:alias&&Object.hasOwn(state,alias)?state[alias]:undefined
+   if(!frame||typeof recorded==='number'&&recorded!==Number(value))
     return 'Check the named variable against the recorded step.'
   }
  }
@@ -137,7 +142,7 @@ function contradiction(text,array,frames,outcome){
    /\breturn(?:ed|s|ing)?\b[^.!?;,\n]{0,42}?\b(?:at|on|in)\s+step\s*#?(\d+)\b/gi,
    /\bstep\s*#?(\d+)\s*[:,]?\s*(?:(?:the\s+)?(?:algorithm|code|program|function|search|it)\s+)?return(?:s|ed)?\b/gi
   ]
-  for(const pattern of claims)for(const [,n] of text.matchAll(pattern)){
+  for(const clause of statements)for(const pattern of claims)for(const [,n] of clause.matchAll(pattern)){
    if(frames[Number(n)-1]?.op!=='return')
     return 'The return is recorded at step '+frames.length+'. Distinguish it from earlier comparisons. Omit step numbers unless requested.'
   }
@@ -153,11 +158,17 @@ function contradiction(text,array,frames,outcome){
  for(const [,x,op,y] of clean.matchAll(/(-?\d+(?:\.\d+)?)\s*(?:is\s+)?(greater than|higher than|larger than|less than|smaller than|lower than|>|<)\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi)){
   if(/^(greater|higher|larger|>)/i.test(op)?+x<=+y:+x>=+y)return 'The comparison has the wrong direction.'
  }
- for(const clause of clean.split(/(?<=[.!?।;])\s+/u)){
+ for(const clause of statements){
+  // Only check literal input positions. Do not confuse an edited working
+  // array, a prefix table or another named array with the original input.
+  for(const [,length] of clause.matchAll(/\b(?:input array|original array)\s+(?:has|contains)\s+(\d+)\s+(?:elements|values|numbers)\b/gi)){
+   if(Number(length)!==array.length)return 'Check the length of the input array.'
+  }
   const items=/\b(?:after sorting|sorted (?:array|order|list))\b|क्रमबद्ध/u.test(clause.toLowerCase())?
    [...array].sort((a,b)=>a-b):array
   for(const pattern of [
-   /(?:array|element|value) at index (\d+) (?:is|was|holds|contains) (-?\d+(?:\.\d+)?)(?!\d|\.\d)/gi,
+   /(?:array|element|value) at index (\d+) (?:is|was|holds|contains) (-?\d+(?:\.\d+)?)(?!\d|\.\d|\s*[+*/×-])/gi,
+   /\b(?:input(?: array)?|original array)\s*\[(\d+)\]\s*(?:is|was|=(?!=))\s*(-?\d+(?:\.\d+)?)(?!\d|\.\d|\s*[+*/×-])/gi,
    /(?:इंडेक्स|सूचकांक|index)\s*(\d+)\s*(?:पर|pe|par)\s*(?:(?:मान|मूल्य|value)\s*)?(-?\d+(?:\.\d+)?)(?!\d|\.\d)/giu,
   ])for(const [,index,value] of clause.matchAll(pattern)){
    if(items[+index]!==+value)return 'Check the zero-based position, order and recorded value.'

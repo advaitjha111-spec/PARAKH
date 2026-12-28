@@ -129,22 +129,41 @@ window.addEventListener('storage',e=>{if(e.key==='parakh.sessionChanged')locatio
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 async function profile(before=false){
  const auth=student
- show(before?'Welcome to PARAKH':'Profile','<section id="studentCard"><h2 id="profileName"></h2><p id="accountMessage" role="status"></p><div id="accountActions"></div><div id="cloudHistory"></div></section>')
+ show(before?'Welcome to PARAKH':'Profile','<section id="studentCard"><div class="identity"><h2 id="profileName"></h2></div><p id="accountMessage" role="status"></p><div id="accountActions"></div><div id="cloudHistory"></div><div id="accountSettings"></div></section>')
+ const card=$('studentCard'),name=$('profileName'),settings=$('accountSettings')
  const message=$('accountMessage'),actions=$('accountActions'),list=$('cloudHistory')
- $('profileName').textContent=auth?auth.name:before?'How would you like to practise?':'Guest profile'
+ card.className=auth?'memberCard':'signInCard'
+ modal.setAttribute('aria-labelledby','profileName')
+ modal.addEventListener('close',()=>modal.removeAttribute('aria-labelledby'),{once:true})
+ name.textContent=auth?auth.name:before||googleEnabled?'Welcome to PARAKH':'Guest profile'
+ name.tabIndex=-1
+ name.focus({preventScroll:true})
+ const icon=path=>'<svg aria-hidden="true" width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
  const button=(label,fn,parent=actions)=>{
   const b=document.createElement('button')
   b.className='pill outline';b.textContent=label;b.onclick=fn;parent.append(b)
   return b
  }
- if(auth||(!before&&$('landing').hidden))button('Toggle higher contrast',()=>document.body.classList.toggle('lite'),$('studentCard'))
+ if(auth||(!before&&$('landing').hidden)){
+  const contrast=button('High contrast',()=>{
+   contrast.setAttribute('aria-pressed',String(document.body.classList.toggle('lite')))
+  },settings)
+  contrast.setAttribute('aria-pressed',String(document.body.classList.contains('lite')))
+  contrast.insertAdjacentHTML('afterbegin',icon('M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M15 6v12M18 8v8'))
+ }
  if(auth){
-  message.textContent='Signed in · Your progress follows you across devices.'
+  const initials=document.createElement('span')
+  initials.className='profileInitials'
+  initials.setAttribute('aria-hidden','true')
+  initials.textContent=auth.name.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase()
+  name.before(initials)
+  name.insertAdjacentHTML('afterend','<span class="sessionLabel">Signed in with Google</span>')
   const out=button('Sign out',async()=>{
    out.disabled=true
    try{await api('auth/logout',{});accountChange()}
    catch{message.textContent='Could not sign out. Try again.';out.disabled=false}
-  })
+  },settings)
+  out.insertAdjacentHTML('afterbegin',icon('M10 4H4v16h6M9 12h12m-4-4 4 4-4 4'))
   const pending=unsentRuns()
   const retry=async(fn,b)=>{
    b.disabled=true
@@ -176,48 +195,49 @@ async function profile(before=false){
    const s=(await res.json()).student
    if(!s||s.session!==auth.session){location.reload();return}
    if(!list.isConnected)return
+   list.replaceChildren()
    const heading=text=>{const h=document.createElement('h3');h.textContent=text;list.append(h)}
+   const row=(label,value,open)=>{
+    const el=open?button('',open,list):document.createElement('p')
+    el.className='activityRow'
+    el.textContent=label
+    const result=document.createElement('span')
+    result.textContent=value
+    el.append(result)
+    if(open)el.insertAdjacentHTML('beforeend',icon('M9 6l6 6-6 6'))
+    else list.append(el)
+   }
    heading('Recent tests')
-   if(!s.runs.length)list.append('Run a test to start saving progress.')
-   for(const r of s.runs.slice(0,5))button(tasks[r.i]+' · '+(r.fail?'Bug found':'Passed')+' ↗',()=>location.assign('/lab#/results/'+r.id),list)
+   if(!s.runs.length)list.append('Run your first test to see it here.')
+   for(const r of s.runs.slice(0,5))row(tasks[r.i],r.fail?'Bug found':'Passed',()=>location.assign('/lab#/results/'+r.id))
    heading('Viva feedback')
    if(!s.vivas.length)list.append('Find a counterexample to unlock Viva.')
-   for(const v of s.vivas){
-    const p=document.createElement('p')
-    p.textContent=tasks[v.task]+' · Step '+v.step+' · '+({supported:'Well explained',partial:'Partly explained',retry:'Revisit',unconfirmed:'Unverified'})[v.level]
-    list.append(p)
-   }
-  }catch{message.textContent='Could not refresh saved activity. Try again.'}
+   for(const v of s.vivas)row(tasks[v.task]+', step '+v.step,({supported:'Well explained',partial:'Partly explained',retry:'Revisit',unconfirmed:'Unverified'})[v.level])
+  }catch{list.textContent='Could not refresh saved activity. Reopen your profile to retry.'}
   return
  }
- message.textContent='Guest progress stays in this browser.'
- const guest=button('Continue as guest',chooseGuest)
- guest.id='continueGuest'
- if(accountUnavailable){
-  message.textContent='Account storage is temporarily unavailable. You can practise locally or retry.'
-  button('Retry connection',()=>location.reload())
-  return
- }
- if(!googleEnabled){if(accountLoading)message.textContent='Checking sign-in availability. You can continue as a guest.';return}
- const card=$('studentCard')
- card.classList.add('signInCard')
- modal.setAttribute('aria-labelledby','profileName')
- modal.addEventListener('close',()=>modal.removeAttribute('aria-labelledby'),{once:true})
  const artwork=document.createElement('div')
  artwork.className='accountArt'
  artwork.setAttribute('aria-hidden','true')
  for(const key of document.querySelectorAll('.feature .keys img'))artwork.append(key.cloneNode())
  card.prepend(artwork)
- $('profileName').innerHTML='Welcome to PARAKH<span>.</span>'
- $('profileName').tabIndex=-1
- $('profileName').focus({preventScroll:true})
- $('profileName').insertAdjacentHTML('afterend','<p class="syncNote">Sign in to save your tests and Viva feedback across devices.</p>')
+ name.insertAdjacentHTML('beforeend','<span>.</span>')
+ actions.after(message)
+ const guest=button('Continue as guest',chooseGuest)
+ guest.id='continueGuest'
+ guest.insertAdjacentHTML('beforeend',icon('M5 12h14m-6-6 6 6-6 6'))
+ guest.insertAdjacentHTML('afterend','<p class="guestNote">Guest progress stays in this browser.</p>')
+ if(accountUnavailable){
+  message.textContent='Account storage is temporarily unavailable. You can practise locally or retry.'
+  button('Retry connection',()=>location.reload())
+  return
+ }
+ if(!googleEnabled){if(accountLoading)message.textContent='Checking sign-in availability.';return}
+ name.insertAdjacentHTML('afterend','<p class="syncNote">Save your tests and Viva feedback. Pick up where you left off on any device.</p>')
  const divider=document.createElement('span')
  divider.className='accountDivider'
  divider.textContent='or'
  guest.before(divider)
- guest.insertAdjacentHTML('afterend','<p class="guestNote">Guest progress stays in this browser.</p>')
- actions.after(message)
  const launch=button('Sign in with Google',async()=>{
   launch.disabled=true
   message.textContent='Connecting to Google…'
@@ -244,11 +264,13 @@ async function profile(before=false){
     try{await api('auth/google',{credential,nonce:challenge.nonce});accountChange()}
     catch{retry()}
    }})
-   google.accounts.id.renderButton(slot,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.floor(actions.clientWidth)})
+   google.accounts.id.renderButton(slot,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(400,Math.floor(actions.clientWidth))})
    launch.hidden=true
    message.textContent=''
   }catch{retry()}
  })
+ launch.classList.add('googleLaunch')
+ launch.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="var(--g-blue)" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.74 3.27-8.09Z"/><path fill="var(--g-green)" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="var(--g-gold)" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z"/><path fill="var(--g-red)" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/></svg>')
  actions.prepend(launch)
  // Load Google Identity Services only after the student chooses Google.
 }

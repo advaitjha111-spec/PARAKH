@@ -647,50 +647,77 @@ main h1,main h2{min-width:0;overflow-wrap:break-word}
 #vivaMic[aria-pressed=true]{background:var(--lab-action);color:var(--lab-field);border-radius:50%}
 #vivaSend{width:100%;justify-content:center}
 #viva button:disabled{background:var(--lab-raised);color:var(--lab-secondary);cursor:not-allowed;border-color:var(--lab-edge)}
-#studentCard{overflow-wrap:anywhere}
-#studentCard #accountActions,#cloudHistory{display:grid;gap:10px;margin:18px 0}
-#studentCard .pill{font-size:15px;padding:12px 16px;justify-content:center}
-#studentCard #accountActions button:first-child{background:var(--lab-action);color:var(--lab-field)}
-#studentCard h3{margin:14px 0 0}
-#studentCard #cloudHistory p{margin:0;font-size:15px}
-#studentCard #accountMessage{line-height:1.5}
 #landing .snav #landingAccount:not([hidden]){display:inline-flex;align-items:center;min-height:36px;color:var(--paper);white-space:nowrap}
 @media(max-width:700px){#landing .snav #landingAccount:not([hidden]){font-size:13px;padding:4px}#landing .snav:has(#landingAccount:not([hidden])) button:nth-child(-n+3):not(.brand){display:none}}
 @media(max-width:390px){#landing .snav:has(#landingAccount:not([hidden])) .enterlab{font-size:13px;gap:6px;padding:9px 11px}}
 
-/* Phase 32 · Account entry */
-#modal:has(.signInCard){
- width:min(424px,calc(100% - 28px));max-height:calc(100dvh - 28px);
- padding:0;border:1px solid var(--lab-edge);border-radius:26px;background:var(--lab-canvas);color:var(--lab-highlight);
- box-shadow:none;text-align:center
+/* Account access and saved activity */
+:root{--g-blue:#4285f4;--g-red:#ea4335;--g-gold:#fbbc05;--g-green:#34a853;--account-dot:#383838;--account-scrim:#090909df;--account-white:#fff}
+#modal:has(#studentCard){
+ width:min(448px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;
+ padding:0;border:1px solid var(--lab-edge);border-radius:24px;background:var(--lab-canvas);
+ color:var(--lab-highlight);box-shadow:none;text-align:left
 }
-#modal:has(.signInCard)::backdrop{background:var(--lab-overlay)}
-#modal:has(.signInCard)>.row{position:absolute;right:12px;top:12px;z-index:2}
-#modal:has(.signInCard) #label{display:none}
-#modal:has(.signInCard) #close{width:36px;height:36px;display:grid;place-items:center;background:var(--lab-raised);border:1px solid var(--lab-edge);border-radius:50%;font:22px/1 Arial;color:var(--lab-trace)}
-#modal:has(.signInCard) #close:hover{background:var(--lab-edge)}
-#studentCard.signInCard{padding:0 clamp(20px,7vw,38px) 30px}
-.accountArt{position:relative;height:clamp(90px,20vh,144px);isolation:isolate}
-.accountArt:before{content:'';position:absolute;inset:0 max(-38px,-7vw);z-index:-1;background:radial-gradient(var(--lab-veil) 1px,transparent 1.2px) center/16px 16px,radial-gradient(ellipse at center,var(--lab-shade-ff602016),transparent 70%);mask-image:linear-gradient(black 50%,transparent)}
-.accountArt img{position:absolute;height:80%;width:auto;left:50%;top:17%;filter:drop-shadow(0 8px 7px var(--lab-shadow))}
-.accountArt img:first-child{transform:translateX(-110%) rotate(-14deg)}
-.accountArt img:nth-child(2){transform:translateX(10%) rotate(14deg)}
+#modal:has(#studentCard)::backdrop{background:var(--account-scrim)}
+#modal:has(#studentCard)>.row{position:absolute;right:12px;top:12px;z-index:2}
+#modal:has(#studentCard) #label{display:none}
+#modal:has(#studentCard) #close{width:36px;height:36px;display:grid;place-items:center;background:var(--lab-raised);border:1px solid var(--lab-edge);border-radius:50%;font-size:22px;line-height:1;color:var(--lab-highlight)}
+#modal:has(#studentCard) #close:hover{background:var(--lab-edge)}
+#studentCard{--inset:clamp(18px,6vw,36px);padding:0 var(--inset) 28px;overflow-wrap:anywhere}
+#studentCard button[hidden],#studentCard :is(#accountActions,#accountMessage,#accountSettings,#cloudHistory):empty{display:none}
+#studentCard button:focus-visible{outline:3px solid var(--lab-accent);outline-offset:2px}
+#studentCard .pill{display:flex;gap:10px;align-items:center;justify-content:center;min-height:48px;font-size:15px;line-height:1.3;padding:10px 14px;white-space:normal}
+#studentCard #profileName{font-size:clamp(24px,6vw,30px);font-weight:700;letter-spacing:-.045em;line-height:1.16;min-width:0;margin:0;outline:none}
+#studentCard.signInCard,#studentCard.signInCard #profileName{text-align:center}
+.accountArt{position:relative;height:min(36vw,clamp(108px,21vh,152px));margin:0 calc(-1 * var(--inset));isolation:isolate}
+.accountArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(var(--account-dot) 1px,transparent 1.2px) center/16px 16px;mask-image:linear-gradient(var(--lab-field) 60%,transparent)}
+.accountArt img{position:absolute;height:76%;width:auto;left:50%;top:18%}
+.accountArt img:first-child{transform:translateX(-114%) rotate(-14deg)}
+.accountArt img:nth-child(2){transform:translateX(14%) rotate(14deg)}
 .accountArt img:last-child{transform:translate(-50%,-10%)}
-.signInCard #profileName{outline:none;font-size:clamp(22px,6vw,30px);line-height:1.12;letter-spacing:-.055em;margin:0}
-#studentCard.signInCard>.pill{font-size:13px;margin-top:14px}
 .signInCard #profileName span{color:var(--lab-action)}
-#studentCard .syncNote{font-size:15px;line-height:1.5;max-width:30ch;margin:12px auto 24px;color:var(--lab-secondary);text-wrap:balance}
-#studentCard.signInCard #accountActions{gap:0;margin:0;grid-template-columns:minmax(0,1fr)}
+#studentCard .syncNote{font-size:15px;line-height:1.5;max-width:34ch;margin:10px auto 24px;color:var(--lab-secondary);text-wrap:balance}
+#accountActions{display:grid;grid-template-columns:minmax(0,1fr)}
 .googleSlot{min-height:40px;display:grid;justify-items:center}
-.accountDivider{display:flex;align-items:center;gap:14px;color:var(--lab-shade-aaa69d);font-size:13px;margin:15px 0}
+.accountDivider{display:flex;align-items:center;gap:14px;color:var(--lab-muted);font-size:13px;margin:16px 0}
 .accountDivider:before,.accountDivider:after{content:'';height:1px;background:var(--lab-edge);flex:1}
-#studentCard.signInCard #accountActions button{min-height:44px;border:1px solid var(--lab-control);background:transparent;color:var(--lab-highlight);font-size:15px}
-#studentCard.signInCard #accountActions button:first-child{background:var(--lab-highlight);color:var(--lab-canvas)}
-#studentCard.signInCard #accountActions button[hidden],.signInCard #accountMessage:empty,.signInCard #cloudHistory{display:none}
-#studentCard.signInCard #accountActions button:hover{border-color:var(--lab-active)}
-#studentCard .guestNote,.signInCard #accountMessage{font-size:13px;margin:10px 0 0;color:var(--lab-muted)}
-#studentCard.signInCard #accountMessage{color:var(--lab-shade-ffab86)}
-@media(max-height:520px){.accountArt{display:none}#studentCard.signInCard{padding:48px 22px 18px}#studentCard .syncNote{margin:8px auto 14px}.accountDivider{margin:8px 0}}
+#accountActions button{border:1px solid var(--lab-control);background:transparent;color:var(--lab-highlight)}
+#accountActions .googleLaunch{background:var(--account-white);border-color:var(--account-white);color:var(--lab-canvas)}
+#accountActions button:hover{background:var(--lab-raised);border-color:var(--lab-muted)}
+#accountActions .googleLaunch:hover{background:var(--lab-paper)}
+#accountActions .googleLaunch:disabled{background:var(--lab-secondary);cursor:progress}
+#studentCard .guestNote,#studentCard #accountMessage{font-size:13px;line-height:1.5;margin:10px 0 0;color:var(--lab-muted)}
+#studentCard #accountMessage{color:var(--lab-shade-ffab86)}
+#modal:has(.memberCard){width:min(492px,calc(100% - 24px))}
+#studentCard.memberCard{padding:0 clamp(18px,5vw,28px)}
+.memberCard .identity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:28px 32px 24px 0;border-bottom:1px solid var(--lab-separator)}
+#studentCard.memberCard #profileName{font-size:23px;align-self:end}
+.profileInitials{grid-row:span 2;display:grid;place-items:center;background:var(--lab-action);color:var(--lab-field);width:52px;height:52px;border-radius:50%;font-size:20px;font-weight:700}
+.sessionLabel{font-size:13px;color:var(--lab-muted);align-self:start}
+.memberCard #accountActions{gap:8px;margin-top:16px}
+#cloudHistory{font-size:14px;line-height:1.5;color:var(--lab-muted);margin:20px 0}
+#cloudHistory h3{font-size:17px;letter-spacing:-.02em;margin:20px 0 6px;color:var(--lab-highlight)}
+#cloudHistory .activityRow{display:flex;align-items:center;width:100%;gap:8px;min-height:44px;padding:10px 0;margin:0;font-size:14px;font-weight:500;text-align:left;color:var(--lab-paper);line-height:1.4;white-space:normal}
+#cloudHistory .activityRow+.activityRow{border-top:1px solid var(--lab-separator)}
+#cloudHistory .activityRow span{margin-left:auto;text-align:right;font-weight:400;font-size:13px;color:var(--lab-muted)}
+#cloudHistory .activityRow svg{width:16px;flex:none;color:var(--lab-accent)}
+#cloudHistory button.activityRow:hover{color:var(--lab-accent)}
+#accountSettings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--lab-edge);padding:6px 0;gap:4px}
+#studentCard #accountSettings button{padding:8px 0;min-height:44px;border:none;gap:7px;font-size:14px;color:var(--lab-secondary);background:transparent}
+#studentCard #accountSettings button:is(:hover,[aria-pressed=true]){color:var(--lab-accent)}
+.signInCard #accountSettings{margin-top:16px;justify-content:center;padding:0}
+@media(max-height:550px){
+ .accountArt{display:none}
+ #studentCard.signInCard{padding:50px 20px 14px}
+ #studentCard .syncNote{margin:6px auto 12px}
+ .accountDivider{margin:8px 0}
+}
+@media(max-width:380px){
+ #studentCard.memberCard #profileName{font-size:20px}
+ .memberCard .identity{gap:4px 10px}
+ #studentCard #accountSettings button{font-size:13px}
+ .profileInitials{width:42px;height:42px;font-size:16px}
+}
 
 /* Student dashboard */
 .practiceIntro{min-width:0;overflow-wrap:anywhere}

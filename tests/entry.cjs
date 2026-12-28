@@ -23,6 +23,15 @@ const app=create({dbFile:':memory:',accounts:{clientId:'fixture',url:'postgresql
    assert(await choice.isVisible())
    assert(await choice.evaluate(el=>el.scrollWidth<=el.clientWidth))
    assert(await p.isHidden('#desk'))
+   assert.equal(await choice.getByText('Guest progress stays in this browser.',{exact:true}).count(),1)
+   assert(await p.evaluate(()=>document.querySelector('#profileName').getBoundingClientRect().bottom<=document.querySelector('.googleLaunch').getBoundingClientRect().top))
+   if(!process.env.CHECK_SITE&&width===390){
+    await p.route('**/api/auth/challenge',route=>route.fulfill({status:503,json:{}}))
+    await p.click('.googleLaunch')
+    await p.getByText(/Sign-in did not finish/).waitFor()
+    assert(await p.isEnabled('#continueGuest'))
+    assert(await p.isEnabled('.googleLaunch'))
+   }
    if(!path){
     await p.keyboard.press('Escape')
     await p.waitForSelector('#modal',{state:'hidden'})

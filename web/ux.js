@@ -84,6 +84,12 @@ async function importGuest(){
  }
 }
 function loadStudent(s){
+ if(!student||student.storageKey!==s.storageKey){
+  weeklyPlan=[]
+  $('weekDays').replaceChildren()
+  for(const key of ['weekBrief','weekReply'])$(key).value=''
+  $('weekMessage').textContent=''
+ }
  student=s
  logbook=s.runs
  ratings=s.vivas.slice()
@@ -315,6 +321,60 @@ function streakCount(runs,now=new Date()){
  while(dates.has(end-count))count++
  return count
 }
+// Keep the imported plan in this tab only. Clear it on identity changes.
+let weeklyPlan=[]
+function prepareWeek(stats,resume){
+ const brief=$('weekBrief'),reply=$('weekReply'),message=$('weekMessage'),days=$('weekDays')
+ const summary=stats.map(x=>{
+  const rating=['retry','partial','supported'].includes(x.viva?.level)?x.viva.level:'unrated'
+  return (x.i+1)+' '+x.name+', '+x.label+', '+x.runs.length+(x.runs.length===1?' attempt':' attempts')+', Viva '+rating+' — '+challengeBrief(x.i)
+ })
+ brief.value=['Make a seven-day PARAKH debugging plan. Output exactly seven plain lines, one per day in order. Each line must be the supplied numeric topic ID, a pipe |, then a short task with one question and a completion check. No heading, markdown, answers or code. Prioritize weak Viva explanations and unfinished repairs. Space out reviews. Use only these task descriptions. Ask for predictions and checks in the trace. Do not assume an implementation, invent constraints or assert that a technique is impossible.',...summary].join('\n')
+ $('weekCopy').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(brief.value)
+   message.textContent='Copied. Paste this into a new Cowork chat.'
+  }catch{
+   brief.focus()
+   brief.select()
+   message.textContent='Copy the selected summary manually.'
+  }
+ }
+ const render=()=>{
+  days.replaceChildren()
+  weeklyPlan.forEach(({topic,text},i)=>{
+   const b=document.createElement('button'),title=document.createElement('strong'),task=document.createElement('span')
+   b.type='button'
+   b.className='studyRow'
+   title.textContent='Day '+(i+1)+' · '+stats[topic].name+' ↗'
+   task.textContent=text
+   b.append(title,task)
+   b.onclick=()=>resume(stats[topic])
+   days.append(b)
+  })
+ }
+ $('weekImport').onclick=()=>{
+  // Cowork may collapse line breaks when copying a formatted response.
+  const parts=reply.value.trim().split(/(?:^|\s+)(\d+)\s*\|\s*/)
+  const next=[]
+  if(parts.length===15&&!parts[0]){
+   for(let j=1;j<parts.length;j+=2){
+    const topic=Number(parts[j])-1,text=parts[j+1].trim()
+    if(!stats[topic]||!text||text.length>900||text.includes('|'))break
+    next.push({topic,text})
+   }
+  }
+  if(next.length!==7){
+   message.textContent='Ask Cowork for seven lines, each starting with a topic number from your summary followed by | and a task.'
+   return
+  }
+  weeklyPlan=next
+  render()
+  message.textContent='Choose a day to open its challenge. Check Cowork’s suggestions against the trace. Reloading clears the plan.'
+ }
+ render()
+}
+
 function dashboard(){
  const current=logbook[0],last=current?.i??0
  const stats=tasks.map((name,i)=>{
@@ -339,6 +399,7 @@ function dashboard(){
  hero.querySelector('p').textContent=focus.done?'Review the trace or test another input.':focus.next?'You found the first bug. Can you break the fix?':challengeBrief(last)
  const action=hero.querySelector('button')
  action.textContent=(focus.done?'Replay':current?'Continue':'Start')+' challenge ↗'
+ prepareWeek(stats,resume)
  action.onclick=()=>resume(focus)
  const choices=stats.filter(x=>x.i!==last)
  const weak=choices.find(x=>['retry','partial'].includes(x.viva?.level))

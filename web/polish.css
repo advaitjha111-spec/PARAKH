@@ -732,3 +732,11 @@ main h1[tabindex="-1"]:focus-visible{outline:none;text-decoration:underline;text
 #desk .pendingTrace .screen{visibility:hidden}
 #desk .machine.pendingTrace{position:relative}
 #desk .pendingTrace #explain{position:absolute;inset:42% 0 auto;text-align:center;color:#823211;padding:8px 12px}
+#weekPlan{border:1px solid var(--l);border-radius:18px;margin-top:24px;padding:18px 22px;min-width:0}
+#weekPlan summary{cursor:pointer;font-size:18px;font-weight:700}
+#weekPlan a,#weekPlan summary::marker{color:#ff8054}
+#weekPlan p{line-height:1.55;color:#cdcac1;margin:12px 0;max-width:76ch}
+#weekPlan label{display:block;margin:20px 0 8px;font-weight:600}
+#weekPlan textarea{display:block;box-sizing:border-box;width:100%;background:#131313;color:#eeeae0;padding:12px;border:1px solid #666;border-radius:12px;font:14px/1.5 monospace;resize:vertical;margin-bottom:10px}
+#weekPlan .studyRow{display:grid;gap:6px;white-space:normal;overflow-wrap:anywhere;width:100%;text-align:left}
+#weekPlan .studyRow span{white-space:normal;line-height:1.45;overflow-wrap:anywhere}

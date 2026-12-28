@@ -94,6 +94,7 @@ In the hosted test above, Gargi correctly explained that the function returns at
 
 | Sarvam product | Student action | Implementation and evidence |
 | --- | --- | --- |
+| **Indus Cowork** · weekly practice | Review your progress, copy it into Cowork and paste seven assignments back into the Dashboard. Each day opens its challenge. | [Manual workflow and agent instructions](docs/COWORK.md) · [Browser checks](tests/cowork.cjs) |
 | **Content Studio** · Hindi tutorials | Play any of the 13 worked examples in Hindi and follow the highlighted transcript. | [Publisher](ops/studio.cjs) · [Playback checks](tests/guide-library.cjs) |
 | **Sarvam Voice Agents** · live Viva | Discuss a failed test in real time. One agent receives the verified run and selected trace steps for any of the 13 algorithms. | [WebSocket relay](server/live-viva.cts) · [Turn-taking](server/turn-gate.cts) · [39 live checks](evidence/voice45-live.md) |
 | **Sarvam Dictate** · spoken questions and Viva answers | Speak in English or Hindi, review the editable draft and send it when ready. Numeric inputs stay on Saaras. | [Speech routing](server/main.cts) · [Dictate and replay checks](evidence/dictate-40.md) |

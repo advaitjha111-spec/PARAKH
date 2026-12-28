@@ -15,6 +15,17 @@ h3{font-size:26px;letter-spacing:-.045em}select{font-size:14px;color:#ccc;backgr
 <section class="panel"><div class="row"><h3>Activity</h3><select id="week" aria-label="Activity period" onchange="activity()"><option>This week</option><option>Last week</option></select></div><div class="stats"></div><div class="bars"></div></section>
 <section class="recent"><div class="row"><h3>Recent challenges</h3><button class="link" onclick="library()">View all ↗</button></div><div id="historyList"></div></section>
 <section class="panel focus"><small><em>Recommended practice</em></small><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#ff5727" stroke-width="2"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3"/><path d="M20 20L38 2"/></svg><h3></h3><p></p><button class="pill outline">Practice now <b>→</b></button></section></div>
+<details id="weekPlan">
+<summary>Plan my week with Cowork</summary>
+<p>Copy your progress into <a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Indus Cowork ↗</a> and send it in a new chat. You choose what to share. Your code, inputs and account details stay here.</p>
+<label for="weekBrief">1. Review your practice summary</label>
+<textarea id="weekBrief" rows="5" readonly></textarea>
+<button class="pill" id="weekCopy" type="button">Copy for Cowork</button>
+<label for="weekReply">2. Paste the seven assignments from Cowork</label>
+<textarea id="weekReply" rows="3" maxlength="10000" placeholder="Topic number | Assignment"></textarea>
+<button class="pill" id="weekImport" type="button">Show my week</button>
+<p role="status" id="weekMessage"></p><div id="weekDays"></div>
+</details>
 <section class="study"><div><h3>Algorithm progress</h3><p>Find a counterexample in every round to solve an algorithm.</p><div id="mastery"></div></div><div><h3>Saved counterexamples</h3><p>Reopen a test to compare both traces.</p><div id="savedCases"></div><h3>Gargi Viva</h3><div id="ratingList"></div><h3>Milestones</h3><p id="milestones"></p></div></section>
 </main>
 <style>

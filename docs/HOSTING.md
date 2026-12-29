@@ -44,3 +44,9 @@ Run `npm run test:backend`. The hosted tests simulate proxy headers over local H
 The hosted server admits up to ten Sarvam actions per session and thirty per process in a one-minute window. Retries, verification and translation calls made within an action also consume slots. Invalid requests may use an admission slot before the provider is called. The shared daily allowance is separate. Each worksheet upload, poll and result fetch consumes a separate reservation. A fast scan uses three calls. A slow scan can exhaust the minute allowance before the result arrives. The server stops before making an unreserved call. Avoid retrying until the window resets. A live audio call counts once when started. Check the provider dashboard for actual charges.
 
 Render installs development dependencies for the TypeScript check and prunes them before startup. The optional sign-in and voice settings stay private in the service dashboard. The manual deployment workflow depends on the Windows review and a Linux API check.
+
+## Check an intermittent gateway error
+
+Run `node tests/availability.cjs` once from the repository root. It checks the homepage, readiness, the interactive demo script and the Lab without creating attempts. It prints UTC timestamps and elapsed time for comparison with Render events. A 502, 503 or 504 triggers up to two delayed retries. Even a recovered failure exits nonzero so the incident stays visible.
+
+If the service is waking, allow a minute and reload once. The [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) supports local challenges while the connected service is unavailable. For repeated errors, compare the failed request time with deploy, startup and memory events before attributing it to idle sleep.

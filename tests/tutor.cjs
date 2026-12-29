@@ -71,8 +71,10 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  await post('tutor',{...ask,id:median.id,question:'What are the central entries?'})
  assert.deepEqual(seen.at(-1).sortedMiddle,{values:[5,10],mean:7.5})
  const lock=await post('runs',{task:3,array:[1,3,5],target:6})
- await post('tutor',{...ask,id:lock.id,question:'Write the solution.'})
- assert(seen.at(-1).locked&&!seen.at(-1).measured&&!seen.at(-1).repair)
+ const beforeSolution=seen.length
+ const hidden=await post('tutor',{...ask,id:lock.id,question:'Write the solution.'})
+ assert(hidden.guarded&&hidden.locked)
+ assert.equal(seen.length,beforeSolution)
  await post('tutor',{...ask,id:lock.id,question:'Is the result a boolean?'})
  assert.equal(seen.at(-1).measured.validPairCount,1)
  assert(!seen.at(-1).repair)

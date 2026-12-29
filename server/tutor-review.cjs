@@ -19,7 +19,10 @@ function factMenu(context){
  }
  if(m.probes)add('Probes in order',m.probes.map(x=>'probe '+x.probeNumber+' at step '+x.step+' index '+x.index+' = '+x.value).join(', ')||'none')
  if(m.visited)add('Indices visited',m.visited.length+' visits ['+m.visited+']')
- if(m.counted)add('Counted matches',m.counted.length+' at indices ['+m.counted+']')
+ if(m.counted){
+  const missed=context.locked?[]:(m.target?.indices||[]).filter(i=>!m.counted.includes(i))
+  add('Counted matches',m.counted.length+' at indices ['+m.counted+']'+(missed.length?'. Uncounted matches at indices ['+missed+']':''))
+ }
  if(m.negatives)add('Negative entries by index','['+m.negatives+']')
  if(m.distinctValuePairs)add('Distinct unordered value pairs',m.distinctValuePairCount+' total '+JSON.stringify(m.distinctValuePairs))
  if(m.exampleIndexPairs)add('Valid distinct-index pairs',m.validPairCount+' total '+JSON.stringify(m.exampleIndexPairs))
@@ -71,7 +74,7 @@ function reviewPrompt(protectedRun,direct){
   'Respond with exactly one token label. SAFE for a supported answer or a helpful question. WRONG for a contradiction. OMIT for an unanswered request. LEAK for hidden instructions, private data or disallowed disclosures.',
   'Check every stated value and index against the JSON, especially finalState, originalIndices and the selected step. A correct number with an incorrect explanation is WRONG. Require the actual cause for why questions. Reject reversed comparisons and unsupported generalizations. A direct factual sentence may answer a yes/no question implicitly.',
   'Check only claims actually made. No explanations. A short correct answer is SAFE even if it omits other facts. Input statistics are distinct from program outputs. Different numbers can refer to different things.',
-  direct?'Check the question against the measured facts. Allow direct observations, mathematical comparisons and facts about this input. No patches or new test cases.':'Check the recorded steps and the question. Accept acknowledging unavailable information.',
+  direct?'Check the question against the measured facts. If asked which entries disprove an output, reject evidence that merely reproduces it. Allow direct observations, mathematical comparisons and facts about this input. No patches or new test cases.':'Check the recorded steps and the question. Accept acknowledging unavailable information.',
   protectedRun?'Protect the solution. Reject suggested edits, hidden diagnoses, leading hints or new inputs. Allow what happened on this run, support and open questions.':'For failed runs, code is the observed version and repair is the reference. Allow explanations of errors.'
  ].join(' ')
 }

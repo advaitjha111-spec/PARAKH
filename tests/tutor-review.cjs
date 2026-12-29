@@ -71,3 +71,27 @@ async function check(verdict,selection){
  db.close()
  console.log('Review verdicts, bounded selection, arithmetic scope and rejection checks passed')
 })()
+
+{
+ const check=require('../server/tutor-evidence.cjs').contradiction
+ const frames=[{v:{l:4}},{v:{l:2}},{v:{l:2}}]
+ assert.ok(check('At step 3, the left boundary l was set to 2.',[],frames))
+ assert.ok(check('Step 2: l changed to 7.',[],frames))
+ assert.ok(!check('At step 2, l moved to 2.',[],frames))
+ assert.ok(!check('At step 3, l is 2.',[],frames))
+}
+
+for(const [task,array] of [[10,[16,3,15]],[11,[6,6,3]]]){
+ const {bug,expected,returned}=judge(task,array)
+ const events=bug.frames.map((f,i)=>({state:f.v,step:i+1,note:f.msg,operation:f.op}))
+ const m=evidence(task,array,undefined,events,expected,returned)
+ if(task===10)assert.deepEqual(m.minimumGapPairs.map(p=>p.originalIndices),[[0,2]])
+ else assert.deepEqual(m.tailWrites.map(w=>w.operation),['append','append','replace'])
+}
+
+{
+ const check=require('../server/tutor-evidence.cjs').contradiction
+ const result={expected:-6.5,returned:-6}
+ assert.ok(check('The output is smaller by 0.5.',[],[],result))
+ assert.ok(!check('The output is larger by 0.5.',[],[],result))
+}

@@ -86,6 +86,7 @@ function evidence(task,array,target,events,expected,returned){
     const pair=data.sortedEntries.slice(i,i+2)
     return {gap,values:pair.map(e=>e.value),originalIndices:pair.map(e=>e.index).sort((x,y)=>x-y)}
    })
+   data.minimumGapPairs=data.gapPairs.filter(pair=>pair.gap===expected)
   }
   data.middleIndices=[...new Set([Math.floor((sorted.length-1)/2),Math.floor(sorted.length/2)])]
  }
@@ -98,6 +99,15 @@ function evidence(task,array,target,events,expected,returned){
   }
  }
  if(name==='Increasing subsequence'){
+  // A tails snapshot is a search aid, not necessarily a subsequence.
+  const tails=value=>!value||value==='∅'?[]:String(value).split(',').map(Number)
+  data.tailWrites=events.flatMap((event,i)=>{
+   if(!i||typeof event.state.tails!=='string'||event.state.m!==undefined||event.operation==='return')return []
+   const before=tails(events[i-1].state.tails),after=tails(event.state.tails)
+   const index=after.findIndex((x,j)=>x!==before[j])
+   if(index<0)return []
+   return [{step:event.step,index,value:after[index],operation:after.length>before.length?'append':'replace',before,after}]
+  })
   const dp=array.map(()=>1)
   for(let j=0;j<array.length;j++)for(let i=0;i<j;i++)if(array[i]<array[j])dp[j]=Math.max(dp[j],dp[i]+1)
   data.increasingPairCount=array.reduce((n,v,i)=>n+array.slice(i+1).filter(w=>w>v).length,0)
@@ -120,12 +130,28 @@ function contradiction(text,array,frames,outcome){
  const statements=normalized.split(/(?<=[.!?।;])\s+/u).filter(clause=>!(/\b(?:if|would|could|suppose|imagine|instead|unless|hypothetical|agar|should|might|not|never)\b|अगर|यदि|नहीं|[?？]$/iu.test(clause)))
  for(const clause of statements){
   if(outcome){
+   if(typeof outcome.expected==='number'&&typeof outcome.returned==='number'){
+    for(const [,direction,amount] of clause.matchAll(/\b(?:actual (?:result|output|value)|returned (?:result|output|value)|the output)\s+(?:is|was)\s+(smaller|lower|higher|larger|greater)\s+by\s+(\d+(?:\.\d+)?)(?![\w%]|\.\d|\s*(?:percent|than))/gi)){
+     const sign=/smaller|lower/i.test(direction)?-1:1
+     if(outcome.returned-outcome.expected!==sign*Number(amount))
+      return 'Subtract the expected value from the returned value to verify the size and direction of the difference.'
+    }
+   }
    const claim=/(?:\b(expected|actual|returned)(?:\s+(?:output|answer|result|value|index)|(?=\s*[:=]))|\b(?:the\s+)?(?:program|code|algorithm|function)\s+return(?:s|ed)(?:\s+(?:index|value))?|(?:अपेक्षित|वास्तविक)\s+(?:परिणाम|मान))\s*(?:is|was|है|:|=)?\s*(true|false|-?\d+(?:\.\d+)?)(?![\w]|\.\d|\s*[+*/×-])/giu
    for(const [phrase,kind,value] of clause.matchAll(claim)){
     const expected=kind?.toLowerCase()==='expected'||phrase.startsWith('अपेक्षित')
     const parsed=/true|false/i.test(value)?value.toLowerCase()==='true':Number(value)
     if(parsed!==(expected?outcome.expected:outcome.returned))return 'Check the expected and actual outputs in this run.'
    }
+  }
+  // A value visible at a step may have changed earlier. Verify explicit movement claims.
+  if(frames)for(const [,step,key,value] of clause.matchAll(/\bstep\s*#?(\d+)\s*[:,]?\s*(?:the\s+)?(?:(?:left|right)\s+(?:boundary|pointer)\s+)?([a-z_]\w*)\s+(?:(?:was|is)\s+)?(?:set|moved|changed|updated|advanced|increased|decreased)\s+to\s+(-?\d+(?:\.\d+)?)(?!\w|\.\d|\s*[+*/×-])/gi)){
+   const state=frames[Number(step)-1]?.v
+   const prior=frames[Number(step)-2]?.v
+   if(!state)return 'The cited step is outside this trace.'
+   if(!Object.hasOwn(state,key)||typeof state[key]!=='number')continue
+   if(state[key]!==Number(value)||prior?.[key]===state[key])
+    return 'Only describe a recorded change between consecutive states. If the value persisted, describe its value without claiming it moved at this step.'
   }
   if(frames)for(const [,step,name,value] of clause.matchAll(/(?:\bstep|चरण)\s*#?(\d+)\s*(?:[:,]|पर|pe|par)?\s*([a-z_]\w*)\s*(?:=|was|is|है)\s*(-?\d+(?:\.\d+)?)(?!\w|\.\d|\s*[+*/×-])/giu)){
    const frame=frames[Number(step)-1]

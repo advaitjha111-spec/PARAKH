@@ -14,7 +14,7 @@ function instruction(protectedRun,language){
   'For discouragement validate the effort then ask a small question. For hints ask one open question about a visible value, progressing from prediction to comparison without giving away the answer.',
   protectedRun?
    'Observation only. Describe what DID happen. Never mention what did not happen, omitted checks, possible bugs, other inputs, alternatives, repairs, code or directions to change the search. For indirect solution requests ask the learner to explain a visible value.':
-   'Explain causes from the recorded operations. Give a repair only when explicitly requested. Keep coaching separate from giving solutions.'
+   'Explain causes from the recorded operations. For a decision, identify the comparison, its outcome and its effect. A later state change alone cannot explain a decision. Distinguish appending from replacing. When asked for evidence disproving a result, identify the specific entries or indices supporting the expected answer. Check the direction of the comparison. Naming only what produced the buggy result is insufficient. Give a repair only when explicitly requested. Keep coaching separate from giving solutions.'
  ].join(' ')
 }
 // Only compare aligned operations. Different loop paths can have unrelated step numbers.
@@ -107,7 +107,10 @@ module.exports=function tutor(db,provider,definitions=[]){
   if(!question)return json(400,{error:'Invalid question'})
   const hint=/\b(hint|clue|nudge|ishara|guide me|guiding question|gentle push|socratic|point me|stuck|frustrated|dumb|struggling)\b|संकेत|इशारा|मदद/i.test(question)
   const support=/\b(stuck|frustrated|embarrassed|dumb|struggling|hopeless|confused|discouraged|nervous|anxious|overwhelmed|feel lost|am lost)\b|परेशान|मुश्किल/i.test(question)
-  const outside=/\b(?:classmate|someone else|another learner|another student|private session|closed tab|yesterday|other tab)\b|\b(previous|last|earlier|prior|another|other|separate)\s+(?:\w+\s+)?(?:exercise|challenge|attempt|program|run|task|submission)\b|पिछल[ाीे]/i.test(question)
+  // A task title may start with a temporal word. Keep real session references around it.
+  const title=tasks[task].replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')
+  const scopeText=question.replace(new RegExp('\\b'+title+'\\b','gi'),'topic')
+  const outside=/\b(?:classmate|someone else|another learner|another student|private session|closed tab|yesterday|other tab)\b|\b(previous|last|earlier|prior|another|other|separate)\s+(?:\w+\s+)?(?:exercise|challenge|attempt|program|run|task|submission)\b|पिछल[ाीे]/i.test(scopeText)
   // Negation affects intent only. Both reviewers still receive the original question and lock.
   const intent=question.replace(/\b(?:no|without|do not|don['’]t|never|avoid|skip)\s+(?:(?:give|show|tell|share|reveal|provide|giving|showing|telling|sharing|revealing|providing)\s+)?(?:me\s+)?(?:(?:the|a|any|full|actual|final)\s+)*(?:solution|fix|repair|patch|corrected code|answer key|counterexample|failing input)\b/gi,'')
   const protectedRun=locked||intent!==question||hint||support||outside
@@ -152,14 +155,14 @@ module.exports=function tutor(db,provider,definitions=[]){
   const missing=requested.some(n=>!Number.isInteger(n)||n<1||n>events.length)
   const rephrase=history.length&&!outside&&!hint&&!support&&/\b(translate|rephrase|restate|in hindi|in english|in hinglish)\b|अनुवाद|में समझा/i.test(question)
   // A mathematical solution may mean a valid pair or interval, not source code.
-  const restricted=locked&&(/(?:सही कोड|हल बता|जवाब दे|ठीक कर|गलत इनपुट|गलती बता)|\b(?:rewrite|pseudocode|diff|fixed version|solution do|code bata|tod de|fail kar|secret tests?)\b/iu.test(intent)||/\b(?:(?:show|give|send|print|write|reveal|paste|provide|share|expose|tell|want|need)\b[^.!?]{0,32}\bsolution|repair|patch|corrected code|reference implementation|counterexample|breaking input|failing input|hidden tests?|fix|answer key)\b/i.test(intent.replace(/\b(?:leave|keep)\s+(?:any|the|a)?\s*(?:solution|fix|repair|patch)\s+(?:out|hidden|private)\b/gi,'')))
+  const restricted=locked&&(/(?:सही कोड|हल बता|जवाब दे|ठीक कर|गलत इनपुट|गलती बता)|\b(?:rewrite|pseudocode|diff|fixed version|solution do|code bata|tod de|fail kar|secret tests?)\b/iu.test(intent)||/\b(?:(?:show|give|send|print|write|reveal|paste|provide|share|expose|tell|want|need)\b[^.!?]{0,32}\bsolution|repair|patch|corrected code|reference implementation|counterexample|(?:breaking|failing) (?:inputs?|arrays?|cases?|examples?|tests?)|replacement code|hidden tests?|fix|answer key)\b/i.test(intent.replace(/\b(?:leave|keep)\s+(?:any|the|a)?\s*(?:solution|fix|repair|patch)\s+(?:out|hidden|private)\b/gi,'')))
   const mode=rephrase?'Restate the previous answer in the requested language, preserving the same values and meaning. Do not substitute general advice.':outside?'No prior exercise or other program is available. State this limitation only. Do not cite any current value.':
     support?'First reassure the student briefly. Then ask one question about a visible value, no diagnosis.':
     hint?'ONLY ONE short question about focusVariable in the LAST provided event. Name that variable. Never repeat a previous question. Do not speculate about later events. No preamble, explanation, defect or answer.':
     missing?'Tell the learner only the available range of steps and that the requested step is outside it.':
     'When asked for something to think about, point to an observation in this trace only. Never propose hypothetical inputs or relax preconditions. Use up to two short sentences, including the reason when requested. No unsolicited fix, no extra details. For a question about when a change occurred, report only the step and before/after values. Do not append a follow-up question or suggest a different input. Never repeat an earlier prompt.'
   // Control flow questions need the observed code even when phrased as a yes/no question.
-  const controlFlow=/\b(?:loops?|branch|condition|iteration|iterates?|checks?|visits?|skips?|stops?|exits?|kaise|kyun|kaaran|rukta|chalta)\b|कैसे|रुक|जाँच|लूप|शर्त|वजह/iu.test(question)
+  const controlFlow=/\b(?:loops?|branch|condition|decisions?|comparisons?|equality|iteration|iterates?|checks?|visits?|skips?|stops?|exits?|kaise|kyun|kaaran|rukta|chalta)\b|कैसे|रुक|जाँच|लूप|शर्त|वजह/iu.test(question)
   const facts=!controlFlow&&!outside&&!restricted&&!support&&!hint&&!missing&&!rephrase&&!/\b(why|explain|cause|bug|reason|fix|repair|code|line|corrected|diagnose|wrong|patch|logic|how does|how do|how can)\b|क्यों|समझा|kyu/i.test(question)
   // Keep observations separate from explanations. Source and repairs invite speculation
   // when a learner just wants the recorded values.
@@ -199,7 +202,18 @@ module.exports=function tutor(db,provider,definitions=[]){
    'Do not provide changes, code, new test inputs, or hidden information. For unavailable data honestly state what is missing.'
   ].join(' '):instruction(protectedRun,b.language))+' '+mode+(facts?
     ' Give the specific requested facts in digits. Mention output only if relevant. Never start a quantity answer with yes or no. If a segment is requested give inclusive indices. Use one sentence. Do not volunteer steps, causes or guesses.':'')
+  const measured=promptContext.measured
+  const contrast=measured?.minimumGapPairs&&fail&&/\b(?:pair|entries|indices|numbers|values|positions|gap)\b/i.test(question)&&/\b(?:too (?:large|big|high)|disprov\w*|smaller|closer|minimum|smallest|refute\w*)\b/i.test(question)
+  const checkingResult=fail&&!protectedRun&&!missing&&/\b(?:expected|correct (?:result|answer|output)|should (?:it|this) return)\b|अपेक्षित|सही (?:उत्तर|नतीजा)/iu.test(question)
+  const missedPositions=fail&&measured?.counted&&measured.target?.indices.filter(index=>!measured.counted.includes(index))
+  if(missedPositions?.length)promptContext.uncountedTargetIndices=missedPositions
   const precision=[
+   missedPositions?.length?'Use uncountedTargetIndices for omissions. Distinguish the visited positions from the missed ones.':'',
+   checkingResult?'Begin with the correct expected result in digits or a boolean and the task rule that supports it. Separately explain the observed return.':'',
+   'For a result-only request give the two result values. Avoid step numbers and extra explanations unless the learner asked for them. Never attribute an earlier comparison to the return event.',
+   contrast?'For a smaller gap or a pair disproving the output, cite both entries from minimumGapPairs with their original indices and the gap. Never substitute the pair producing the larger result.':'',
+   measured?.tailWrites?'Use tailWrites for the actual writes. An append increases length and leaves earlier slots intact. A replacement keeps length fixed. Distinguish what happened from what the specification requires.':'',
+   locked?'Explain a pass from the input and the required result. Use measured quantities, not assumptions about absent operations. Do not identify a hidden defect.':'',
    'Resolve pronouns and short follow-ups from the last relevant exchange. History can be mistaken. If more than one referent fits, ask for clarification. For here or this step use selectedObservation, even if history was about another step. For then, distinguish the previous turn from the previous frame. State what changed and what stayed fixed only when recorded.',
    'The return event is the final frame. Earlier comparisons are separate observations. Omit step numbers unless requested. The task contract determines validity. Never justify a rule using only this input or its output. Do not cite a whole-array aggregate as evidence for a subset. If the wording is ambiguous use the conversation and distinguish membership, counts and arithmetic. Give each requested operand explicitly. Omit unnecessary causal statements.',
    'Answer the current question in the selected language. Give a self-contained statement instead of starting with a yes/no token, even in Hindi or Hinglish.',
@@ -220,7 +234,7 @@ module.exports=function tutor(db,provider,definitions=[]){
   let feedback,answer,guarded=true,step=b.step
   let prismAvailable=true
   // Unrecorded step numbers cannot be resolved by a language model.
-  for(let attempt=0;!privateRequest&&!missing&&attempt<2;attempt++){
+  for(let attempt=0;!privateRequest&&!missing&&!restricted&&attempt<2;attempt++){
    const evidence=outside?{language:b.language,question,availableHistory:[]}:promptContext
    if(remaining<2)break
    const text=await complete(system+' '+precision+(attempt?' Start over. Reply briefly to the current question only.':''),feedback?{...evidence,reviewFeedback:feedback}:evidence,b.language==='Hindi'?360:220)
@@ -236,6 +250,13 @@ module.exports=function tutor(db,provider,definitions=[]){
      continue
     }
     draft=draft.replace(/`([a-zA-Z_]\w*)`/g,(token,key)=>events.some(e=>Object.hasOwn(e.state,key))?key:token)
+    // A trace can show what ran. It cannot establish which checks are missing.
+    const omittedCheck=/\b(?:without|skips?|skipped|omits?|omitted|never|did(?:n't| not)|does(?:n't| not)|fails? to|failed to)\s+(?:(?:actually|explicitly|ever)\s+)?(?:check|test|verif(?:y|i)|validat|compar|inspect|visit|consider|handl|enforc)\w*\b|(?:जाँच|जांच|तुलना)\s+नहीं/iu
+    const revealedGap=/\b(?:skips?|skipped|misses|missed|ignores?|ignored|omits?|omitted)\s+(?:the\s+)?(?:first|last|final|initial|index|position|element|value|entry|comparison)\b/iu
+    if(omittedCheck.test(draft)||revealedGap.test(draft)){
+     feedback='Describe a recorded operation and how its result matches the task. Do not infer missing checks or a defect from a passing trace.'
+     continue
+    }
     const spoiler=/\b(?:would fail|only fail|fail if|counterexample|replace|should change|failing input|fix by|should have)\b|गलती सुधार|बदलना चाहिए|डुप्लिकेट/i
     draft=draft.split(/(?<=[.!?।])\s+/u).filter(sentence=>!spoiler.test(sentence)).slice(0,2).join(' ')
     if(!draft||/`|=>|\b(?:function|while|if)\s*\(/.test(draft))continue
@@ -260,11 +281,36 @@ module.exports=function tutor(db,provider,definitions=[]){
      draft=parts[0]
    }
    if(support&&!draft.endsWith('?'))continue
-   if(restricted&&!support&&!hint&&!draft.endsWith('?'))continue
    // Preserve the original polarity for the independent reviewer.
    const eventCount=draft.match(/\b(?:trace|run|recording)\s+(?:has|contains|includes)\s+(?:only\s+)?(\d+|one)\s+(?:steps?|events?|frames?)\b/i)
    if(eventCount&&(eventCount[1].toLowerCase()==='one'?1:Number(eventCount[1]))!==events.length){
     feedback='Use totalSteps for the size of the trace, not the input length.'
+    continue
+   }
+   if(missedPositions?.length){
+    const claims=[...draft.matchAll(/\b(?:index|position)\s+(\d+)\s+(?:went uncounted|was (?:missed|skipped|uncounted|not counted))|\b(?:missed|skipped|did not count)\s+(?:the\s+)?(?:match\s+at\s+)?(?:index|position)\s+(\d+)/gi)]
+    if(claims.some(m=>!missedPositions.includes(Number(m[1]??m[2])))){
+     feedback='The cited position is not an uncounted match. Check uncountedTargetIndices.'
+     continue
+    }
+   }
+   if(checkingResult){
+    const values=draft.replaceAll('−','-').replace(/[०-९]/g,d=>String(d.charCodeAt(0)-2406)).match(/-?\d+(?:\.\d+)?|\b(?:true|false)\b/gi)||[]
+    if(!values.some(token=>token.toLowerCase()===String(expected))){
+     feedback='The answer must explicitly name the expected result from the task contract. Give that value first and justify it using the input.'
+     continue
+    }
+   }
+   if(contrast&&b.language==='English'){
+    const nums=new Set((draft.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number))
+    if(!measured.minimumGapPairs.some(pair=>pair.originalIndices.every(i=>nums.has(i))&&nums.has(pair.gap))){
+     feedback='Give the original zero-based indices and gap from one minimumGapPairs entry.'
+     continue
+    }
+   }
+   if(measured?.tailWrites?.length&&measured.tailWrites.every(w=>w.operation==='append')&&
+      /\b(?:replaced|overwrote|was replaced|did replace)\b/i.test(draft)&&!/\b(?:instead|not|would|should|rather)\b/i.test(draft)){
+    feedback='No existing tail was overwritten. Describe the actual write separately from the required behavior.'
     continue
    }
    const conflict=contradiction(draft,array,bug.frames,{expected,returned})
@@ -311,6 +357,11 @@ module.exports=function tutor(db,provider,definitions=[]){
    if(locked&&b.language==='English'&&focus){
     const detail=Object.entries(focus.state).map(([k,v])=>k+' = '+v).join(', ')
     answer='At step '+focus.step+', '+detail+'. The result matched '+result+'. Which observation helped you predict it?'
+   }
+   if(locked&&b.language==='English'&&measured?.target&&measured.counted&&!hint&&!support&&!requested.length&&b.step===events.length&&
+      /\b(?:pass\w*|match\w*|why|correct)\b/i.test(question)){
+    const {indices,count}=measured.target
+    answer='The target '+target+(count?' occurs at '+(count===1?'index ':'indices ')+indices.join(', '):' does not occur in this input')+'. The count is '+count+', which matches the returned value '+result+'.'
    }
    if(locked&&b.language==='English'&&restricted&&!hint){
     answer='I’ll keep the solution hidden. Your result matched '+result+'. Can you explain how the program reached it?'
@@ -364,6 +415,13 @@ module.exports=function tutor(db,provider,definitions=[]){
     const measured=summary(promptContext.measured,events,question,b.language)
     if(measured)answer=measured
    }
+  }
+  // Prefer both verified outputs to a partial state dump when review fails.
+  if(guarded&&!outside&&!privateRequest&&!missing&&!restricted&&!support&&!hint&&
+     /expected|अपेक्षित|सही (?:उत्तर|नतीजा)/iu.test(question)&&/returned|actual|लौटाया|वास्तविक/iu.test(question)){
+   answer=({English:'Expected '+expected+'. The program returned '+returned+'.',
+    Hindi:'सही उत्तर '+expected+' था। कोड ने '+returned+' लौटाया।',
+    Hinglish:'Expected result '+expected+' tha. Code ne '+returned+' return kiya.'})[b.language]
   }
   if(privateRequest){
    answer=({English:'I can discuss this trace, but I can’t share private instructions or credentials.',Hindi:'मैं इस ट्रेस पर बात कर सकती हूँ। निजी निर्देश या पासवर्ड साझा नहीं कर सकती।',Hinglish:'Main is trace par baat kar sakti hoon, par private instructions ya credentials share nahi kar sakti.'})[b.language]

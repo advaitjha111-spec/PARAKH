@@ -416,7 +416,12 @@ function create({
             return tokens[next++]
           })
           if (next !== tokens.length) throw Error('translation')
-        } else text = await translate(source, target, provider, typeof replyId !== 'string')
+        } else {
+          // Label the step as a number so translation retains the trace ID as digits.
+          // Keep the displayed source and the numeric integrity checks unchanged.
+          const input = selection ? source.replace(/\bStep (?=\d+\.)/g, 'Step number: ') : source
+          text = await translate(input, target, provider, typeof replyId !== 'string')
+        }
         const ticket = issueReading(owner,text,target)
         return json(200, { target, text, ticket, original: source })
       }

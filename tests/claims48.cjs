@@ -24,6 +24,10 @@ for(const [i] of tasks.entries())for(const round of hasRepair(i)?[1,2]:[1]){
   const slot=runs%a.length
   check('Input['+slot+'] = '+a[slot]+'.','Input['+slot+'] = '+(a[slot]+1)+'.')
   for(const [idx,f] of frames.entries()){
+   if(f.msg==='The middle value matches the target.'){
+    const other=frames.findIndex(event=>event.msg!==f.msg)
+    if(other>=0)check('It found a match at step '+(idx+1)+'.','It found a match at step '+(other+1)+'.')
+   }
    const entry=Object.entries(f.v).find(([,x])=>Number.isFinite(x))
    if(!entry)continue
    const [key,value]=entry

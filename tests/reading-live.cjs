@@ -19,6 +19,10 @@ const server=create({dbFile:':memory:'})
    for(let batch=0;batch<locales.length;batch+=size){
     const p=await browser.newPage({viewport:{width:1020,height:668},reducedMotion:'reduce'})
     await p.goto((process.env.HOSTED_TEST==='1'?'https://parakh-lab-wkzo.onrender.com':'http://127.0.0.1:'+server.address().port)+'/lab')
+    if(process.env.HOSTED_TEST==='1'){
+     await p.waitForSelector('#continueGuest:visible,#translateBrief:visible')
+     if(await p.isVisible('#continueGuest'))await p.click('#continueGuest')
+    }
     await p.waitForSelector('#translateBrief')
     if(kind==='guide'){
      await p.evaluate(()=>guide())

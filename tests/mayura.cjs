@@ -34,10 +34,14 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,options)=>{
   p.setDefaultTimeout(4000)
   await p.goto(origin+'/lab')
   await p.waitForSelector('#translateBrief')
+  const malformed=await browser.newPage()
+  await malformed.goto(origin+'/lab')
+  await malformed.waitForSelector('#translateBrief')
   for(const data of [{target:'hi-IN',input:'arbitrary'},{task:0,target:'xx-IN'},{task:42,target:'hi-IN'},{replyId:'missing',target:'hi-IN'},{target:'hi-IN',task:1,input:'override'}]){
-   const r=await p.request.post(origin+'/api/translate',{data})
+   const r=await malformed.request.post(origin+'/api/translate',{data})
    assert([400,422].includes(r.status()))
   }
+  await malformed.close()
   assert.equal(calls,0)
   for(const [width,height] of [[960,540],[1020,668],[390,844],[320,568]]){
    await p.setViewportSize({width,height})
@@ -63,6 +67,10 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,options)=>{
     assert.equal((await get({trace:{id,step:10000}})).status(),422)
     const selected=await (await get({trace:{id,step:1}})).json()
     assert.ok(selected.original.endsWith('Step 1. Start with the whole array.'))
+    assert.ok(selected.text.includes('Step number: 1.'))
+    const following=await (await get({trace:{id,step:2}})).json()
+    assert.ok(following.text.includes('Step number: 2.'))
+    assert.ok(following.original.includes('Step 2.'))
     await other.close()
     await p.waitForSelector('#translationResult:not(:empty):lang(hi-IN)')
     await p.selectOption('#translationLanguage','bn-IN')

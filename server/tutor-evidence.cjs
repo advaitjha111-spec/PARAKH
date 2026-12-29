@@ -138,6 +138,17 @@ function contradiction(text,array,frames,outcome){
  }
  // Match a claimed return to the actual return event, not the comparison that triggered it.
  if(frames?.length){
+  // Distinguish an explicit match event from inspecting a candidate or returning.
+  // Only check traces that actually label a target match.
+  const matches=new Set()
+  frames.forEach((f,i)=>{
+   if(/\bmatches the target\b/i.test(f.msg||''))matches.add(i+1)
+  })
+  if(matches.size)for(const clause of statements){
+   for(const [,n] of clause.matchAll(/\b(?:finds?|found|finding|sees?|saw)\s+(?:a|the)\s+match\s+(?:at|on|in)\s+step\s*#?(\d+)\b/gi)){
+    if(!matches.has(Number(n)))return 'The trace records the target match at a different step. Omit the step number and explain the comparison.'
+   }
+  }
   const claims=[
    /\breturn(?:ed|s|ing)?\b[^.!?;,\n]{0,42}?\b(?:at|on|in)\s+step\s*#?(\d+)\b/gi,
    /\bstep\s*#?(\d+)\s*[:,]?\s*(?:(?:the\s+)?(?:algorithm|code|program|function|search|it)\s+)?return(?:s|ed)?\b/gi

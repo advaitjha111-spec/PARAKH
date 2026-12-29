@@ -17,7 +17,12 @@ const app=!hosted&&require('../server/main.cts').create({dbFile:':memory:'})
   p.on('response',r=>{if(r.url().includes('/api/'))console.log(new URL(r.url()).pathname,r.status())})
   await p.addInitScript(()=>{window.clips=[];window.Audio=class extends Audio{constructor(...a){super(...a);clips.push(this)}}})
   await p.goto(base+'/playground/',{timeout:90000})
+  if(hosted){
+   await p.waitForSelector('#continueGuest:visible,#askCpp:visible')
+   if(await p.isVisible('#continueGuest'))await p.click('#continueGuest')
+  }
   await p.waitForSelector('#askCpp:visible')
+  await p.waitForLoadState('load')
   async function mic(id){
    await p.click(id+'Mic')
    await p.click('#voiceAccept')

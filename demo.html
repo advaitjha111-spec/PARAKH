@@ -10,34 +10,39 @@
 <header><b>PARAKH</b><a href="https://github.com/advaitjha111-spec/PARAKH">Source and setup ↗</a></header>
 <h1>It found 5. Why did it fail?</h1>
 <p>The challenge asks for the first match. Watch what changes when the same number appears three times.</p>
-<nav aria-label="Narration"><a href="?lang=en">English</a><a href="?lang=hi" lang="hi">हिन्दी</a></nav>
+<nav aria-label="Narration"><a href="?lang=en">English · 1:30</a><a href="?lang=hi" lang="hi">हिन्दी · 1:32</a></nav>
 <video controls playsinline preload="metadata" aria-label="PARAKH narrated walkthrough"></video>
 <nav><a href="https://parakh-lab-wkzo.onrender.com/">Try PARAKH →</a><a id="mp4">Open video</a><a href="parakh-demo.mp4">15-second silent preview</a></nav>
-<p>Follow the failing search through Gargi Viva, compare the fix and test it in C++. Narration by Sarvam Bulbul.</p>
+<p>Follow the failing search through Gargi Viva, compare the fix and test it in C++. Sarvam Bulbul voices the recorded text exchange. The Hindi film translates that conversation.</p>
 <nav aria-label="Presentation"><a href="phase59/PARAKH-Judges.html">Present slides</a><a href="phase59/PARAKH-Judges.pdf">View PDF</a><a href="phase59/PARAKH-Judges.pptx" download>Download PowerPoint</a></nav>
 <script>
 const lang=new URLSearchParams(location.search).get('lang')==='hi'?'hi':'en'
 const video=document.querySelector('video'),track=document.createElement('track')
 document.querySelector('a[href="?lang='+lang+'"]').setAttribute('aria-current','page')
-video.src=document.querySelector('#mp4').href='phase59/PARAKH-'+lang+'.mp4'
-video.lang=lang;track.kind='captions';track.srclang=lang;track.label=lang==='hi'?'हिन्दी':'English';track.src='phase59/PARAKH-'+lang+'.vtt';video.append(track)
+video.poster='phase62/cover-'+lang+'.jpg'
+video.src=document.querySelector('#mp4').href='phase62/PARAKH-'+lang+'.mp4'
+video.lang=lang;track.kind='captions';track.srclang=lang;track.label=lang==='hi'?'हिन्दी':'English';track.src='phase62/PARAKH-'+lang+'.vtt';video.append(track)
 </script>
 <details lang="en"><summary>English transcript</summary>
+<p>Your code passed. But is it correct?</p>
 <p>Binary search found the five. So why is the answer wrong?</p>
 <p>In Parakh, students learn debugging by finding an input that breaks the code.</p>
 <p>Our job is to find the first five. Positions start at zero. With two, five and eight, the code correctly returns one.</p>
-<p>Let&#x27;s add two more fives and run the same code again.</p>
-<p>We expected index one. The program returned two. We&#x27;ve found a counterexample.</p>
+<p>Let’s add two more fives and run the same code again.</p>
+<p>We expected index one. The program returned two. We’ve found a counterexample.</p>
 <p>Watch the orange key. The search checks the middle, sees a five and stops. It never checks the five just to its left.</p>
 <p>Now Gargi, our Sarvam-powered tutor, asks me to explain that exact result.</p>
-<p>I explain why the search stopped early. Gargi checks my reasoning against the trace and asks a follow-up.</p>
+<p><strong>Gargi</strong> · Why did the function return index two instead of the expected index one when the target five was found at index two?</p>
+<p><strong>Student</strong> · The middle value is five, so the code returns index two. But index one already has a five. We need to keep checking to the left.</p>
+<p><strong>Gargi</strong> · What value does the code assign to mid at step two, before the return statement is reached?</p>
 <p>Compare the two versions. The fix saves the match, then keeps searching to the left.</p>
 <p>Students can listen to a Hindi guide and follow the transcript at their own pace.</p>
-<p>Let&#x27;s try the same idea in my own C plus plus program. It compiles and runs right in the browser.</p>
+<p>Let’s try the same idea in my own C++ program. It compiles and runs right in the browser.</p>
 <p>This time we get one. We can replay the variables to see how the search got there.</p>
 <p>Parakh has thirteen challenges. Pick one, find a counterexample, and see if you can break the fix.</p>
 </details>
 <details lang="hi"><summary>हिन्दी में पढ़ें</summary>
+<p>कोड ने टेस्ट पास कर लिया। पर क्या वो सही है?</p>
 <p>बाइनरी सर्च को पाँच मिल गया। फिर भी जवाब गलत कैसे हुआ?</p>
 <p>परख में छात्र खुद ऐसे इनपुट ढूँढते हैं जिनसे कोड की गलती सामने आए।</p>
 <p>हमें सबसे पहले आने वाला पाँच ढूँढना है। गिनती शून्य से शुरू होती है। दो, पाँच और आठ में सही इंडेक्स एक है।</p>
@@ -45,7 +50,9 @@ video.lang=lang;track.kind='captions';track.srclang=lang;track.label=lang==='hi'
 <p>सही इंडेक्स एक था, लेकिन कोड ने दो लौटाया। इस इनपुट ने गलती पकड़ ली।</p>
 <p>नारंगी बटन देखिए। बीच में पाँच मिलते ही खोज रुक गई। उसके ठीक बाईं तरफ भी पाँच है, लेकिन कोड ने वहाँ देखा ही नहीं।</p>
 <p>अब सर्वम की मदद से हमारी ट्यूटर गार्गी मुझसे इसी नतीजे की वजह पूछती है।</p>
-<p>मैं बताता हूँ कि खोज जल्दी क्यों रुक गई। गार्गी मेरे जवाब को ट्रेस से मिलाती है और एक और सवाल पूछती है।</p>
+<p><strong>गार्गी</strong> · इंडेक्स दो पर पाँच मिला। लेकिन सही जवाब तो इंडेक्स एक था। फिर फ़ंक्शन ने दो क्यों लौटाया?</p>
+<p><strong>छात्र</strong> · बीच में पाँच मिला, तो कोड ने इंडेक्स दो लौटा दिया। लेकिन इंडेक्स एक पर भी पाँच है। हमें बाईं तरफ़ खोज जारी रखनी होगी।</p>
+<p><strong>गार्गी</strong> · रिटर्न से पहले, दूसरे स्टेप में मिड की वैल्यू क्या थी?</p>
 <p>दोनों कोड साथ देखिए। सुधरा हुआ कोड इंडेक्स याद रखता है और बाईं तरफ खोज जारी रखता है।</p>
 <p>छात्र अपनी रफ़्तार से हिंदी में गाइड सुन सकते हैं और साथ में पढ़ भी सकते हैं।</p>
 <p>अब मैं यही तरीका अपने सी प्लस प्लस प्रोग्राम में आज़माता हूँ। ये ब्राउज़र में ही कम्पाइल होता है और चलता है।</p>

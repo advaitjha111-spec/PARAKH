@@ -1,0 +1,173 @@
+WEBVTT
+
+1
+00:00:00.232 --> 00:00:01.391
+Your code passed.
+
+2
+00:00:01.391 --> 00:00:02.549
+But is it correct?
+
+3
+00:00:03.264 --> 00:00:04.882
+Binary search found the five.
+
+4
+00:00:04.882 --> 00:00:06.341
+So why is the answer wrong?
+
+5
+00:00:06.827 --> 00:00:08.725
+In Parakh, students learn debugging
+
+6
+00:00:08.725 --> 00:00:10.913
+by finding an input that breaks the code.
+
+7
+00:00:11.424 --> 00:00:13.439
+Our job is to find the first five.
+
+8
+00:00:13.439 --> 00:00:15.043
+Positions start at zero.
+
+9
+00:00:15.043 --> 00:00:16.957
+With two, five and eight,
+
+10
+00:00:16.957 --> 00:00:18.663
+the code correctly returns one.
+
+11
+00:00:19.149 --> 00:00:20.699
+Let’s add two more fives
+
+12
+00:00:20.699 --> 00:00:22.150
+and run the same code again.
+
+13
+00:00:22.664 --> 00:00:24.013
+We expected index one.
+
+14
+00:00:24.013 --> 00:00:25.535
+The program returned two.
+
+15
+00:00:25.535 --> 00:00:27.280
+We’ve found a counterexample.
+
+16
+00:00:27.802 --> 00:00:29.236
+Watch the orange key.
+
+17
+00:00:29.236 --> 00:00:30.959
+The search checks the middle,
+
+18
+00:00:30.959 --> 00:00:32.645
+sees a five and stops.
+
+19
+00:00:32.645 --> 00:00:34.965
+It never checks the five just to its left.
+
+20
+00:00:35.450 --> 00:00:38.154
+Now Gargi, our Sarvam-powered tutor,
+
+21
+00:00:38.154 --> 00:00:40.771
+asks me to explain that exact result.
+
+22
+00:00:41.273 --> 00:00:43.635
+Why did the function return index two
+
+23
+00:00:43.635 --> 00:00:45.454
+instead of the expected index one
+
+24
+00:00:45.454 --> 00:00:47.947
+when the target five was found at index two?
+
+25
+00:00:48.303 --> 00:00:49.724
+The middle value is five,
+
+26
+00:00:49.724 --> 00:00:51.509
+so the code returns index two.
+
+27
+00:00:51.509 --> 00:00:53.522
+But index one already has a five.
+
+28
+00:00:53.522 --> 00:00:55.333
+We need to keep checking to the left.
+
+29
+00:00:55.719 --> 00:00:57.928
+What value does the code assign to mid
+
+30
+00:00:57.928 --> 00:01:01.075
+at step two, before the return statement is reached?
+
+31
+00:01:01.638 --> 00:01:03.106
+Compare the two versions.
+
+32
+00:01:03.106 --> 00:01:04.650
+The fix saves the match,
+
+33
+00:01:04.650 --> 00:01:06.557
+then keeps searching to the left.
+
+34
+00:01:07.046 --> 00:01:08.948
+Students can listen to a Hindi guide
+
+35
+00:01:08.948 --> 00:01:10.805
+and follow the transcript at their own pace.
+
+36
+00:01:11.295 --> 00:01:13.901
+Let’s try the same idea in my own C++ program.
+
+37
+00:01:13.901 --> 00:01:16.693
+It compiles and runs right in the browser.
+
+38
+00:01:17.205 --> 00:01:18.311
+This time we get one.
+
+39
+00:01:18.311 --> 00:01:19.811
+We can replay the variables to see
+
+40
+00:01:19.811 --> 00:01:21.291
+how the search got there.
+
+41
+00:01:21.802 --> 00:01:23.954
+Parakh has thirteen challenges.
+
+42
+00:01:23.954 --> 00:01:26.106
+Pick one, find a counterexample,
+
+43
+00:01:26.106 --> 00:01:28.132
+and see if you can break the fix.

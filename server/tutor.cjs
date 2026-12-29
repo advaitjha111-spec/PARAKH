@@ -309,8 +309,8 @@ module.exports=function tutor(db,provider,definitions=[]){
     }
    }
    if(measured?.tailWrites?.length&&measured.tailWrites.every(w=>w.operation==='append')&&
-      /\b(?:replaced|overwrote|was replaced|did replace)\b/i.test(draft)&&!/\b(?:instead|not|would|should|rather)\b/i.test(draft)){
-    feedback='No existing tail was overwritten. Describe the actual write separately from the required behavior.'
+      /\b(?:replac(?:e|ed|es|ing|ement)|overwr(?:ite|ites|iting|ote|itten))\b/i.test(draft)){
+    feedback='Describe only the observed append and how the comparison affected the length. Omit all references to replacement, including hypothetical alternatives.'
     continue
    }
    const conflict=contradiction(draft,array,bug.frames,{expected,returned})
@@ -414,6 +414,15 @@ module.exports=function tutor(db,provider,definitions=[]){
    if(!recovered){
     const measured=summary(promptContext.measured,events,question,b.language)
     if(measured)answer=measured
+   }
+  }
+  if(guarded&&!protectedRun&&!privateRequest&&!missing&&b.language==='English'&&
+     measured?.tailWrites?.length&&/\b(?:equal\w*|append\w*|replac\w*|overwrit\w*)\b/i.test(question)){
+   const equalAppends=measured.tailWrites.filter(w=>w.operation==='append'&&w.before.includes(w.value))
+   if(equalAppends.length===1&&!requested.length&&b.step===events.length){
+    const w=equalAppends[0]
+    answer='At step '+w.step+', the comparison allowed another '+w.value+' to be appended. The tails list grew from '+w.before.length+' to '+w.after.length+' entries. Strict increase excludes equal values, so the required length is '+expected+'.'
+    recovered=true
    }
   }
   // Prefer both verified outputs to a partial state dump when review fails.

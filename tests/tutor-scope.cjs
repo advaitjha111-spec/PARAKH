@@ -54,6 +54,11 @@ const server=create({key:'mock',dbFile:':memory:',request:async(url,opts)=>{
  forcedDraft='The program returned 99.'
  const both=await post('tutor',{...ask,id:failed.id,language:'Hindi',question:'वास्तविक और अपेक्षित नतीजे क्या हैं?'})
  assert(both.guarded&&both.answer.includes('2')&&both.answer.includes('1'))
+ cookie=await login()
+ const repeated=await post('runs',{task:11,array:[-3,-3]})
+ forcedDraft='It let the entry replace a tail and append instead of stopping.'
+ const reply=await post('tutor',{...ask,id:repeated.id,step:repeated.bug.frames.length,question:'How did the equality comparison affect length?'})
+ assert(reply.guarded&&reply.answer.includes('another -3')&&reply.answer.includes('from 1 to 2')&&!reply.answer.includes('replace'))
  console.log('Challenge names, history boundaries and passing-run claims passed')
  }finally{server.close()}
 })()

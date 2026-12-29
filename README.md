@@ -8,7 +8,9 @@
 
 If Render is waking up, try the [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) right away. Return to the live demo for Gargi and synced progress.
 
-[English walkthrough](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [हिन्दी वीडियो](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi) &nbsp; · &nbsp; [Run locally](#run-locally)
+[**Watch in English · 1:15**](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en) &nbsp; · &nbsp; [**हिन्दी में देखें · 1:19**](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi)
+
+[Present the seven slides](https://advaitjha111-spec.github.io/PARAKH/phase59/PARAKH-Judges.html) &nbsp; · &nbsp; [PDF](https://advaitjha111-spec.github.io/PARAKH/phase59/PARAKH-Judges.pdf) &nbsp; · &nbsp; [PowerPoint with notes](https://advaitjha111-spec.github.io/PARAKH/phase59/PARAKH-Judges.pptx) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 [![Binary search returns the wrong index when a value repeats. Replay shows the early return.](docs/lab-demo.gif)](https://parakh-lab-wkzo.onrender.com/lab)
 
@@ -478,6 +480,14 @@ Render prepares the voice worker during the build. Run `npm run typecheck` befor
 - **56** · The Lab highlights the next step as you edit, run and compare. Invalid input takes you back to editing. The Profile link follows the header colors as you scroll. The Lab and C++ playground share the PARAKH tab icon. [Browser checks](tests/trace-edit.cjs)
 - **57** · Gargi checks more direct claims about outputs, input length, array positions and trace variables against the actual run. The [generated tests](tests/claims48.cjs) compare true and false statements. They measure the guardrails, not the accuracy of entire answers.
 - **58** · When the usage service supplies a retry time, Gargi shows how long to wait. You can keep running tests in the meantime. [Hosted recovery checks](tests/hosted.cjs)
+
+### Phase 59 · The search that stopped too soon
+
+Watch a student expose a first-occurrence bug, explain the early return to Gargi and test a repair in C++. The films use recorded PARAKH runs and Sarvam Bulbul narration. Both include captions and a transcript.
+
+- Download the [English MP4](https://advaitjha111-spec.github.io/PARAKH/phase59/PARAKH-en.mp4) or [Hindi MP4](https://advaitjha111-spec.github.io/PARAKH/phase59/PARAKH-hi.mp4).
+- In the [interactive deck](https://advaitjha111-spec.github.io/PARAKH/phase59/PARAKH-Judges.html), use the arrow keys to move and press **N** for speaker notes.
+- The [presentation files and captions](https://github.com/advaitjha111-spec/PARAKH/tree/gh-pages/phase59) live on GitHub Pages. Run `node tests/phase59.cjs` with Chrome installed to check the public media.
 
 ## Credits and project history
 

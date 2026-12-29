@@ -1,0 +1,53 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:03.486
+Binary search found the five. So why is the answer wrong?
+
+2
+00:00:03.990 --> 00:00:08.221
+In Parakh, students learn debugging by finding an input that breaks the code.
+
+3
+00:00:08.750 --> 00:00:16.247
+Our job is to find the first five. Positions start at zero. With two, five and eight, the code correctly returns one.
+
+4
+00:00:16.750 --> 00:00:19.858
+Let's add two more fives and run the same code again.
+
+5
+00:00:20.390 --> 00:00:25.170
+We expected index one. The program returned two. We've found a counterexample.
+
+6
+00:00:25.710 --> 00:00:33.128
+Watch the orange key. The search checks the middle, sees a five and stops. It never checks the five just to its left.
+
+7
+00:00:33.630 --> 00:00:39.141
+Now Gargi, our Sarvam-powered tutor, asks me to explain that exact result.
+
+8
+00:00:39.670 --> 00:00:45.495
+I explain why the search stopped early. Gargi checks my reasoning against the trace and asks a follow-up.
+
+9
+00:00:46.030 --> 00:00:51.123
+Compare the two versions. The fix saves the match, then keeps searching to the left.
+
+10
+00:00:51.630 --> 00:00:55.522
+Students can listen to a Hindi guide and follow the transcript at their own pace.
+
+11
+00:00:56.030 --> 00:01:01.620
+Let's try the same idea in my own C plus plus program. It compiles and runs right in the browser.
+
+12
+00:01:02.150 --> 00:01:06.381
+This time we get one. We can replay the variables to see how the search got there.
+
+13
+00:01:06.910 --> 00:01:13.466
+Parakh has thirteen challenges. Pick one, find a counterexample, and see if you can break the fix.

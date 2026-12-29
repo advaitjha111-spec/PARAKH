@@ -10,25 +10,25 @@ async function check() {
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     for (const lang of ['en','hi']) {
-      await page.goto(root+'demo.html?lang='+lang)
+      await page.goto(root+'demo.html?lang='+lang+'&v=62')
       const player = page.locator('video')
       await player.evaluate(async v => {
         v.muted = true
         v.textTracks[0].mode = 'hidden'
         await v.play()
       })
-      await page.waitForFunction(() => {
+      await page.waitForFunction(lang => {
         const v = document.querySelector('video')
-        return v.currentTime > 0.2 && v.textTracks[0].cues?.length === 13
-      })
+        return v.currentTime > 0.2 && v.textTracks[0].cues?.length === (lang==='en'?43:42)
+      },lang)
       const duration = await player.evaluate((v, lang) => {
-        if (!v.src.endsWith('/phase59/PARAKH-'+lang+'.mp4') ||
+        if (!v.src.endsWith('/phase62/PARAKH-'+lang+'.mp4') ||
             v.videoWidth !== 1920 || v.videoHeight !== 1080 ||
             v.textTracks[0].language !== lang) throw Error('Unexpected video or captions')
         v.currentTime = v.duration - 1
         return v.duration
       },lang)
-      assert(duration > 70 && duration < 85)
+      assert(Math.abs(duration-(lang==='en'?90:92)) < 0.5)
       await page.waitForFunction(() => document.querySelector('video').ended)
       console.log(lang, duration, 'seconds, full HD, playback, captions and seek passed')
     }

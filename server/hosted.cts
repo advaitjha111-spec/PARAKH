@@ -31,7 +31,9 @@ function hosted(env: NodeJS.ProcessEnv, request = fetch, remoteQuota?: () => Pro
         const { host, origin: source } = req.headers
         return (
           host === origin.host &&
-          (source === origin.origin || (source === undefined && req.method === 'GET'))
+          (source === origin.origin ||
+            (req.method === 'GET' && (source === undefined ||
+              (req.url === '/readyz' && source === 'https://advaitjha111-spec.github.io'))))
         )
       },
       quota(db) {

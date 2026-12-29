@@ -188,6 +188,11 @@ function create({
         return
       }
       if (route === '/readyz' && req.method === 'GET') {
+        // The public launch page can read only readiness, never a session or API data.
+        if (hosting && req.headers.origin) {
+          res.setHeader('Access-Control-Allow-Origin', req.headers.origin)
+          res.setHeader('Vary', 'Origin')
+        }
         try {
           db.prepare('SELECT id FROM attempt LIMIT 1').get()
           return json(200, { ready: true })

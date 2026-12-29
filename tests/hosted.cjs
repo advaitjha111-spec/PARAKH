@@ -34,6 +34,18 @@ async function test(){
   await start()
   assert.equal((await call('/readyz')).code,200)
   assert.equal((await call('/readyz','GET',{host:'unknown.example.org'})).code,403)
+  const launch={origin:'https://advaitjha111-spec.github.io'}
+  const probe=await call('/readyz','GET',launch)
+  assert.equal(probe.code,200)
+  assert.deepEqual(probe.body,{ready:true})
+  assert.equal(probe.headers['access-control-allow-origin'],launch.origin)
+  assert.equal(probe.headers['access-control-allow-credentials'],undefined)
+  assert.equal(probe.headers['set-cookie'],undefined)
+  for(const route of ['/api/health','/api/history','/','/readyz?extra'])
+   assert.equal((await call(route,'GET',launch)).code,403)
+  assert.equal((await call('/readyz','POST',launch)).code,403)
+  assert.equal((await call('/readyz','GET',{origin:launch.origin+'.invalid'})).code,403)
+  assert.equal((await call('/readyz','GET',{...launch,host:'wrong.example'})).code,403)
   const session=await call('/api/health')
   assert.equal(session.body.voice,false)
   const header=session.headers['set-cookie'][0]

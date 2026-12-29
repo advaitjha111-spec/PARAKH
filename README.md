@@ -4,9 +4,9 @@
 
 **Learn to debug by finding the input that breaks the code.**
 
-**Live demo** · <https://parakh-lab-wkzo.onrender.com/>
+[**Open PARAKH**](https://advaitjha111-spec.github.io/PARAKH/launch.html) · [Direct Render link](https://parakh-lab-wkzo.onrender.com/)
 
-If Render is waking up, try the [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) right away. Return to the live demo for Gargi and synced progress.
+Open PARAKH checks server readiness for up to 75 seconds before offering a retry. If Render is waking up, try the [browser-only Lab](https://advaitjha111-spec.github.io/PARAKH/#/lab) right away. Return to the live demo for Gargi and synced progress.
 
 [**Watch in English · 1:30**](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=en&v=62) &nbsp; · &nbsp; [**हिन्दी में देखें · 1:32**](https://advaitjha111-spec.github.io/PARAKH/demo.html?lang=hi&v=62)
 
